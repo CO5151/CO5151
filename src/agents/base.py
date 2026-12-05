@@ -30,6 +30,7 @@ from google.genai import types
 
 from src.core.config import settings
 from src.core.logger import logger
+from src.security.action_gateway import make_adk_tool_callbacks
 from src.tools.base import ToolDefinition
 
 # Re-export official Google ADK primitives as first-class citizens
@@ -180,6 +181,9 @@ class ADKAgent:
 
         # Build official Google ADK Agent instance
         adk_callables: list[Any] = [t.func for t in self.tools]
+        # Every tool call the LLM makes goes through the deterministic action gateway
+        # under this agent's identity (configs/action_policy.yaml).
+        before_tool, after_tool = make_adk_tool_callbacks(self.name)
         try:
             self.adk_agent: GoogleAgent | None = GoogleAgent(
                 name=self.name,
@@ -189,6 +193,8 @@ class ADKAgent:
                 # google-adk >= 2.3 requires a list; passing None raises a
                 # pydantic validation error and silently disables the ADK agent.
                 tools=adk_callables,
+                before_tool_callback=before_tool,
+                after_tool_callback=after_tool,
             )
         except Exception as e:
             logger.warning(f"Failed to initialize underlying Google ADK Agent for {self.name}: {e}")

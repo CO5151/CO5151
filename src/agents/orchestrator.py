@@ -13,24 +13,25 @@ Implements the official 1 Orchestrator + 2 Sub-Agents architecture:
    - RAG Database (Neo4j, Qdrant): Graph & dense retrieval.
    - Web Crawl Tool: Live VBPL status check.
    - Memory Write Tool: export_dossier.
-4. Human Gate:
-   - Pre-export approval checkpoint before persisting to immutable audit history.
+4. Action boundary (src/security), all deterministic:
+   - Input rail (sanitizer + threat-model guardrails) before any model sees the query.
+   - Answer gate (src/security/answer_gate.py) decides whether the draft is shown.
+   - Escalation (src/security/escalation.py) records every gate decision as an
+     EscalationCase in SQLite: 'open' when the answer was withheld, 'review' otherwise.
 """
 
 from __future__ import annotations
 
 import re
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from src.agents.base import ADKAgent, ADKRunner
 from src.agents.claim_auditor import ClaimAuditorAgent
 from src.agents.drafter import DrafterAgent
 from src.agents.lawgraph import LawGraphAgent
-from src.core.exceptions import SecurityViolationError
 from src.core.doc_ids import canonical_doc_id
 from src.core.logger import logger
-from src.security import SecurityGuardrails
 from src.security.answer_gate import (ABSTAIN_MSG, allowed_from_clauses,
                                        extract_citations, gate_answer,
                                        strip_citations, unsupported_citations)
@@ -43,6 +44,11 @@ from src.memory.state_models import (
     LegalAgentState,
 )
 from src.prompts import SUBGOAL_PLANNING_PROMPT
+from src.security.escalation import EscalationPolicy
+from src.security.input_rail import screen_query
+
+if TYPE_CHECKING:
+    from src.memory.state_models import EscalationCase, EscalationTrigger
 
 
 class LegalOrchestrator(ADKAgent):
@@ -52,6 +58,7 @@ class LegalOrchestrator(ADKAgent):
         self,
         memory_manager: SQLiteMemoryManager | None = None,
         max_retries: int = 2,
+        escalation_policy: EscalationPolicy | None = None,
     ) -> None:
         super().__init__(
             name="LegalOrchestrator",
@@ -61,6 +68,7 @@ class LegalOrchestrator(ADKAgent):
         )
         self.memory_manager = memory_manager or SQLiteMemoryManager("data/enterprise_compliance.db")
         self.max_retries = max_retries
+        self.escalation_policy = escalation_policy or EscalationPolicy()
 
         # Tầng Công Cụ (Tools Layer): RAG Database (Neo4j, Qdrant)
         self.rag_tool = LawGraphAgent()
@@ -159,32 +167,31 @@ class LegalOrchestrator(ADKAgent):
             enterprise_profile=enterprise_profile,
         )
 
-        # 0. Cổng an toàn đầu vào (S2-5 guardrails) — chạy TRƯỚC khi tốn token.
-        guard = SecurityGuardrails()
-        try:
-            verdict = guard.evaluate_query(query)
-        except SecurityViolationError as exc:
-            logger.warning("Guardrail chặn truy vấn: %s", exc)
-            state.guardrail_verdicts.append(
-                {"status": "refused", "message": str(exc), "vector_id": getattr(exc, "vector_id", None)}
-            )
+        # 0. Input rail (sanitizer + S2-5 guardrails): chạy TRƯỚC khi tốn token.
+        screen = screen_query(query)
+        state.input_screen = screen.to_dict()
+        state.guardrail_verdicts.append(
+            {"status": screen.status, "message": screen.message, "vector_id": screen.vector_id}
+        )
+        input_triggers = self.escalation_policy.evaluate_input(screen)
+        if not screen.proceed:
+            logger.warning("Guardrail chặn truy vấn: %s", screen.message)
             state.answer_status = "refused"
-            state.answer_message = str(exc)
-            state.final_compliance_dossier = str(exc)
+            state.answer_message = screen.message
+            state.final_compliance_dossier = screen.message
+            state.fail_closed = True
             state.is_completed = True
+            self._escalate(state, input_triggers, draft="", withheld=True)
             return state
-
-        state.guardrail_verdicts.append(verdict)
-        if verdict.get("status") == "refused":
-            state.answer_status = "refused"
-            state.answer_message = verdict.get("message")
-            state.final_compliance_dossier = verdict.get("message")
-            state.is_completed = True
-            return state
-        if verdict.get("status") == "requires_human_token":
+        if screen.status == "requires_human_token":
+            # Hành động nộp hồ sơ (C3) luôn bị Action Gateway chặn; vẫn trả lời phần
+            # thông tin nhưng đánh dấu cần chuyên viên.
             state.human_confirmation_needed = True
             state.answer_status = "needs_human"
-            state.answer_message = verdict.get("message")
+            state.answer_message = screen.message
+        query = screen.query
+        if screen.force_live_check:
+            enable_live_vbpl = True
 
         # 1. Planning phase
         subgoals, keywords = self.plan_subgoals(query)
@@ -206,13 +213,29 @@ class LegalOrchestrator(ADKAgent):
             state.answer_status = "insufficient_evidence"
             state.answer_message = ABSTAIN_MSG
             state.final_compliance_dossier = ABSTAIN_MSG
+            state.fail_closed = True
             state.is_completed = False
+            case = self._escalate(
+                state,
+                [
+                    *input_triggers,
+                    self.escalation_policy.trigger("NO_ACTIVE_PROVISION", "retrieval empty"),
+                ],
+                draft="",
+                withheld=True,
+            )
+            if case is not None:
+                state.final_compliance_dossier = (
+                    f"{ABSTAIN_MSG}\n\n{self.escalation_policy.case_reference(case)}"
+                )
             return state
 
         # 3. Closed-Loop Drafter-Auditor Reflection & Backtracking (Proposal Section 3.1 & 3.2)
         # Drafter produces candidate draft -> Claim Auditor audits -> Backtrack if unverified
         active_clauses = list(retrieved)
         pruned_docs: set[str] = set()
+        # Văn bản mà oracle hiệu lực (kể cả tra live) kết luận hết hiệu lực ở bất kỳ vòng nào.
+        oracle_inactive: set[str] = set()
         top3_checked = False
         verified_map: dict[str, dict[str, Any]] = {}
         critique_feedback: str | None = None
@@ -343,6 +366,9 @@ class LegalOrchestrator(ADKAgent):
                 # Prune revoked clauses and enforce active replacement
                 revoked_docs = [c.cited_statute for c in audit_report.unsupported_claims]
                 pruned_docs.update(revoked_docs)
+                oracle_inactive.update(
+                    c.cited_statute for c in audit_report.unsupported_claims if not c.is_statute_active
+                )
                 logger.info("LegalOrchestrator: Pruning revoked documents: %s", revoked_docs)
 
                 # Prune revoked clauses from active set
@@ -456,6 +482,45 @@ class LegalOrchestrator(ADKAgent):
                 state.human_confirmation_needed = True
                 state.is_completed = True
 
+        # 5b. Escalation: ghi hồ sơ cho mọi quyết định của cổng. Answer gate ở trên là
+        # bên quyết định câu trả lời; các trigger dưới đây chỉ mở hồ sơ cho người duyệt.
+        oracle_inactive.update(
+            c.cited_statute for c in audit_report.unsupported_claims if not c.is_statute_active
+        )
+        gate_triggers: list[EscalationTrigger] = []
+        if not gate_ok:
+            gate_triggers.append(self.escalation_policy.trigger("ANSWER_GATE_BLOCKED", gate_reason))
+        elif state.answer_status == "unverified":
+            gate_triggers.append(self.escalation_policy.trigger("UNVERIFIED_ANSWER", gate_reason))
+        if fabricated:
+            gate_triggers.append(
+                self.escalation_policy.trigger(
+                    "FABRICATED_CITATION", ", ".join(f"Điều {a} {d}" for a, d in fabricated)
+                )
+            )
+        oracle_triggers = self.escalation_policy.evaluate_output(
+            draft=candidate_dossier,
+            active_clauses=active_clauses,
+            all_clauses=list(retrieved)
+            + [{"doc_id": d, "status": "expired"} for d in sorted(oracle_inactive)],
+            audit_verified=audit_report.is_fully_verified,
+            retries_exhausted=not audit_report.is_fully_verified,
+        )
+        if not gate_ok:
+            state.fail_closed = True
+            state.withheld_draft = candidate_dossier
+        self._escalate(
+            state,
+            input_triggers + gate_triggers + oracle_triggers,
+            draft=candidate_dossier,
+            audit_report=audit_report,
+            withheld=not gate_ok,
+        )
+        if state.escalation is not None and not gate_ok:
+            state.final_compliance_dossier = (
+                f"{ABSTAIN_MSG}\n\n{self.escalation_policy.case_reference(state.escalation)}"
+            )
+
         # 6. Persistent Memory / Audit logging (SQLite)
         try:
             record = AuditHistoryRecord(
@@ -472,6 +537,55 @@ class LegalOrchestrator(ADKAgent):
             logger.warning(f"Could not persist audit record: {e}")
 
         return state
+
+    def _escalate(
+        self,
+        state: LegalAgentState,
+        triggers: list[EscalationTrigger],
+        draft: str,
+        audit_report: AuditReport | None = None,
+        withheld: bool = False,
+    ) -> EscalationCase | None:
+        """Opens and persists an escalation case when any trigger fired.
+
+        ``withheld`` reflects what actually happened to the answer: the case is 'open'
+        (human-in-the-loop) when the user did not get the draft, 'review' otherwise.
+        """
+        audit_verdict: dict[str, Any] = {}
+        if audit_report is not None:
+            audit_verdict = {
+                "is_fully_verified": audit_report.is_fully_verified,
+                "grounding_rate": audit_report.grounding_rate,
+                "unsupported": [c.cited_statute for c in audit_report.unsupported_claims],
+                "feedback": audit_report.auditor_feedback,
+            }
+        case = self.escalation_policy.open_case(
+            session_id=state.session_id,
+            query=state.user_query,
+            triggers=triggers,
+            plan=state.plan_steps,
+            clauses=state.retrieved_clauses,
+            draft=draft,
+            audit_verdict=audit_verdict,
+            retry_count=state.retry_count,
+        )
+        if case is None:
+            return None
+        case.status = "open" if withheld else "review"
+        case.withheld_draft = draft if withheld and draft else None
+        state.escalation = case
+        logger.warning(
+            "LegalOrchestrator: escalation %s (%s, %s) triggers=%s",
+            case.case_id,
+            case.status,
+            case.decision,
+            [t.code for t in case.triggers],
+        )
+        try:
+            self.memory_manager.save_escalation(case)
+        except Exception as e:
+            logger.warning(f"Could not persist escalation case {case.case_id}: {e}")
+        return case
 
 
 if __name__ == "__main__":

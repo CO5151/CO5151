@@ -62,3 +62,39 @@ def test_sqlite_backed_token_gate(temp_sqlite_db):
     # Ensure it cannot be reused
     with pytest.raises(GateAuthorizationError):
         gate_2.verify_token(token, action_name="submit_portal_filing")
+
+
+def test_token_bound_to_payload_hash(temp_sqlite_db):
+    """A token approved for one payload cannot authorize a modified payload."""
+    gate = HumanTokenGate(token_expiry_seconds=10, sqlite_mgr=temp_sqlite_db)
+    token = gate.generate_token("email_send", "send dossier", payload_hash="hash-A")
+    with pytest.raises(GateAuthorizationError):
+        gate.verify_token(token, action_name="email_send", payload_hash="hash-B")
+    assert gate.verify_token(token, action_name="email_send", payload_hash="hash-A") is True
+
+
+def test_in_memory_token_bound_to_payload_hash(token_gate: HumanTokenGate):
+    token = token_gate.generate_token("email_send", "send dossier", payload_hash="hash-A")
+    with pytest.raises(GateAuthorizationError):
+        token_gate.verify_token(token, action_name="email_send")
+
+
+def test_pending_tokens_table_migrates_payload_hash(tmp_path):
+    """Databases created before payload binding gain the column on startup."""
+    import sqlite3
+
+    from src.memory.sqlite_manager import SQLiteMemoryManager
+
+    db = tmp_path / "legacy.db"
+    conn = sqlite3.connect(db)
+    conn.execute(
+        "CREATE TABLE pending_tokens (token TEXT PRIMARY KEY, action_name TEXT NOT NULL, "
+        "payload_summary TEXT NOT NULL, created_at REAL NOT NULL, expires_at REAL NOT NULL, "
+        "is_consumed INTEGER DEFAULT 0)"
+    )
+    conn.commit()
+    conn.close()
+
+    gate = HumanTokenGate(token_expiry_seconds=10, sqlite_mgr=SQLiteMemoryManager(str(db)))
+    token = gate.generate_token("email_send", "s", payload_hash="h")
+    assert gate.verify_token(token, action_name="email_send", payload_hash="h") is True

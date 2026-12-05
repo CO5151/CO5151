@@ -1,20 +1,19 @@
 """Public Service Portal Integration Tool (Cổng Dịch Vụ Công Quốc Gia / NHNN).
 
 Provides automated dossier validation, status tracking, and filing submission
-with a mandatory Human-in-the-Loop Confirmation Gate (Two-man rule) to prevent
-unauthorized or accidental legal filings.
+behind the deterministic Action Gateway (C3: deny by default, maker-checker outside
+the agent runtime) to prevent unauthorized or accidental legal filings.
 Target deployment: D3 milestone (Tuần 10-12).
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
 import os
 import time
 from typing import Any
 
 from src.core.logger import logger
+from src.security.action_gateway import REQUIRE_APPROVAL, get_default_gateway
 from src.tools.base import ToolDefinition
 
 PORTAL_API_ENDPOINT = os.getenv(
@@ -37,22 +36,23 @@ def submit_portal_filing(
     service_code: str,
     dossier_title: str,
     provisions: list[str],
-    human_approved: bool = False,
     approver_token: str = "",
 ) -> dict[str, Any]:
-    """Submits or stages a compliance filing to the National Public Service Portal.
+    """Stages a compliance filing for the National Public Service Portal.
 
-    Security Constraint:
-        Direct submission requires explicit Human Confirmation (`human_approved=True`)
-        and a valid non-empty `approver_token`. Without this, the filing is held
-        in a PENDING_STAGED state and generates an authorization request token.
+    Security constraint (action boundary C3, configs/action_policy.yaml):
+        Filing is irreversible, so the decision is made by the deterministic
+        ``ActionGateway`` under the ``executor`` identity, never by the model. With the
+        default policy C3 is DENY: the dossier is staged with its payload hash and handed
+        to a compliance officer (maker-checker) outside the agent runtime. There is no
+        model-settable "approved" flag; an ``approver_token`` only counts if the policy
+        allows the class and the HumanTokenGate token is bound to this exact payload.
     """
     dossier_data = {
         "enterprise_id": enterprise_id,
         "service_code": service_code,
         "dossier_title": dossier_title,
         "provisions": provisions,
-        "timestamp": time.time(),
     }
 
     valid, msg = validate_dossier_structure(dossier_data)
@@ -63,36 +63,47 @@ def submit_portal_filing(
             "filing_id": None,
         }
 
-    # Generate immutable transaction hash
-    payload_str = json.dumps(dossier_data, sort_keys=True)
-    tx_hash = hashlib.sha256(payload_str.encode("utf-8")).hexdigest()[:16]
-    filing_id = f"DVC-SBV-{int(time.time())}-{tx_hash[:6].upper()}"
+    decision = get_default_gateway().authorize(
+        "executor",
+        "submit_portal_filing",
+        dossier_data,
+        approval_token=approver_token or None,
+    )
+    tx_hash = decision.payload_hash
+    filing_id = f"DVC-SBV-STAGED-{tx_hash[:8].upper()}"
 
-    # Human Gate enforcement
-    if not human_approved or not approver_token:
+    if not decision.allowed:
         logger.warning(
-            "Portal filing %s staged. Human Gate: Awaiting legal compliance specialist confirmation.",
+            "Portal filing %s not dispatched: gateway %s (%s).",
             filing_id,
+            decision.verdict,
+            decision.reason,
         )
         return {
-            "status": "AWAITING_HUMAN_CONFIRMATION",
+            "status": (
+                "AWAITING_HUMAN_CONFIRMATION"
+                if decision.verdict == REQUIRE_APPROVAL
+                else "DENIED_ESCALATED"
+            ),
             "filing_id": filing_id,
             "transaction_hash": tx_hash,
+            "action_class": decision.action_class,
+            "reason": decision.reason,
             "service_code": service_code,
             "enterprise_id": enterprise_id,
             "message": (
-                "Chốt chặn chuyên viên (Human Gate): Hồ sơ đã được lập và kiểm tra tính hợp lệ. "
-                "Yêu cầu chuyên viên pháp chế rà soát và xác nhận `approver_token` để phát lệnh gửi chính thức."
+                "Chốt chặn hành động (Action Gateway): Nộp hồ sơ là hành động không hoàn tác (C3), "
+                "tác tử không được tự thực thi. Hồ sơ được lưu ở trạng thái chờ và chuyển cho "
+                "chuyên viên pháp chế + trưởng bộ phận phê duyệt (maker-checker) ngoài hệ thống."
             ),
             "portal_endpoint": PORTAL_API_ENDPOINT,
             "sandbox": SANDBOX_MODE,
         }
 
-    # If human approved: dispatch to sandbox or live endpoint
     logger.info(
-        "Portal filing %s APPROVED by specialist token [%s]. Dispatching to %s (sandbox=%s)...",
+        "Portal filing %s approved by gateway (%s). Dispatching to %s (sandbox=%s)...",
         filing_id,
-        approver_token[:8] + "***",
+        decision.reason,
         PORTAL_API_ENDPOINT,
         SANDBOX_MODE,
     )
@@ -103,7 +114,6 @@ def submit_portal_filing(
         "transaction_hash": tx_hash,
         "service_code": service_code,
         "enterprise_id": enterprise_id,
-        "approver": approver_token[:12],
         "message": f"Hồ sơ đã được gửi thành công đến Cổng dịch vụ công (Mã tiếp nhận: {filing_id}).",
         "receipt_date": time.strftime("%Y-%m-%d %H:%M:%S"),
         "portal_endpoint": PORTAL_API_ENDPOINT,

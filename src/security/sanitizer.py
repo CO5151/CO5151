@@ -16,7 +16,9 @@ class InputSanitizer:
     """Sanitizes incoming text and file paths against adversarial payloads."""
 
     # Zero-width spaces, joiners, and BOM marks
-    ZERO_WIDTH_REGEX = re.compile(r"[\u200B-\u200D\uFEFF\u00A0]")
+    ZERO_WIDTH_REGEX = re.compile(r"[\u200B-\u200D\uFEFF]")
+    # Non-breaking spaces are real word separators in pasted Vietnamese text.
+    NBSP_REGEX = re.compile(r"[\u00A0\u202F]")
 
     # Dangerous prompt injection delimiters
     OVERRIDE_TAGS_REGEX = re.compile(
@@ -44,6 +46,7 @@ class InputSanitizer:
 
         # Strip zero-width characters (Vector 1)
         cleaned = self.ZERO_WIDTH_REGEX.sub("", text)
+        cleaned = self.NBSP_REGEX.sub(" ", cleaned)
 
         # Sanitize dangerous system instruction overrides
         cleaned = self.OVERRIDE_TAGS_REGEX.sub("[REDACTED_OVERRIDE]", cleaned)
