@@ -11,6 +11,7 @@ from google.adk import Agent
 
 from src.agents.orchestrator import LegalOrchestrator
 from src.memory.state_models import EnterpriseProfile
+from src.security.action_gateway import make_adk_tool_callbacks
 from src.tools.statutory_retriever import retrieve_statutory_provisions
 from src.tools.validity_checker import check_statute_validity
 
@@ -72,6 +73,10 @@ def execute_compliance_audit_pipeline(
     return state.final_compliance_dossier or "Không thể hoàn thành hồ sơ tuân thủ."
 
 
+# Tool calls are authorized by the deterministic action gateway (identity "legalpilot"),
+# not by the instruction below: the prompt states intent, the gateway enforces the boundary.
+_before_tool, _after_tool = make_adk_tool_callbacks("legalpilot")
+
 root_agent = Agent(
     name="legalpilot",
     model="deepseek/deepseek-chat",
@@ -90,4 +95,6 @@ root_agent = Agent(
         verify_statute_validity,
         execute_compliance_audit_pipeline,
     ],
+    before_tool_callback=_before_tool,
+    after_tool_callback=_after_tool,
 )

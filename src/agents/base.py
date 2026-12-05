@@ -30,6 +30,7 @@ from google.genai import types
 
 from src.core.config import settings
 from src.core.logger import logger
+from src.security.action_gateway import make_adk_tool_callbacks
 from src.tools.base import ToolDefinition
 
 # Re-export official Google ADK primitives as first-class citizens
@@ -85,18 +86,39 @@ def invoke_adk_agent(
         parts=[types.Part.from_text(text=prompt)],
     )
 
-    collected_text: list[str] = []
-    try:
+    def _collect() -> str:
+        chunks: list[str] = []
         for event in runner.run(user_id=user_id, session_id=sid, new_message=msg):
             if hasattr(event, "content") and event.content and event.content.parts:
                 for part in event.content.parts:
                     if hasattr(part, "text") and part.text:
-                        collected_text.append(part.text)
+                        chunks.append(part.text)
+        return "".join(chunks)
+
+    # Timeout cứng: trước đây một request bị treo làm đứng cả pipeline (đã gặp:
+    # test suite treo 40 phút rồi tự khỏi). Thread có thể còn chạy nhưng caller
+    # không bị chặn nữa.
+    import os as _os
+    from concurrent.futures import ThreadPoolExecutor
+    from concurrent.futures import TimeoutError as _FutTimeout
+
+    timeout_s = float(_os.getenv("LEGALPILOT_LLM_TIMEOUT", "120"))
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            try:
+                return pool.submit(_collect).result(timeout=timeout_s)
+            except _FutTimeout as exc:
+                logger.error(
+                    "LLM call cho '%s' quá %.0fs — bỏ qua để không treo pipeline.",
+                    agent.name,
+                    timeout_s,
+                )
+                raise TimeoutError(f"LLM timeout sau {timeout_s}s") from exc
+    except TimeoutError:
+        raise
     except Exception as e:
         logger.error(f"Google ADK Runner invocation failed for agent '{agent.name}': {e}")
         raise e
-
-    return "".join(collected_text)
 
 
 @dataclass
@@ -160,6 +182,9 @@ class ADKAgent:
 
         # Build official Google ADK Agent instance
         adk_callables: list[Any] = [t.func for t in self.tools]
+        # Every tool call the LLM makes goes through the deterministic action gateway
+        # under this agent's identity (configs/action_policy.yaml).
+        before_tool, after_tool = make_adk_tool_callbacks(self.name)
         try:
             self.adk_agent: GoogleAgent | None = GoogleAgent(
                 name=self.name,
@@ -169,6 +194,8 @@ class ADKAgent:
                 # google-adk >= 2.3 requires a list; passing None raises a
                 # pydantic validation error and silently disables the ADK agent.
                 tools=adk_callables,
+                before_tool_callback=before_tool,
+                after_tool_callback=after_tool,
             )
         except Exception as e:
             logger.warning(f"Failed to initialize underlying Google ADK Agent for {self.name}: {e}")
