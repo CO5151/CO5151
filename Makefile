@@ -1,4 +1,6 @@
-.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app
+.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app demo eval-main tables
+
+PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 
 help:
 	@echo "LegalPilot-VN - Available Makefile Commands:"
@@ -13,6 +15,9 @@ help:
 	@echo "  make docker-up     Start Neo4j, Qdrant, and LiteLLM containers"
 	@echo "  make docker-down   Stop containers"
 	@echo "  make run-app       Start Streamlit Web UI"
+	@echo "  make demo          Run CLI compliance dossier demo (offline-safe)"
+	@echo "  make eval-main     Run 100-question retrieval benchmark"
+	@echo "  make tables        Build summary workbook from raw benchmark results"
 	@echo "  make clean         Remove cache and temporary files"
 
 install:
@@ -49,6 +54,15 @@ docker-down:
 
 run-app:
 	streamlit run src/ui/app.py
+
+demo:
+	$(PYTHON) -m src.agents.orchestrator
+
+eval-main:
+	$(PYTHON) scripts/eval_retrieval.py
+
+tables:
+	$(PYTHON) scripts/make_tables.py
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
