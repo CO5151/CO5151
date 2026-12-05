@@ -72,7 +72,7 @@ def _only_negated(text: str, num: str, doc: str) -> bool:
     for m in _CITE.finditer(_strip_md(text)):
         if m.group(1) == num and canonical_doc_id(m.group(2)) == doc:
             seen = True
-            window = text[max(0, m.start() - 100): m.end() + 60]
+            window = text[max(0, m.start() - 100) : m.end() + 60]
             if not _NEG.search(window):
                 return False
     return seen
@@ -99,11 +99,10 @@ def gate_answer(
         return False, "không có dẫn chiếu nào trong câu trả lời", []
 
     revoked = revoked or set()
-    bad = [c for c in sorted(cites - allowed - revoked)
-           if not _only_negated(answer, c[0], c[1])]
+    bad = [c for c in sorted(cites - allowed - revoked) if not _only_negated(answer, c[0], c[1])]
     allowed_docs = {d for _, d in allowed}
-    hard = [c for c in bad if c[1] not in allowed_docs]      # sai VĂN BẢN
-    soft = [c for c in bad if c[1] in allowed_docs]          # đúng văn bản, khác điều
+    hard = [c for c in bad if c[1] not in allowed_docs]  # sai VĂN BẢN
+    soft = [c for c in bad if c[1] in allowed_docs]  # đúng văn bản, khác điều
 
     if hard:
         detail = ", ".join(f"Điều {a} {d}" for a, d in hard)
@@ -125,8 +124,11 @@ def gate_answer(
 
 def unsupported_citations(answer: str, allowed: set[tuple[str, str]]) -> list[tuple[str, str]]:
     """Các dẫn chiếu không nằm trong `allowed` và không bị phủ định trong câu."""
-    return [c for c in sorted(extract_citations(answer) - allowed)
-            if not _only_negated(answer, c[0], c[1])]
+    return [
+        c
+        for c in sorted(extract_citations(answer) - allowed)
+        if not _only_negated(answer, c[0], c[1])
+    ]
 
 
 def strip_citations(answer: str, bad: list[tuple[str, str]]) -> str:
@@ -137,7 +139,7 @@ def strip_citations(answer: str, bad: list[tuple[str, str]]) -> str:
     """
     out = answer
     for num, doc in bad:
-        head = "/".join(doc.split("/")[:2])          # '52/2024'
+        head = "/".join(doc.split("/")[:2])  # '52/2024'
         if not head:
             continue
         pat = re.compile(
@@ -149,7 +151,7 @@ def strip_citations(answer: str, bad: list[tuple[str, str]]) -> str:
         out = pat.sub("", out)
     out = re.sub(r"\s{2,}", " ", out)
     out = re.sub(r"\s+([,.;:])", r"\1", out)
-    out = re.sub(r"\.\s*,", ".", out)          # "., " -> "."
+    out = re.sub(r"\.\s*,", ".", out)  # "., " -> "."
     out = re.sub(r"([.;:])\s*,", r"\1", out)
     out = re.sub(r",\s*([.;:])", r"\1", out)
     out = re.sub(r"^[\s,.;:-]+", "", out)

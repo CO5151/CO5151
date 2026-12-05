@@ -19,7 +19,7 @@ class TestCanonicalDocId:
         assert canonical_doc_id(once) == once
 
     def test_strips_spaces_and_dashes(self) -> None:
-        assert canonical_doc_id(" 152/2020/NĐ–CP ") == "152/2020/ND-CP"
+        assert canonical_doc_id(" 152/2020/NĐ\u2013CP ") == "152/2020/ND-CP"
 
     def test_empty_input(self) -> None:
         assert canonical_doc_id("") == ""
@@ -71,9 +71,7 @@ class TestAnswerGate:
         assert ok is True
 
     def test_only_revoked_citations_is_blocked(self) -> None:
-        ok, reason, _ = gate_answer(
-            "Theo Điều 15 Nghị định 101/2012/ND-CP.", self.allowed
-        )
+        ok, reason, _ = gate_answer("Theo Điều 15 Nghị định 101/2012/ND-CP.", self.allowed)
         assert ok is False
         assert "101/2012/ND-CP" in reason
 

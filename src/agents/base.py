@@ -107,12 +107,13 @@ def invoke_adk_agent(
         with ThreadPoolExecutor(max_workers=1) as pool:
             try:
                 return pool.submit(_collect).result(timeout=timeout_s)
-            except _FutTimeout:
+            except _FutTimeout as exc:
                 logger.error(
                     "LLM call cho '%s' quá %.0fs — bỏ qua để không treo pipeline.",
-                    agent.name, timeout_s,
+                    agent.name,
+                    timeout_s,
                 )
-                raise TimeoutError(f"LLM timeout sau {timeout_s}s")
+                raise TimeoutError(f"LLM timeout sau {timeout_s}s") from exc
     except TimeoutError:
         raise
     except Exception as e:

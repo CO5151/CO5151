@@ -32,9 +32,6 @@ from src.agents.drafter import DrafterAgent
 from src.agents.lawgraph import LawGraphAgent
 from src.core.doc_ids import canonical_doc_id
 from src.core.logger import logger
-from src.security.answer_gate import (ABSTAIN_MSG, allowed_from_clauses,
-                                       extract_citations, gate_answer,
-                                       strip_citations, unsupported_citations)
 from src.core.statute_status import is_active_status
 from src.memory.sqlite_manager import SQLiteMemoryManager
 from src.memory.state_models import (
@@ -44,6 +41,13 @@ from src.memory.state_models import (
     LegalAgentState,
 )
 from src.prompts import SUBGOAL_PLANNING_PROMPT
+from src.security.answer_gate import (
+    ABSTAIN_MSG,
+    allowed_from_clauses,
+    extract_citations,
+    gate_answer,
+    strip_citations,
+)
 from src.security.escalation import EscalationPolicy
 from src.security.input_rail import screen_query
 
@@ -306,14 +310,24 @@ class LegalOrchestrator(ADKAgent):
                         recovered = LawGraphAgent().fetch_articles(
                             [(doc, num) for num, doc in missing]
                         )
-                    except Exception as exc:  # noqa: BLE001
+                    except Exception as exc:
                         logger.debug("fetch_articles lỗi: %s", exc)
                 if recovered:
-                    have = {(str(re.sub(r"\D", "", c.get("article", ""))), canonical_doc_id(c.get("doc_id", "")))
-                            for c in active_clauses}
+                    have = {
+                        (
+                            str(re.sub(r"\D", "", c.get("article", ""))),
+                            canonical_doc_id(c.get("doc_id", "")),
+                        )
+                        for c in active_clauses
+                    }
                     added = [
-                        r for r in recovered
-                        if (str(re.sub(r"\D", "", r.get("article", ""))), canonical_doc_id(r.get("doc_id", ""))) not in have
+                        r
+                        for r in recovered
+                        if (
+                            str(re.sub(r"\D", "", r.get("article", ""))),
+                            canonical_doc_id(r.get("doc_id", "")),
+                        )
+                        not in have
                     ]
                     if added:
                         active_clauses.extend(added)
@@ -336,8 +350,13 @@ class LegalOrchestrator(ADKAgent):
             # nhưng chỉ 80% câu trả lời trích đúng -> model bỏ qua căn cứ tốt nhất.
             if not top3_checked and len(active_clauses) >= 3:
                 top3_checked = True
-                top3 = {(str(re.sub(r"\D", "", c.get("article", ""))), canonical_doc_id(c.get("doc_id", "")))
-                        for c in active_clauses[:3]}
+                top3 = {
+                    (
+                        str(re.sub(r"\D", "", c.get("article", ""))),
+                        canonical_doc_id(c.get("doc_id", "")),
+                    )
+                    for c in active_clauses[:3]
+                }
                 if not (extract_citations(candidate_dossier) & top3):
                     logger.info("Bản nháp không trích căn cứ top-3 — yêu cầu xem lại.")
                     critique_feedback = (
@@ -367,7 +386,9 @@ class LegalOrchestrator(ADKAgent):
                 revoked_docs = [c.cited_statute for c in audit_report.unsupported_claims]
                 pruned_docs.update(revoked_docs)
                 oracle_inactive.update(
-                    c.cited_statute for c in audit_report.unsupported_claims if not c.is_statute_active
+                    c.cited_statute
+                    for c in audit_report.unsupported_claims
+                    if not c.is_statute_active
                 )
                 logger.info("LegalOrchestrator: Pruning revoked documents: %s", revoked_docs)
 
@@ -423,11 +444,13 @@ class LegalOrchestrator(ADKAgent):
         if all_cites:
             try:
                 found_all = LawGraphAgent().fetch_articles([(d, n) for n, d in all_cites])
-            except Exception:  # noqa: BLE001
+            except Exception:
                 found_all = []
             status_of = {
-                (str(re.sub(r"\D", "", r.get("article", ""))), canonical_doc_id(r.get("doc_id", ""))):
-                str(r.get("status", "")).lower()
+                (
+                    str(re.sub(r"\D", "", r.get("article", ""))),
+                    canonical_doc_id(r.get("doc_id", "")),
+                ): str(r.get("status", "")).lower()
                 for r in found_all
             }
             ACTIVE = ("active", "in_force", "in-force")
@@ -441,8 +464,11 @@ class LegalOrchestrator(ADKAgent):
                 detail = ", ".join(f"Điều {a} {d}" for a, d in fabricated)
                 logger.warning("Bản nháp trích điều khoản không tồn tại: %s", detail)
                 state.guardrail_verdicts.append(
-                    {"status": "answer_gate", "ok": False,
-                     "reason": f"có dẫn chiếu tới điều khoản không tồn tại: {detail}"}
+                    {
+                        "status": "answer_gate",
+                        "ok": False,
+                        "reason": f"có dẫn chiếu tới điều khoản không tồn tại: {detail}",
+                    }
                 )
 
         revoked_pairs: set[tuple[str, str]] = set()
@@ -450,10 +476,11 @@ class LegalOrchestrator(ADKAgent):
             for c in retrieved:
                 if c.get("doc_id") == doc:
                     import re as _re
+
                     num = _re.sub(r"\D", "", str(c.get("article", "")))
                     if num:
                         revoked_pairs.add((num, canonical_doc_id(doc)))
-        gate_ok, gate_reason, bad_cites = gate_answer(candidate_dossier, allowed, revoked_pairs)
+        gate_ok, gate_reason, _bad_cites = gate_answer(candidate_dossier, allowed, revoked_pairs)
         state.guardrail_verdicts.append(
             {"status": "answer_gate", "ok": gate_ok, "reason": gate_reason}
         )
@@ -462,8 +489,8 @@ class LegalOrchestrator(ADKAgent):
             logger.warning("Answer gate chặn bản nháp: %s", gate_reason)
             state.answer_status = "insufficient_evidence"
             state.answer_message = ABSTAIN_MSG
-            state.final_compliance_dossier = ABSTAIN_MSG     # hiển thị cho người dùng
-            state.candidate_draft = candidate_dossier       # giữ lại để hậu kiểm
+            state.final_compliance_dossier = ABSTAIN_MSG  # hiển thị cho người dùng
+            state.candidate_draft = candidate_dossier  # giữ lại để hậu kiểm
             state.is_completed = False
         else:
             state.final_compliance_dossier = candidate_dossier

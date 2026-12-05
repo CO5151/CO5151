@@ -109,9 +109,7 @@ def _load_lexical_index() -> tuple[
         for chunk in chunks:
             payload = chunk.get("payload", {})
             full_text = (
-                f"{payload.get('doc_id', '')} "
-                f"{payload.get('title', '')} "
-                f"{payload.get('text', '')}"
+                f"{payload.get('doc_id', '')} {payload.get('title', '')} {payload.get('text', '')}"
             )
             toks = _tokenize_vi(full_text)
             tf = Counter(toks)
@@ -122,8 +120,7 @@ def _load_lexical_index() -> tuple[
         n_docs = len(chunks)
         avgdl = (sum(doc_lens) / n_docs) if n_docs else 1.0
         idf = {
-            term: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
-            for term, freq in df.items()
+            term: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0) for term, freq in df.items()
         }
         _LEXICAL_INDEX["index"] = (chunks, doc_tfs, doc_lens, avgdl, idf)
         logger.info("LawGraphAgent: lexical BM25-IDF index ready (%d chunks).", n_docs)
@@ -493,19 +490,23 @@ class LawGraphAgent(ADKAgent):
                     "       coalesce(d.effective_date,'') AS effective_date, "
                     "       a.article_number AS num, coalesce(a.title,'') AS atitle, "
                     "       coalesce(a.content,'') AS content, d.revoked_by AS revoked_by",
-                    doc=doc_id, num=str(num))
+                    doc=doc_id,
+                    num=str(num),
+                )
                 for r in rows:
-                    out.append({
-                        "doc_id": doc_id,
-                        "title": r["title"],
-                        "status": r["status"],
-                        "effective_date": r["effective_date"],
-                        "article": f"Điều {r['num']}",
-                        "article_title": r["atitle"],
-                        "content": r["content"][:1200],
-                        "supersedes": [],
-                        "revoked_by": r["revoked_by"],
-                    })
+                    out.append(
+                        {
+                            "doc_id": doc_id,
+                            "title": r["title"],
+                            "status": r["status"],
+                            "effective_date": r["effective_date"],
+                            "article": f"Điều {r['num']}",
+                            "article_title": r["atitle"],
+                            "content": r["content"][:1200],
+                            "supersedes": [],
+                            "revoked_by": r["revoked_by"],
+                        }
+                    )
         return out
 
     @staticmethod
@@ -546,7 +547,7 @@ class LawGraphAgent(ADKAgent):
 
         k1, b = 1.5, 0.75
         scored: list[tuple[float, str, str, int]] = []
-        for idx, (chunk, tf_map, dl) in enumerate(zip(chunks, doc_tfs, doc_lens)):
+        for idx, (chunk, tf_map, dl) in enumerate(zip(chunks, doc_tfs, doc_lens, strict=False)):
             score = 0.0
             for term in q_toks:
                 tf = tf_map.get(term, 0)
@@ -675,11 +676,7 @@ class LawGraphAgent(ADKAgent):
         # Pass 2 (fallback): hand-written catalog, only when both graph and local
         # chunk exports are unavailable. Skipped when a benchmark pins dense or
         # when the chunk index exists so unsorted catalog items never clobber RRF.
-        if (
-            not results
-            and forced != "dense"
-            and (not use_dense or not _CHUNK_EXPORT.exists())
-        ):
+        if not results and forced != "dense" and (not use_dense or not _CHUNK_EXPORT.exists()):
             for doc_id, doc in self.STATUTE_CATALOG.items():
                 doc_text = f"{doc['title']} {doc['doc_id']}".lower()
 

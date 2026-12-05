@@ -22,23 +22,20 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from google.adk.agents import BaseAgent, LlmAgent, LoopAgent, SequentialAgent
-from google.adk.agents.context import Context
-from google.adk.agents.readonly_context import ReadonlyContext
+from google.adk.agents.readonly_context import ReadonlyContext  # noqa: TC002 (ADK inspects at runtime)
 from google.adk.events import Event, EventActions
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.runners import Runner
 from google.adk.sessions import DatabaseSessionService
-from google.adk.tools import ToolContext
+from google.adk.tools import ToolContext  # noqa: TC002 (ADK injects tool_context by annotation)
 from google.genai import types
 
 from src.core.logger import logger
 from src.prompts import (
     AUDIT_CRITIQUE_PROMPT,
-    DRAFTER_INSTRUCTION,
     LAWGRAPH_RESEARCH_PROMPT,
     LIVE_GAZETTE_PROMPT,
     PLANNER_INSTRUCTION,
-    WEB_DRAFTER_INSTRUCTION,
 )
 from src.security.action_gateway import STATE_DENIALS, make_adk_tool_callbacks
 from src.security.escalation import FAIL_CLOSED, EscalationPolicy
