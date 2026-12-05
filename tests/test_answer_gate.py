@@ -82,5 +82,12 @@ class TestAnswerGate:
     def test_extract_returns_pairs(self) -> None:
         assert extract_citations("Điều 22 Nghị định 52/2024/NĐ-CP") == {("22", "52/2024/ND-CP")}
 
+    def test_newline_wrapped_citation_is_extracted_and_blocked(self) -> None:
+        text = "Căn cứ: Điều 99\nNghị định 52/2024/NĐ-CP quy định miễn mọi điều kiện."
+        assert extract_citations(text) == {("99", "52/2024/ND-CP")}
+        ok, _, bad = gate_answer(text, self.allowed)
+        assert ok is False
+        assert bad == [("99", "52/2024/ND-CP")]
+
     def test_abstain_message_is_vietnamese(self) -> None:
         assert "không đủ căn cứ" in ABSTAIN_MSG

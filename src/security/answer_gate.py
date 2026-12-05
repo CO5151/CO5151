@@ -29,7 +29,7 @@ ABSTAIN_MSG = (
 # nếu không, câu "Điều 22, không phải Điều 99 Nghị định X" sẽ bị ghép sai thành
 # cặp (22, X) và bỏ sót dẫn chiếu 99.
 _CITE = re.compile(
-    r"Điều\s+(\d+)(?:(?!Điều)[^\n]){0,40}?(\d{1,4}/\d{4}/[A-Za-zĐđ][A-Za-zĐđ\-]*)",
+    r"Điều\s+(\d+)(?:(?!Điều)(?!\n\n)[\s\S]){0,40}?(\d{1,4}/\d{4}/[A-Za-zĐđ][A-Za-zĐđ\-]*)",
     re.I,
 )
 # Model có thể nhắc lại dẫn chiếu sai để bác nó -> không tính là khẳng định
