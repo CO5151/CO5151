@@ -177,7 +177,7 @@ Table~\ref{tab:tools} summarizes tools implemented under \texttt{src/tools/}. No
 \subsection{Three Advanced Axes Beyond Tools and Memory (R4)}
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Selective Temporal Graph Traversal (\texttt{LawGraphAgent}):} expands up to 2 hops filtered by \texttt{SUPERSEDES}/\texttt{GUIDES}. \emph{Alternatives considered:} full BFS (context explosion and dilution) and static PageRank (ignores legal amendment recency).
-  \item \textbf{Atomic Claim Auditing (\texttt{ClaimAuditorAgent}):} decomposes drafts into \texttt{AtomicClaim} items verified against graph/VBPL validity, driving selective clause pruning. \emph{Alternative:} pure LLM-as-judge (costly, non-deterministic, weaker per-clause traceability).
+  \item \textbf{Atomic Claim Auditing (\texttt{ClaimAuditorAgent}):} creates one \texttt{AtomicClaim} per supplied provision and checks its status, optionally consulting VBPL to support selective clause pruning. \emph{Alternative:} pure LLM-as-judge (costly, non-deterministic, weaker per-clause traceability).
   \item \textbf{Deterministic Citation Gate (\texttt{answer\_gate.py}):} regex-based extractor and canonical doc-ID normalizer verifying every cited provision inside the refinement loop with a top-3 constraint. \emph{Alternatives tested:} strict one-shot blocking in D2 caused 26.7\% abstention (Section~\ref{sec:limits}); moving gating inside the retry loop preserved grounding while eliminating abstentions on the 100-question set.
 \end{enumerate}
 
@@ -283,6 +283,14 @@ Only \textbf{4 of 100 questions fail} the proxy check in \texttt{eval\_correctne
   \item \textbf{Invalid citation (\texttt{citations\_valid=False}, 1/100 = 1\%):} ID \texttt{\#66} (\texttt{unverified}, 1 retry) hits the ground-truth target but includes an ungrounded citation.
 \end{itemize}
 \TODO{Add full trace-backed failure taxonomy across 300 C1 runs.}
+
+\subsection{Standalone Claim Auditor Evaluation}
+\label{sec:claim-auditor-eval}
+The offline benchmark supplies the reference answer for each of the 100 SBV questions and its matching articles from the local Qdrant export. All 100 cases had complete reference article coverage and were expected to pass under the export's status metadata. Over 100 repetitions per case (10,000 agent calls), the auditor accepted \textbf{100/100 cases}. This measures acceptance with reference evidence supplied. VBPL and model critic calls were stubbed.
+
+On 15 synthetic cases, the auditor matched 12 expected verdicts, with three false accepts and zero false rejects. The false accepts were a draft that contradicted its evidence, a citation to an article absent from the evidence, and a simulated VBPL partial-expiry response for a document marked active locally. All three received a grounding rate of 1.0 and skipped the critic. That rate reflects provision status and text length checks. Draft statements and citations fall outside those checks.
+
+Reproduce with \texttt{python3 -m scripts.benchmark\_claim\_auditor}. Add \texttt{--suite synthetic} for the synthetic cases. The full SBV results are in \nolinkurl{data/benchmarks/claim_auditor_sbv_100_results.json}.
 
 %% =====================================================================
 \section{Security and Safety}
