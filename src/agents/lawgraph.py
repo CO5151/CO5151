@@ -6,8 +6,10 @@ resolving amendment chains and temporal validity bounds. Compliant with Google A
 
 from __future__ import annotations
 
+import math
 import os
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, ClassVar, cast
 
@@ -30,6 +32,7 @@ _EMBEDDER_NAME = "bkai-foundation-models/vietnamese-bi-encoder"
 _RRF_K = 60
 
 _DENSE_INDEX: dict[str, tuple[Any, Any, list[dict[str, Any]]]] = {}
+_LEXICAL_INDEX: dict[str, Any] = {}
 _GRAPH_STATUS: dict[str, dict[str, Any]] = {}
 _NEO4J_HANDLE: dict[str, Any] = {}
 _QDRANT_HANDLE: dict[str, Any] = {}
@@ -127,11 +130,73 @@ def _get_neo4j_client() -> Any | None:
     return client
 
 
+_MAX_PER_DOC = int(os.getenv("LAWGRAPH_MAX_PER_DOC", "2"))
+
+
 def _search_terms(subgoals: list[str], keywords: list[str], limit: int = 24) -> list[str]:
-    """Tokenises subgoals + keywords into lowercase CONTAINS terms."""
+    """Tokenises subgoals + keywords into lowercase CONTAINS terms.
+
+    Cụm từ (phrase) được đặt TRƯỚC unigram: "ví điện tử" phải nặng hơn "điện"
+    hay "tử" riêng lẻ, nếu không các văn bản chỉ tình cờ chứa một âm tiết sẽ
+    chiếm hết slot và đẩy văn bản đúng ra ngoài.
+    """
+    phrases = [" ".join(p.lower().split()) for p in [*subgoals] if p and len(p.split()) > 1]
+    phrases += [" ".join(k.lower().split()) for k in keywords if k and len(k.split()) > 1]
     raw = " ".join([*subgoals, *keywords]).lower()
-    tokens = [t for t in re.findall(r"\w+", raw, flags=re.UNICODE) if len(t) >= 2]
-    return list(dict.fromkeys(tokens))[:limit]
+    tokens = [t for t in re.findall(r"\w+", raw, flags=re.UNICODE) if len(t) >= 3]
+    return list(dict.fromkeys(phrases + tokens))[:limit]
+
+
+def _tokenize_vi(text: str) -> list[str]:
+    """Tokenizes text into lowercase words (>=2 chars) plus adjacent bigrams."""
+    words = [w for w in re.findall(r"\w+", text.lower(), flags=re.UNICODE) if len(w) >= 2]
+    bigrams = [f"{words[i]}_{words[i + 1]}" for i in range(len(words) - 1)]
+    return words + bigrams
+
+
+def _load_lexical_index() -> tuple[
+    list[dict[str, Any]], list[Counter[str]], list[int], float, dict[str, float]
+]:
+    """Builds and caches an Okapi BM25+IDF index over exported chunks."""
+    if "index" in _LEXICAL_INDEX:
+        return cast(
+            "tuple[list[dict[str, Any]], list[Counter[str]], list[int], float, dict[str, float]]",
+            _LEXICAL_INDEX["index"],
+        )
+    try:
+        import json
+
+        if not _CHUNK_EXPORT.exists():
+            raise FileNotFoundError(str(_CHUNK_EXPORT))
+        chunks = json.loads(_CHUNK_EXPORT.read_text(encoding="utf-8"))
+        doc_tfs: list[Counter[str]] = []
+        doc_lens: list[int] = []
+        df: Counter[str] = Counter()
+        for chunk in chunks:
+            payload = chunk.get("payload", {})
+            full_text = (
+                f"{payload.get('doc_id', '')} {payload.get('title', '')} {payload.get('text', '')}"
+            )
+            toks = _tokenize_vi(full_text)
+            tf = Counter(toks)
+            doc_tfs.append(tf)
+            doc_lens.append(len(toks))
+            for term in tf:
+                df[term] += 1
+        n_docs = len(chunks)
+        avgdl = (sum(doc_lens) / n_docs) if n_docs else 1.0
+        idf = {
+            term: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0) for term, freq in df.items()
+        }
+        _LEXICAL_INDEX["index"] = (chunks, doc_tfs, doc_lens, avgdl, idf)
+        logger.info("LawGraphAgent: lexical BM25-IDF index ready (%d chunks).", n_docs)
+    except Exception as e:
+        logger.warning("LawGraphAgent: lexical BM25-IDF index unavailable: %s", e)
+        _LEXICAL_INDEX["index"] = ([], [], [], 1.0, {})
+    return cast(
+        "tuple[list[dict[str, Any]], list[Counter[str]], list[int], float, dict[str, float]]",
+        _LEXICAL_INDEX["index"],
+    )
 
 
 def _load_dense_index() -> tuple[Any, Any, list[dict[str, Any]]]:
@@ -399,16 +464,13 @@ class LawGraphAgent(ADKAgent):
         terms = _search_terms(subgoals, keywords)
         if not terms:
             return []
-        queries = [s.strip() for s in subgoals if s.strip()]
 
         cypher = """
         MATCH (d:Document)-[:CONTAINS]->(a:Article)
-        WITH d, a, toLower(coalesce(d.title, '') + ' ' + coalesce(a.title, '') + ' ' + coalesce(a.content, '')) AS hay
+        WITH d, a, toLower(coalesce(a.title, '') + ' ' + coalesce(a.content, '')) AS hay
         WITH d, a,
-             reduce(s = 0, t IN $terms | s + size(split(hay, t)) - 1) AS term_freq,
-             size([t IN $terms WHERE size(split(hay, t)) > 1]) AS distinct_matches,
-             size([q IN $queries WHERE hay CONTAINS toLower(q)]) AS phrase_matches
-        WITH d, a, (distinct_matches * 10) + term_freq + (phrase_matches * 25) AS score
+             reduce(s = 0, t IN $terms | s + size(split(hay, t)) - 1) AS score,
+             size(hay) AS doc_len
         WHERE score > 0
         RETURN d.doc_id AS doc_id,
                a.article_id AS article_id,
@@ -419,25 +481,43 @@ class LawGraphAgent(ADKAgent):
                'Điều ' + coalesce(a.article_number, '') AS article,
                coalesce(a.title, '') AS article_title,
                substring(coalesce(a.content, ""), 0, 1200) AS content,
-               score
+               score, doc_len
         ORDER BY score DESC, d.doc_id ASC, a.article_number ASC
         LIMIT $limit
         """
 
         try:
-            rows = client.execute_query(
-                cypher, {"terms": terms, "queries": queries, "limit": top_k}
-            )
+            # Lấy dư ứng viên rồi đa dạng hoá theo văn bản: nếu để LIMIT $limit
+            # trần, một văn bản nhiều điều khoản khớp sẽ chiếm hết slot và đẩy
+            # văn bản đúng ra ngoài (đúng hiện tượng "context dilution").
+            rows = client.execute_query(cypher, {"terms": terms, "limit": top_k * 10})
         except Exception as e:
             logger.warning("LawGraphAgent: Neo4j retrieval failed: %s", e)
             return []
 
+        # Chuẩn hoá theo độ dài (dạng BM25): đếm thuật ngữ thô khiến văn bản dài
+        # luôn thắng oan. score' = score*(k1+1)/(score + k1*(1-b+b*len/avg)).
+        k1, b = 1.2, 0.75
+        if rows:
+            avg_len = sum(int(r.get("doc_len") or 1) for r in rows) / len(rows)
+            for r in rows:
+                tf = float(r.get("score") or 0)
+                dl = float(r.get("doc_len") or 1)
+                denom = tf + k1 * (1 - b + b * dl / max(avg_len, 1.0))
+                r["score_bm25"] = (tf * (k1 + 1) / denom) if denom > 0 else 0.0
+            rows.sort(key=lambda r: (-r["score_bm25"], r.get("doc_id", ""), r.get("article", "")))
+
         hits: list[dict[str, Any]] = []
         seen: set[str] = set()
+        per_doc: dict[str, int] = {}
         for row in rows:
             key = row.get("article_id") or f"{row.get('doc_id')}:{row.get('article')}"
             if key in seen:
                 continue
+            doc = row.get("doc_id", "")
+            if per_doc.get(doc, 0) >= _MAX_PER_DOC:
+                continue
+            per_doc[doc] = per_doc.get(doc, 0) + 1
             seen.add(key)
             hits.append(
                 {
@@ -512,6 +592,124 @@ class LawGraphAgent(ADKAgent):
         logger.info("LawGraphAgent: Qdrant returned %d article hits.", len(hits))
         return hits
 
+    def fetch_articles(self, pairs: list[tuple[str, str]]) -> list[dict[str, Any]]:
+        """Lấy đúng các điều khoản (doc_id, số điều) từ graph, để xác thực lại.
+
+        Dùng khi bản nháp trích một điều cùng văn bản nhưng chưa được truy xuất:
+        thay vì chặn, ta ĐỐI CHIẾU lại với graph. Trích dẫn chỉ được chấp nhận
+        nếu điều đó thật sự tồn tại — không tin lời model.
+        """
+        client = _get_neo4j_client()
+        if client is None or not pairs:
+            return []
+        out: list[dict[str, Any]] = []
+        with client.driver.session() as sess:
+            for doc_id, num in pairs:
+                rows = sess.run(
+                    "MATCH (d:Document)-[:CONTAINS]->(a:Article) "
+                    "WHERE d.doc_id = $doc AND a.article_number = $num "
+                    "RETURN coalesce(d.title,'') AS title, coalesce(d.status,'unknown') AS status, "
+                    "       coalesce(d.effective_date,'') AS effective_date, "
+                    "       a.article_number AS num, coalesce(a.title,'') AS atitle, "
+                    "       coalesce(a.content,'') AS content, d.revoked_by AS revoked_by",
+                    doc=doc_id,
+                    num=str(num),
+                )
+                for r in rows:
+                    out.append(
+                        {
+                            "doc_id": doc_id,
+                            "title": r["title"],
+                            "status": r["status"],
+                            "effective_date": r["effective_date"],
+                            "article": f"Điều {r['num']}",
+                            "article_title": r["atitle"],
+                            "content": r["content"][:1200],
+                            "supersedes": [],
+                            "revoked_by": r["revoked_by"],
+                        }
+                    )
+        return out
+
+    @staticmethod
+    def _chunk_to_clause(
+        payload: dict[str, Any], truth: dict[str, Any], score: float
+    ) -> dict[str, Any]:
+        """Formats an exported chunk payload into the shared clause dict shape."""
+        doc_id = payload.get("doc_id", "UNKNOWN")
+        article_number = str(payload.get("article_number", "")).strip()
+        return {
+            "doc_id": doc_id,
+            "title": payload.get("title") or truth.get("title") or "",
+            # Chunk payloads say in_force for every doc; trust the graph.
+            "status": truth.get("status") or payload.get("status", "unknown"),
+            "effective_date": payload.get("effective_date", ""),
+            "article": f"Điều {article_number}" if article_number else "",
+            "article_title": payload.get("title", ""),
+            "content": payload.get("text", ""),
+            "supersedes": [],
+            "revoked_by": truth.get("revoked_by"),
+            "superseded_by": truth.get("superseded_by"),
+            "eff_status_code": truth.get("eff_status_code"),
+            "eff_to": truth.get("eff_to"),
+            "score": round(float(score), 4),
+        }
+
+    def lexical_retrieve_export(self, query: str, top_k: int = 6) -> list[dict[str, Any]]:
+        """Okapi BM25+IDF search (unigram + bigram) over the exported chunk corpus."""
+        if not query.strip():
+            return []
+        chunks, doc_tfs, doc_lens, avgdl, idf = _load_lexical_index()
+        if not chunks:
+            return []
+
+        q_toks = _tokenize_vi(query)
+        if not q_toks:
+            return []
+
+        k1, b = 1.5, 0.75
+        scored: list[tuple[float, str, str, int]] = []
+        for idx, (chunk, tf_map, dl) in enumerate(zip(chunks, doc_tfs, doc_lens, strict=False)):
+            score = 0.0
+            for term in q_toks:
+                tf = tf_map.get(term, 0)
+                if tf:
+                    weight = 1.5 if "_" in term else 1.0
+                    score += (
+                        weight
+                        * idf.get(term, 0.0)
+                        * (tf * (k1 + 1))
+                        / (tf + k1 * (1 - b + b * dl / max(avgdl, 1.0)))
+                    )
+            if score > 0.0:
+                payload = chunk.get("payload", {})
+                scored.append(
+                    (
+                        score,
+                        payload.get("doc_id", "UNKNOWN"),
+                        str(payload.get("article_number", "")).strip(),
+                        idx,
+                    )
+                )
+
+        scored.sort(key=lambda item: (-item[0], item[1], item[2], item[3]))
+        status_map = _load_graph_status()
+        hits: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        per_doc: dict[str, int] = {}
+        for score, doc_id, art_num, idx in scored:
+            article = f"Điều {art_num}" if art_num else ""
+            key = f"{doc_id}:{article}"
+            if key in seen or per_doc.get(doc_id, 0) >= _MAX_PER_DOC:
+                continue
+            seen.add(key)
+            per_doc[doc_id] = per_doc.get(doc_id, 0) + 1
+            payload = chunks[idx].get("payload", {})
+            hits.append(self._chunk_to_clause(payload, status_map.get(doc_id, {}), score))
+            if len(hits) >= top_k:
+                break
+        return hits
+
     def dense_retrieve(self, query: str, top_k: int = 6) -> list[dict[str, Any]]:
         """Embedding search: live Qdrant first, else the exported chunk index.
 
@@ -531,33 +729,25 @@ class LawGraphAgent(ADKAgent):
 
         q_vec = np.asarray(model.encode(query, normalize_embeddings=True), dtype="float32")
         sims = matrix @ q_vec
-        order = np.argsort(-sims)[: max(1, top_k)]
+        order = np.argsort(-sims)
         status_map = _load_graph_status()
 
         hits: list[dict[str, Any]] = []
+        seen: set[str] = set()
         for idx in order:
             payload = chunks[int(idx)].get("payload", {})
             doc_id = payload.get("doc_id", "UNKNOWN")
             article_number = str(payload.get("article_number", "")).strip()
-            truth = status_map.get(doc_id, {})
+            article = f"Điều {article_number}" if article_number else ""
+            key = f"{doc_id}:{article}"
+            if key in seen:
+                continue
+            seen.add(key)
             hits.append(
-                {
-                    "doc_id": doc_id,
-                    "title": payload.get("title") or truth.get("title") or "",
-                    # Chunk payloads say in_force for every doc; trust the graph.
-                    "status": truth.get("status") or payload.get("status", "unknown"),
-                    "effective_date": payload.get("effective_date", ""),
-                    "article": f"Điều {article_number}" if article_number else "",
-                    "article_title": payload.get("title", ""),
-                    "content": payload.get("text", ""),
-                    "supersedes": [],
-                    "revoked_by": truth.get("revoked_by"),
-                    "superseded_by": truth.get("superseded_by"),
-                    "eff_status_code": truth.get("eff_status_code"),
-                    "eff_to": truth.get("eff_to"),
-                    "score": round(float(sims[int(idx)]), 4),
-                }
+                self._chunk_to_clause(payload, status_map.get(doc_id, {}), float(sims[int(idx)]))
             )
+            if len(hits) >= top_k:
+                break
         return hits
 
     def retrieve_provisions(
@@ -568,7 +758,7 @@ class LawGraphAgent(ADKAgent):
         force_live_db: bool = False,
         use_neo4j: bool = True,
         use_dense: bool = True,
-        dense_top_k: int = 10,
+        dense_top_k: int = 6,
         query: str = "",
     ) -> list[dict[str, Any]]:
         """Retrieves relevant legal articles based on subgoals + keyword matches."""
@@ -594,6 +784,7 @@ class LawGraphAgent(ADKAgent):
         # The raw question carries the discriminative wording; planner subgoals
         # are paraphrases and lose it.
         retrieval_texts = ([query] if query else []) + list(subgoals)
+        raw_query = query.strip() or " ".join(subgoals).strip() or " ".join(keywords).strip()
 
         # Pass 1 (primary): live Qdrant dense and/or Neo4j lexical, in-force first.
         # Dense is over-fetched 2x so in-force ordering can push repealed earlier
@@ -608,10 +799,20 @@ class LawGraphAgent(ADKAgent):
             seen_keys.add(_item_key(item))
             results.append(item)
 
-        # Pass 2 (fallback): hand-written catalog, only when the graph gave nothing.
-        # Skipped when a benchmark pins the retriever, otherwise the 6-document
-        # catalog would shadow the dense pass and masquerade as dense retrieval.
-        if not results and forced != "dense":
+        # Pass 1b (offline BM25-IDF fallback): when Neo4j is unreachable, score the
+        # exported chunk corpus lexically instead of falling back to unsorted
+        # STATUTE_CATALOG entries that would pollute RRF.
+        if use_neo4j and not results and forced != "dense":
+            for item in self.lexical_retrieve_export(raw_query, top_k=dense_top_k):
+                item_key = f"{item['doc_id']}:{item['article']}"
+                if item_key not in seen_keys:
+                    seen_keys.add(item_key)
+                    results.append(item)
+
+        # Pass 2 (fallback): hand-written catalog, only when both graph and local
+        # chunk exports are unavailable. Skipped when a benchmark pins dense or
+        # when the chunk index exists so unsorted catalog items never clobber RRF.
+        if not results and forced != "dense" and (not use_dense or not _CHUNK_EXPORT.exists()):
             for doc_id, doc in self.STATUTE_CATALOG.items():
                 doc_text = f"{doc['title']} {doc['doc_id']}".lower()
 
@@ -638,14 +839,42 @@ class LawGraphAgent(ADKAgent):
                                 }
                             )
 
-        # Pass 3 (fallback): dense search over the exported chunk index.
-        if use_dense and not results:
-            query_text = " ".join(retrieval_texts + keywords).strip() or " ".join(subgoals)
-            for item in self.dense_retrieve(query_text, top_k=dense_top_k):
-                item_key = _item_key(item)
-                if item_key not in seen_keys:
-                    seen_keys.add(item_key)
-                    results.append(item)
+        # Pass 3: HỢP NHẤT lexical + dense bằng Reciprocal Rank Fusion (RRF, K=60)
+        # đã khử trùng ở cấp Điều để không điều khoản nào bị cộng hai lần.
+        # Nếu Pass 1 đã lấy được từ live Qdrant (và không ép hybrid), giữ nguyên để tránh gọi Qdrant 2 lần.
+        if use_vector and (not results or not any(ranked)):
+            dense_hits = self.dense_retrieve(raw_query, top_k=dense_top_k)
+            if dense_hits:
+                if not results:
+                    results = dense_hits
+                    seen_keys = {f"{item['doc_id']}:{item['article']}" for item in results}
+                else:
+                    K = 60.0
+                    fused: dict[str, float] = {}
+                    by_key: dict[str, dict[str, Any]] = {}
+                    lex_seen: set[str] = set()
+                    lex_rank = 0
+                    for item in results:
+                        k = f"{item['doc_id']}:{item['article']}"
+                        if k in lex_seen:
+                            continue
+                        lex_seen.add(k)
+                        lex_rank += 1
+                        fused[k] = fused.get(k, 0.0) + 1.0 / (K + lex_rank)
+                        by_key.setdefault(k, item)
+                    dense_seen: set[str] = set()
+                    dense_rank = 0
+                    for item in dense_hits:
+                        k = f"{item['doc_id']}:{item['article']}"
+                        if k in dense_seen:
+                            continue
+                        dense_seen.add(k)
+                        dense_rank += 1
+                        fused[k] = fused.get(k, 0.0) + 1.0 / (K + dense_rank)
+                        by_key.setdefault(k, item)
+                    ordered = sorted(fused.items(), key=lambda kv: -kv[1])
+                    results = [by_key[k] for k, _ in ordered]
+                    seen_keys = set(by_key)
 
         # If live database is requested or catalog had no results, attempt dynamic graph retrieval
         if (self.use_live_db or force_live_db) or not results:

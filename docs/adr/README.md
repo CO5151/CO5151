@@ -15,6 +15,7 @@ Each record documents an important architectural decision, the context behind it
 | [ADR-0003](0003-selective-temporal-traversal.md) | Selective Temporal Traversal for Legal Validity and Amendment Resolution | Accepted | 2026-09-19 |
 | [ADR-0004](0004-sqlite-memory-and-token-gate.md) | Embedded SQLite Enterprise Memory and Tiered Token Gating | Accepted | 2026-09-19 |
 | [ADR-0005](0005-searxng-self-hosted-metasearch.md) | Self-Hosted SearXNG for External Web Legal Grounding | Accepted | 2026-10-25 |
+| [ADR-0005](0005-action-boundary-and-escalation.md) | Action Boundary (C0-C4) and Fail-Closed Escalation Outside the Prompt | Accepted | 2026-11-08 |
 
 ---
 

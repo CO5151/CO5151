@@ -2,7 +2,13 @@
 
 Supports both SQLite-backed persistence (for surviving Streamlit reruns and multi-worker restarts)
 and in-memory storage for lightweight operations.
+
+A token can be bound to ``payload_hash`` (see ``src.security.action_gateway.payload_hash``).
+A bound token only authorizes that exact payload: if the agent changes any argument after
+the human approved, the hash differs and verification fails (anti rubber-stamp).
 """
+
+from __future__ import annotations
 
 import secrets
 import time
@@ -20,7 +26,9 @@ class HumanTokenGate:
         self.sqlite_mgr = sqlite_mgr
         self._pending_tokens: dict[str, dict[str, Any]] = {}
 
-    def generate_token(self, action_name: str, payload_summary: str) -> str:
+    def generate_token(
+        self, action_name: str, payload_summary: str, payload_hash: str | None = None
+    ) -> str:
         """Generates a secure, short-lived token for an action requiring human approval."""
         token = f"CONFIRM-{secrets.token_hex(4).upper()}"
         now = time.time()
@@ -33,11 +41,13 @@ class HumanTokenGate:
                 payload_summary=payload_summary,
                 created_at=now,
                 expires_at=expires_at,
+                payload_hash=payload_hash,
             )
         else:
             self._pending_tokens[token] = {
                 "action_name": action_name,
                 "payload_summary": payload_summary,
+                "payload_hash": payload_hash,
                 "created_at": now,
                 "expires_at": expires_at,
             }
@@ -48,7 +58,25 @@ class HumanTokenGate:
         )
         return token
 
-    def verify_token(self, token: str, action_name: str) -> bool:
+    @staticmethod
+    def _check_binding(
+        token: str, record: dict[str, Any], action_name: str, payload_hash: str | None
+    ) -> None:
+        if record["action_name"] != action_name:
+            logger.warning(
+                f"Token {token} was issued for '{record['action_name']}', not '{action_name}'"
+            )
+            raise GateAuthorizationError(
+                f"Token mismatch: issued for {record['action_name']} but used for {action_name}"
+            )
+        bound_hash = record.get("payload_hash")
+        if bound_hash and bound_hash != payload_hash:
+            logger.warning(f"Token {token} is bound to a different payload than the one presented")
+            raise GateAuthorizationError(
+                f"Token {token} was approved for a different payload (hash mismatch)"
+            )
+
+    def verify_token(self, token: str, action_name: str, payload_hash: str | None = None) -> bool:
         """Verifies and consumes a confirmation token. Raises error if invalid or expired."""
         if self.sqlite_mgr:
             record = self.sqlite_mgr.get_valid_pending_token(token)
@@ -56,13 +84,7 @@ class HumanTokenGate:
                 logger.warning(f"Rejected invalid or expired confirmation token: '{token}'")
                 raise GateAuthorizationError(f"Invalid or expired confirmation token: {token}")
 
-            if record["action_name"] != action_name:
-                logger.warning(
-                    f"Token {token} was issued for '{record['action_name']}', not '{action_name}'"
-                )
-                raise GateAuthorizationError(
-                    f"Token mismatch: issued for {record['action_name']} but used for {action_name}"
-                )
+            self._check_binding(token, record, action_name, payload_hash)
 
             consumed = self.sqlite_mgr.consume_pending_token(token)
             if not consumed:
@@ -84,13 +106,7 @@ class HumanTokenGate:
             logger.warning(f"Rejected expired confirmation token: '{token}'")
             raise GateAuthorizationError(f"Confirmation token {token} has expired")
 
-        if record["action_name"] != action_name:
-            logger.warning(
-                f"Token {token} was issued for '{record['action_name']}', not '{action_name}'"
-            )
-            raise GateAuthorizationError(
-                f"Token mismatch: issued for {record['action_name']} but used for {action_name}"
-            )
+        self._check_binding(token, record, action_name, payload_hash)
 
         # Token is valid: consume it (one-time use)
         del self._pending_tokens[token]
