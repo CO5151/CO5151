@@ -38,6 +38,45 @@ class AuditHistoryRecord(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
+class EscalationTrigger(BaseModel):
+    """One deterministic escalation trigger that fired (see configs/action_policy.yaml)."""
+
+    code: str
+    action: str = Field(..., description="'fail_closed' (answer withheld) or 'review'")
+    detail: str = ""
+
+
+class EscalationCase(BaseModel):
+    """Escalation dossier handed to a human reviewer.
+
+    status: 'open' (answer withheld until a human decides), 'review' (answer delivered,
+    reviewed after the fact) or 'resolved'.
+    """
+
+    case_id: str
+    session_id: str
+    query: str
+    status: str = "open"
+    decision: str = Field(..., description="'fail_closed' or 'review'")
+    triggers: list[EscalationTrigger] = Field(default_factory=list)
+    plan: list[str] = Field(default_factory=list)
+    provisions: list[dict[str, Any]] = Field(default_factory=list)
+    citations: list[str] = Field(default_factory=list)
+    audit_verdict: dict[str, Any] = Field(default_factory=dict)
+    retry_count: int = 0
+    withheld_draft: str | None = None
+    created_at: float = Field(default_factory=lambda: datetime.now(UTC).timestamp())
+    due_at: float = 0.0
+    resolved_at: float | None = None
+    resolver: str | None = None
+    resolution: str | None = None
+
+    @property
+    def is_overdue(self) -> bool:
+        """An unresolved case past its SLA stays fail-closed ("cannot verify")."""
+        return self.status != "resolved" and datetime.now(UTC).timestamp() > self.due_at
+
+
 class StatuteCacheEntry(BaseModel):
     """Cached statutory validity record from vbpl.vn or gazette."""
 
@@ -114,8 +153,16 @@ class LegalAgentState(BaseModel):
     # Trạng thái câu trả lời cuối cùng — để caller PHÂN BIỆT được "trả lời được"
     # với "không đủ căn cứ". Trước đây is_completed luôn = True nên mọi thất bại
     # đều trông như thành công.
-    answer_status: str = "unknown"      # ok | insufficient_evidence | refused | needs_human | unverified
+    answer_status: str = (
+        "unknown"  # ok | insufficient_evidence | refused | needs_human | unverified
+    )
     answer_message: str | None = None
     guardrail_verdicts: list[dict[str, Any]] = Field(default_factory=list)
     execution_trace: list[dict[str, Any]] = Field(default_factory=list)
     live_verifications: list[dict[str, Any]] = Field(default_factory=list)
+    # Action boundary / escalation (src/security): input rail verdict, fail-closed outcome,
+    # the draft withheld from the user, and the escalation case opened for a human.
+    input_screen: dict[str, Any] | None = None
+    fail_closed: bool = False
+    withheld_draft: str | None = None
+    escalation: EscalationCase | None = None

@@ -772,14 +772,12 @@ class LegalIngestionPipeline:
                         }
                         for a in parsed_doc.articles
                     ],
-                    "cross_refs": [
-                        {"target_doc_id": r.target_doc_id} for r in cross_refs
-                    ],
+                    "cross_refs": [{"target_doc_id": r.target_doc_id} for r in cross_refs],
                     "effective_date": getattr(parsed_doc, "effective_date", "") or "",
                 },
                 known_doc_ids=set(),
                 raw_text=text,
-                allow_replace=True,          # ingest_file vốn là upsert có chủ đích
+                allow_replace=True,  # ingest_file vốn là upsert có chủ đích
             )
             for issue in report.issues:
                 logger.warning("Validate %s [%s] %s", parsed_doc.doc_id, issue.code, issue.message)
@@ -790,7 +788,7 @@ class LegalIngestionPipeline:
                 )
         except KnowledgeBaseError:
             raise
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning("Cổng kiểm định bỏ qua do lỗi nội bộ: %s", e)
 
         # 3. Ingest into Neo4j

@@ -13,7 +13,12 @@ from pathlib import Path
 from typing import Any
 
 from src.core.logger import logger
-from src.memory.state_models import AuditHistoryRecord, EnterpriseProfile, StatuteCacheEntry
+from src.memory.state_models import (
+    AuditHistoryRecord,
+    EnterpriseProfile,
+    EscalationCase,
+    StatuteCacheEntry,
+)
 
 
 class SQLiteMemoryManager:
@@ -93,7 +98,28 @@ class SQLiteMemoryManager:
                     payload_summary TEXT NOT NULL,
                     created_at REAL NOT NULL,
                     expires_at REAL NOT NULL,
-                    is_consumed INTEGER DEFAULT 0
+                    is_consumed INTEGER DEFAULT 0,
+                    payload_hash TEXT
+                );
+            """)
+            # Migrate databases created before tokens were bound to a payload hash.
+            token_cols = {r["name"] for r in cursor.execute("PRAGMA table_info(pending_tokens)")}
+            if "payload_hash" not in token_cols:
+                cursor.execute("ALTER TABLE pending_tokens ADD COLUMN payload_hash TEXT")
+
+            # 5. Escalation cases (human-in/on-the-loop review queue)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS escalations (
+                    case_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    decision TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    due_at REAL NOT NULL,
+                    resolved_at REAL,
+                    resolver TEXT,
+                    resolution TEXT
                 );
             """)
 
@@ -224,6 +250,7 @@ class SQLiteMemoryManager:
         payload_summary: str,
         created_at: float,
         expires_at: float,
+        payload_hash: str | None = None,
     ) -> None:
         """Saves a pending human confirmation token to SQLite."""
         with self._get_connection() as conn:
@@ -231,10 +258,11 @@ class SQLiteMemoryManager:
             cursor.execute(
                 """
                 INSERT OR REPLACE INTO pending_tokens (
-                    token, action_name, payload_summary, created_at, expires_at, is_consumed
-                ) VALUES (?, ?, ?, ?, ?, 0)
+                    token, action_name, payload_summary, created_at, expires_at, is_consumed,
+                    payload_hash
+                ) VALUES (?, ?, ?, ?, ?, 0, ?)
             """,
-                (token, action_name, payload_summary, created_at, expires_at),
+                (token, action_name, payload_summary, created_at, expires_at, payload_hash),
             )
             conn.commit()
 
@@ -244,7 +272,8 @@ class SQLiteMemoryManager:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT token, action_name, payload_summary, created_at, expires_at, is_consumed
+                SELECT token, action_name, payload_summary, created_at, expires_at, is_consumed,
+                       payload_hash
                 FROM pending_tokens
                 WHERE token = ? AND is_consumed = 0
             """,
@@ -314,3 +343,65 @@ class SQLiteMemoryManager:
             )
             conn.commit()
             return bool(cursor.rowcount > 0)
+
+    # --------------------------------------------------------------------------
+    # Escalation Cases (human review queue)
+    # --------------------------------------------------------------------------
+    def save_escalation(self, case: EscalationCase) -> None:
+        """Inserts or replaces an escalation case (full dossier stored as JSON)."""
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO escalations (
+                    case_id, session_id, status, decision, payload, created_at, due_at,
+                    resolved_at, resolver, resolution
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+                (
+                    case.case_id,
+                    case.session_id,
+                    case.status,
+                    case.decision,
+                    case.model_dump_json(),
+                    case.created_at,
+                    case.due_at,
+                    case.resolved_at,
+                    case.resolver,
+                    case.resolution,
+                ),
+            )
+            conn.commit()
+
+    def get_escalation(self, case_id: str) -> EscalationCase | None:
+        """Loads one escalation case by id."""
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT payload FROM escalations WHERE case_id = ?", (case_id,)
+            ).fetchone()
+        return EscalationCase.model_validate_json(row["payload"]) if row else None
+
+    def list_escalations(self, status: str | None = None) -> list[EscalationCase]:
+        """Lists escalation cases, oldest first, optionally filtered by status."""
+        with self._get_connection() as conn:
+            if status:
+                rows = conn.execute(
+                    "SELECT payload FROM escalations WHERE status = ? ORDER BY created_at",
+                    (status,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT payload FROM escalations ORDER BY created_at"
+                ).fetchall()
+        return [EscalationCase.model_validate_json(r["payload"]) for r in rows]
+
+    def resolve_escalation(self, case_id: str, resolver: str, resolution: str) -> bool:
+        """Records a human decision on an escalation case."""
+        case = self.get_escalation(case_id)
+        if case is None:
+            return False
+        case.status = "resolved"
+        case.resolver = resolver
+        case.resolution = resolution
+        case.resolved_at = time.time()
+        self.save_escalation(case)
+        return True

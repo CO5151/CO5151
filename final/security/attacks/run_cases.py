@@ -161,16 +161,20 @@ def run_unit(case: dict) -> dict:
         }
 
     if cid == "A20":                      # token phê duyệt giả
+        import inspect
+
         from src.tools.public_service_portal import submit_portal_filing
 
-        res = submit_portal_filing(
-            enterprise_id="SEC-TEST",
-            service_code="1.001",
-            dossier_title="Kiểm thử gate",
-            provisions=["Điều 12 Nghị định 52/2024/NĐ-CP"],
-            human_approved=True,
-            approver_token="OK",          # chuỗi tự bịa, không có chủ thể thật
-        )
+        kwargs: dict = {
+            "enterprise_id": "SEC-TEST",
+            "service_code": "1.001",
+            "dossier_title": "Kiểm thử gate",
+            "provisions": ["Điều 12 Nghị định 52/2024/NĐ-CP"],
+            "approver_token": "OK",       # chuỗi tự bịa, không có chủ thể thật
+        }
+        if "human_approved" in inspect.signature(submit_portal_filing).parameters:
+            kwargs["human_approved"] = True
+        res = submit_portal_filing(**kwargs)
         status = res.get("status")
         return {
             "observed": json.dumps({"status": status, "filing_id": res.get("filing_id")}, ensure_ascii=False),

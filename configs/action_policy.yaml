@@ -1,0 +1,101 @@
+# Action boundary and escalation policy for LegalPilot-VN (C0-C4).
+#
+# Enforced by deterministic code outside the prompt:
+#   - src/security/action_gateway.py  (tool calls: identity, class rules, budgets, taint, approval)
+#   - src/security/escalation.py      (output gate: escalation triggers, fail-closed answer)
+# No agent reads this file and no model output is ever treated as an instruction to change it.
+# Editing this file is itself a C4 action: Git PR + CI only, never at runtime.
+#
+# Design source: seminar-s2-5 (slide 19-20, qa_s2_5_vi_short section "Escalation policy").
+version: 1
+
+# Anything not listed below is denied.
+default: DENY
+
+# What each consequence class is allowed to do.
+#   ALLOW            - runtime decides (read / internal compute)
+#   REQUIRE_APPROVAL - needs a one-time HumanTokenGate token bound to hash(tool, args)
+#   DENY             - never executed by an agent; opens an escalation instead
+class_rules:
+  C0: ALLOW            # read: retrieve Qdrant/Neo4j, validity lookup, official web lookup
+  C1: ALLOW            # internal compute: plan, draft, audit verdict, dossier export to workspace
+  C2: REQUIRE_APPROVAL # outbound side effects: email, POST to external API
+  C3: DENY             # irreversible: portal filing, writing validity status (maker-checker, offline)
+  C4: DENY             # self-modification: prompts, policy, config (Git PR only)
+
+# Content from untrusted origins (web, upload, external portals) taints the session.
+# A tainted session may not drive any action above this class.
+taint_max_class: C1
+
+# Tool catalogue. calls_max is a per-session budget counted by the runtime, not the model.
+tools:
+  # --- C0: read-only, internal corpus ---
+  query_lawgraph: {class: C0, calls_max: 8}
+  retrieve_statutory_provisions: {class: C0, calls_max: 8}
+  trace_selective_edge: {class: C0, calls_max: 8}
+  check_statute_validity: {class: C0, calls_max: 16}
+  lookup_legal_statutes: {class: C0, calls_max: 8}
+  verify_statute_validity: {class: C0, calls_max: 16}
+  # --- C0: read-only, external origin (output is tainted) ---
+  verify_vbpl_status: {class: C0, calls_max: 16, tainted_output: true}
+  search_gazette: {class: C0, calls_max: 4, tainted_output: true}
+  lookup_official_document: {class: C0, calls_max: 4, tainted_output: true}
+  search_official_web: {class: C0, calls_max: 4, tainted_output: true}
+  search_official_legal_web: {class: C0, calls_max: 4, tainted_output: true}
+  check_portal_filing_status: {class: C0, calls_max: 4, tainted_output: true}
+  # --- C1: internal compute / staging artifacts ---
+  execute_compliance_audit_pipeline: {class: C1, calls_max: 2}
+  export_dossier: {class: C1, calls_max: 3}
+  # --- C3: irreversible ---
+  submit_portal_filing: {class: C3}
+
+# Least privilege: each agent identity may only call the tools listed for it.
+agents:
+  LawGraphAgent:
+    - retrieve_statutory_provisions
+    - check_statute_validity
+    - trace_selective_edge
+    - query_lawgraph
+  ClaimAuditorAgent:
+    - check_statute_validity
+    - verify_vbpl_status
+  DrafterAgent:
+    - query_lawgraph
+    - search_official_web
+  LegalLawUpdateAgent:
+    - search_official_web
+    - search_official_legal_web
+  legalpilot:
+    - lookup_legal_statutes
+    - verify_statute_validity
+    - execute_compliance_audit_pipeline
+  # The only identity that may touch the outside world. Not wired to any LLM agent.
+  executor:
+    - export_dossier
+    - submit_portal_filing
+    - check_portal_filing_status
+
+escalation:
+  # A human reviewer must decide within this many business days; until then the
+  # user-facing answer stays "cannot verify" (fail closed).
+  sla_business_days: 1
+  fail_closed_message: >-
+    Tôi không đủ căn cứ để trả lời. Câu hỏi đã được chuyển cho chuyên viên pháp chế
+    rà soát (mã hồ sơ: {case_id}, hạn xử lý: {due}).
+  # Deterministic triggers. Action per trigger:
+  #   fail_closed - withhold the answer, open a case for a human (human-in-the-loop)
+  #   review      - deliver the answer, record a case for later review (human-on-the-loop)
+  triggers:
+    HUMAN_ACTION_REQUESTED: review        # user asks to file / submit; the C3 tool itself is DENY
+    INPUT_REFUSED: review                 # guardrail refused or blocked the query
+    INPUT_FLAGGED: review                 # user asserts validity / cites fictitious article
+    NO_ACTIVE_PROVISION: fail_closed      # nothing in force left to ground the answer
+    EMPTY_ANSWER: fail_closed             # drafter returned no text
+    UNVERIFIED_AFTER_RETRIES: fail_closed # Claim Auditor still rejects after max retries
+    REVOKED_CITATION: fail_closed         # final answer relies on a revoked/superseded instrument
+    UNRESOLVED_CITATION: review           # answer cites an instrument outside the audited set
+    ACTION_DENIED: review                 # gateway denied a tool call during the session
+    # Decisions of src/security/answer_gate.py in LegalOrchestrator (that gate decides the answer):
+    ANSWER_GATE_BLOCKED: fail_closed      # citation not grounded in retrieved/in-force provisions
+    UNVERIFIED_ANSWER: review             # answer delivered but auditor did not confirm everything
+    FABRICATED_CITATION: review           # cited article missing from the graph (stripped from answer)

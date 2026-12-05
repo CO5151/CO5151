@@ -9,7 +9,6 @@ Provides ADK tools for:
 from __future__ import annotations
 
 import contextlib
-import json
 import os
 import re
 from typing import Any
@@ -133,7 +132,9 @@ def verify_vbpl_status(
             raw_meta["superseded_by"] = catalog_doc["superseded_by"]
 
     if offline:
-        logger.info("OFFLINE mode: dùng catalog nội bộ cho %s (status=%s)", clean_id, resolved_status)
+        logger.info(
+            "OFFLINE mode: dùng catalog nội bộ cho %s (status=%s)", clean_id, resolved_status
+        )
         # Vẫn ghi cache để lần gọi sau trả "statute_cache" giống hệt chế độ online —
         # nếu không, hành vi offline khác online và test cache sẽ sai.
         try:
@@ -148,7 +149,7 @@ def verify_vbpl_status(
                     ttl_seconds=86400,
                 )
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning("OFFLINE: không ghi được cache cho %s: %s", clean_id, e)
         return {
             "doc_id": clean_id,

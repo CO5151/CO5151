@@ -45,8 +45,16 @@ class TestValidateDocument:
         bad = {
             **GOOD,
             "articles": [
-                {"article_number": "1", "title": "Quy định tại 52/2024/ND-CP", "content": "a" * 300},
-                {"article_number": "2", "title": "Quy định tại 52/2024/ND-CP", "content": "b" * 300},
+                {
+                    "article_number": "1",
+                    "title": "Quy định tại 52/2024/ND-CP",
+                    "content": "a" * 300,
+                },
+                {
+                    "article_number": "2",
+                    "title": "Quy định tại 52/2024/ND-CP",
+                    "content": "b" * 300,
+                },
             ],
         }
         rep = validate_document(bad, raw_text=RAW)
@@ -54,7 +62,7 @@ class TestValidateDocument:
         assert "V4_PLACEHOLDER_TITLE" in _codes(rep)
 
     def test_incomplete_structure_is_blocked(self) -> None:
-        bad = {**GOOD, "articles": GOOD["articles"][:1]}   # 1/3 điều
+        bad = {**GOOD, "articles": GOOD["articles"][:1]}  # 1/3 điều
         rep = validate_document(bad, raw_text=RAW)
         assert not rep.passed
         assert "V5_INCOMPLETE_STRUCTURE" in _codes(rep)
@@ -86,15 +94,14 @@ class TestValidateDocument:
         doc = {**GOOD, "cross_refs": [{"target_doc_id": "99/1999/ND-CP"}]}
         rep = validate_document(doc, known_doc_ids=set(), raw_text=RAW)
         assert "V6_DANGLING_CROSS_REF" in _codes(rep)
-        assert rep.passed   # chỉ cảnh báo
+        assert rep.passed  # chỉ cảnh báo
 
     def test_duplicated_content_is_blocked(self) -> None:
         same = "nội dung giống hệt " * 30
         doc = {
             **GOOD,
             "articles": [
-                {"article_number": str(i), "title": f"Điều {i}", "content": same}
-                for i in (1, 2, 3)
+                {"article_number": str(i), "title": f"Điều {i}", "content": same} for i in (1, 2, 3)
             ],
         }
         rep = validate_document(doc, raw_text=RAW)

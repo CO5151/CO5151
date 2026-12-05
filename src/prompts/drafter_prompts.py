@@ -30,7 +30,7 @@ QUY TẮC BIÊN SOẠN BẮT BUỘC (ĐỂ ĐẠT CHUẨN STRICT CORRECTNESS CAO
 3. ĐỊNH DẠNG CẤU TRÚC RÕ RÀNG:
    - Trình bày có cấu trúc bằng gạch đầu dòng (-) hoặc đánh số thứ tự (1, 2, 3) theo từng nhóm điều kiện/thủ tục.
    - Thỏa mãn đồng thời cả 3 tiêu chuẩn đánh giá pháp lý: (i) Semantic equivalence (nội dung tương đương trọn vẹn); (ii) Citation presence (viện dẫn đầy đủ); (iii) Citation validity (căn cứ còn hiệu lực).
-4. NGUYÊN TẮC TRUNG THỰC & KHÔNG HALLUCINATE: 
+4. NGUYÊN TẮC TRUNG THỰC & KHÔNG HALLUCINATE:
    - TUYỆT ĐỐI không dẫn chiếu văn bản ngoài danh sách điều khoản đã được cung cấp.
    - Bám sát câu chữ và nội dung thực tế của điều luật, không tự suy diễn hoặc giả định.
    - Nếu danh sách điều khoản được cung cấp KHÔNG chứa nội dung trả lời được câu hỏi thì ghi đúng một câu: "Không đủ căn cứ để trả lời".
@@ -63,7 +63,7 @@ QUY TẮC BIÊN SOẠN BẮT BUỘC (ĐỂ ĐẠT CHUẨN STRICT CORRECTNESS CAO
 3. ĐỊNH DẠNG CẤU TRÚC RÕ RÀNG:
    - Trình bày có cấu trúc bằng gạch đầu dòng (-) hoặc đánh số thứ tự (1, 2, 3) theo từng nhóm điều kiện/thủ tục.
    - Thỏa mãn đồng thời cả 3 tiêu chuẩn đánh giá pháp lý: (i) Semantic equivalence (nội dung tương đương trọn vẹn); (ii) Citation presence (viện dẫn đầy đủ); (iii) Citation validity (căn cứ còn hiệu lực).
-4. NGUYÊN TẮC TRUNG THỰC & KHÔNG HALLUCINATE: 
+4. NGUYÊN TẮC TRUNG THỰC & KHÔNG HALLUCINATE:
    - TUYỆT ĐỐI không dẫn chiếu văn bản ngoài danh sách điều khoản đã được cung cấp.
    - Bám sát câu chữ và nội dung thực tế của điều luật, không tự suy diễn hoặc giả định.
    - Nếu danh sách điều khoản không trả lời được câu hỏi thì ghi đúng một câu: "Không đủ căn cứ để trả lời".

@@ -22,27 +22,29 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from google.adk.agents import BaseAgent, LlmAgent, LoopAgent, SequentialAgent
-from google.adk.agents.context import Context
-from google.adk.agents.readonly_context import ReadonlyContext
+from google.adk.agents.readonly_context import ReadonlyContext  # noqa: TC002 (ADK inspects at runtime)
 from google.adk.events import Event, EventActions
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.runners import Runner
 from google.adk.sessions import DatabaseSessionService
-from google.adk.tools import ToolContext
+from google.adk.tools import ToolContext  # noqa: TC002 (ADK injects tool_context by annotation)
 from google.genai import types
 
 from src.core.logger import logger
 from src.prompts import (
     AUDIT_CRITIQUE_PROMPT,
-    DRAFTER_INSTRUCTION,
     LAWGRAPH_RESEARCH_PROMPT,
     LIVE_GAZETTE_PROMPT,
     PLANNER_INSTRUCTION,
-    WEB_DRAFTER_INSTRUCTION,
 )
+from src.security.action_gateway import STATE_DENIALS, make_adk_tool_callbacks
+from src.security.escalation import FAIL_CLOSED, EscalationPolicy
+from src.security.input_rail import screen_query
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
+
+    from src.memory.state_models import EscalationCase, EscalationTrigger
 
 APP_NAME = "legalpilot_adk"
 DEFAULT_MODEL = os.getenv("ADK_MODEL", "deepseek/deepseek-chat")
@@ -184,6 +186,8 @@ class AuditorAgent(BaseAgent):
     - Post-draft claim audit: Verifies that candidate draft only cites active, grounded statutes.
     - Loop control: If invalid citations exist and iterations < max_iterations, emits critique
       and triggers revision (escalate=False). Once verified or bounded limit reached, emits escalate=True.
+      Note: ADK ``escalate`` only exits the LoopAgent. Human escalation is decided afterwards by
+      the output gate in ``OrchestratorAgent`` (src/security/escalation.py).
     - LLM critique (optional): Generates natural language critique warning of expired law.
     """
 
@@ -215,10 +219,9 @@ class AuditorAgent(BaseAgent):
         # Scan candidate draft for revoked doc_ids
         revoked_cited = [r for r in revoked if r and r in candidate_draft]
 
-        is_clean = (
-            (len(revoked) == 0 and len(superseded) == 0 and len(revoked_cited) == 0)
-            or len(active) == 0
-        )
+        is_clean = (len(revoked) == 0 and len(superseded) == 0 and len(revoked_cited) == 0) or len(
+            active
+        ) == 0
         should_escalate = is_clean or (current_iteration >= self.max_iterations)
 
         audit_summary = (
@@ -253,7 +256,9 @@ class AuditorAgent(BaseAgent):
                         temperature=0.1,
                     )
                     llm_critique = (resp.choices[0].message.content or "").strip()
-                    audit_critique = f"{base_critique}\n{llm_critique}" if llm_critique else base_critique
+                    audit_critique = (
+                        f"{base_critique}\n{llm_critique}" if llm_critique else base_critique
+                    )
                 except Exception as e:
                     logger.warning("LegalVerificationAgent LLM reasoning skipped: %s", e)
                     audit_critique = base_critique
@@ -276,6 +281,7 @@ class AuditorAgent(BaseAgent):
             "retrieved_clauses": active,
             "retrieved_context": _render_context(active),
             "loop_iteration": current_iteration,
+            "audit_clean": is_clean,
             "candidate_draft": candidate_draft,
         }
         if "retrieved_raw" not in state:
@@ -471,6 +477,51 @@ class OrchestratorAgent(BaseAgent):
     """
 
     model: str = DEFAULT_MODEL
+    # Action boundary (src/security): output gate policy, SQLite store for escalation
+    # cases (SQLiteMemoryManager or None) and the loop budget used to detect exhaustion.
+    escalation_policy: Any = None
+    escalation_store: Any = None
+    fail_closed: bool = True
+    max_loop_iterations: int = 3
+
+    def _open_case(
+        self,
+        ctx: Any,
+        policy: EscalationPolicy,
+        query: str,
+        triggers: list[EscalationTrigger],
+        draft: str,
+        enforce: bool,
+    ) -> EscalationCase | None:
+        state = ctx.session.state
+        audit = state.get("audit_report") or {}
+        case = policy.open_case(
+            session_id=str(ctx.session.id),
+            query=query,
+            triggers=triggers,
+            plan=_parse_plan(str(state.get("plan") or ""))[0],
+            clauses=list(state.get("retrieved_raw") or state.get("retrieved_clauses") or []),
+            draft=draft,
+            audit_verdict=dict(audit) if isinstance(audit, dict) else {},
+            retry_count=max(int(state.get("loop_iteration", 0)) - 1, 0),
+        )
+        if case is None:
+            return None
+        if not enforce and case.decision == FAIL_CLOSED:
+            case.status = "review"
+            case.withheld_draft = None
+        logger.warning(
+            "OrchestratorAgent: escalation %s (%s) triggers=%s",
+            case.case_id,
+            case.decision,
+            [t.code for t in case.triggers],
+        )
+        if self.escalation_store is not None:
+            try:
+                self.escalation_store.save_escalation(case)
+            except Exception as e:
+                logger.warning("Could not persist escalation case %s: %s", case.case_id, e)
+        return case
 
     async def _run_async_impl(self, ctx) -> AsyncGenerator[Event, None]:
         import litellm
@@ -483,6 +534,30 @@ class OrchestratorAgent(BaseAgent):
                 query = "".join(p.text or "" for p in content.parts).strip()
                 if query:
                     state["user_query"] = query
+
+        # --- Phase 0: Tier 1 input rail (deterministic, before any model sees the query) ---
+        policy = self.escalation_policy or EscalationPolicy()
+        screen = screen_query(query)
+        input_triggers = policy.evaluate_input(screen)
+        if not screen.proceed:
+            case = self._open_case(ctx, policy, query, input_triggers, draft="", enforce=True)
+            answer = screen.message or "Yêu cầu bị từ chối bởi chính sách an toàn."
+            if case is not None and case.decision == FAIL_CLOSED:
+                answer = f"{answer}\n\n{policy.fail_closed_answer(case)}"
+            yield Event(
+                author=self.name,
+                content=types.Content(role="assistant", parts=[types.Part.from_text(text=answer)]),
+                actions=EventActions(
+                    state_delta={
+                        "final_dossier": answer,
+                        "input_screen": screen.to_dict(),
+                        "fail_closed": True,
+                        "escalation": case.model_dump(mode="json") if case else None,
+                    }
+                ),
+            )
+            return
+        query = screen.query
 
         # --- Phase 1: Planning & Subgoal Decomposition ---
         plan_text = ""
@@ -499,18 +574,22 @@ class OrchestratorAgent(BaseAgent):
             plan_text = (resp.choices[0].message.content or "").strip()
         except Exception as e:
             logger.warning("OrchestratorAgent planning LLM call failed: %s", e)
-            plan_text = json.dumps({"subgoals": [query], "keywords": query.split()[:4]}, ensure_ascii=False)
+            plan_text = json.dumps(
+                {"subgoals": [query], "keywords": query.split()[:4]}, ensure_ascii=False
+            )
 
         state["plan"] = plan_text
         yield Event(
             author=self.name,
             content=types.Content(
                 role="assistant",
-                parts=[types.Part.from_text(text=f"📋 **KẾ HOẠCH ĐIỀU PHỐI & PHÂN RÃ CÂU HỎI (ORCHESTRATOR)**\n\n{plan_text}")],
+                parts=[
+                    types.Part.from_text(
+                        text=f"📋 **KẾ HOẠCH ĐIỀU PHỐI & PHÂN RÃ CÂU HỎI (ORCHESTRATOR)**\n\n{plan_text}"
+                    )
+                ],
             ),
-            actions=EventActions(
-                state_delta={"plan": plan_text, "user_query": query}
-            ),
+            actions=EventActions(state_delta={"plan": plan_text, "user_query": query}),
         )
 
         # --- Phase 2: Delegate to Sub-Agents (Drafter <-> Auditor Loop) ---
@@ -518,11 +597,37 @@ class OrchestratorAgent(BaseAgent):
             async for ev in sub.run_async(ctx):
                 yield ev
 
-        # --- Phase 3: Package Official Final Compliance Dossier (0 LLM Token) ---
+        # --- Phase 3: Tier 3 output gate, then package the dossier (0 LLM Token) ---
         draft = str(state.get("final_dossier") or state.get("candidate_draft") or "").strip()
         audit = str(state.get("audit_summary") or "(100% căn cứ hợp lệ)")
 
-        if draft:
+        raw_clauses = list(state.get("retrieved_raw") or []) + list(
+            state.get("retrieved_clauses") or []
+        )
+        active = list(state.get("active_clauses") or state.get("retrieved_clauses") or [])
+        audit_clean = state.get("audit_clean")
+        output_triggers = policy.evaluate_output(
+            draft=draft,
+            active_clauses=active,
+            all_clauses=raw_clauses,
+            audit_verified=None if audit_clean is None else bool(audit_clean),
+            retries_exhausted=int(state.get("loop_iteration", 0)) >= self.max_loop_iterations,
+            denials=list(state.get(STATE_DENIALS) or []),
+        )
+        case = self._open_case(
+            ctx, policy, query, input_triggers + output_triggers, draft, enforce=self.fail_closed
+        )
+        gate_delta: dict[str, Any] = {
+            "input_screen": screen.to_dict(),
+            "fail_closed": False,
+            "escalation": case.model_dump(mode="json") if case else None,
+        }
+
+        if case is not None and case.decision == FAIL_CLOSED and self.fail_closed:
+            final_dossier = policy.fail_closed_answer(case)
+            gate_delta["fail_closed"] = True
+            gate_delta["withheld_draft"] = draft
+        elif draft:
             final_dossier = (
                 f"# BÁO CÁO TƯ VẤN TUÂN THỦ PHÁP LÝ (LEGAL COMPLIANCE DOSSIER)\n\n"
                 f"{draft}\n\n"
@@ -534,6 +639,8 @@ class OrchestratorAgent(BaseAgent):
             )
         else:
             final_dossier = "Đã hoàn thành tra cứu và kiểm định."
+        if not gate_delta["fail_closed"] and screen.status == "disclaimed" and screen.message:
+            final_dossier = f"> {screen.message}\n\n{final_dossier}"
 
         state["final_dossier"] = final_dossier
         yield Event(
@@ -542,9 +649,7 @@ class OrchestratorAgent(BaseAgent):
                 role="assistant",
                 parts=[types.Part.from_text(text=final_dossier)],
             ),
-            actions=EventActions(
-                state_delta={"final_dossier": final_dossier}
-            ),
+            actions=EventActions(state_delta={"final_dossier": final_dossier, **gate_delta}),
         )
 
 
@@ -557,6 +662,8 @@ def build_legal_pipeline(
     drafter_instruction: str | None = None,
     max_loop_iterations: int = 3,
     with_standalone_search: bool = False,
+    fail_closed: bool = True,
+    escalation_store: Any = None,
 ) -> SequentialAgent:
     """Compose the LegalPilot ADK graph matching D2 Interim Report Figure 1 & Pitch Slide 2/19.
 
@@ -572,13 +679,21 @@ def build_legal_pipeline(
         drafter_instruction: override the Drafter prompt.
         max_loop_iterations: maximum iterations for DrafterAuditorLoop (default 3).
         with_standalone_search: if True, keeps LegalSearchAgent as a standalone step before the loop.
+        fail_closed: enforce the output gate (withhold unverifiable answers). Disable only to
+            reproduce pre-gate benchmark numbers; cases are then recorded as reviews.
+        escalation_store: SQLiteMemoryManager receiving escalation cases (None: state only).
     """
     reasoning_tools = [make_lawgraph_tool(retriever), make_official_web_tool()]
 
     def reasoning_instruction(ctx: ReadonlyContext) -> str:
         state = ctx.session.state
         query = str(state.get("user_query") or "").strip()
-        if not query and hasattr(ctx, "user_content") and ctx.user_content and ctx.user_content.parts:
+        if (
+            not query
+            and hasattr(ctx, "user_content")
+            and ctx.user_content
+            and ctx.user_content.parts
+        ):
             query = "".join(p.text or "" for p in ctx.user_content.parts).strip()
         plan = str(state.get("plan") or "")
         critique = str(state.get("audit_critique") or "")
@@ -592,11 +707,15 @@ def build_legal_pipeline(
             .replace("{plan}", plan or "(Đang xử lý)")
             .replace("{audit_critique}", critique or "")
             .replace("{audit_summary}", str(state.get("audit_summary") or ""))
-            .replace("{retrieved_context}", str(state.get("retrieved_context") or "(Tra cứu bằng tools)"))
+            .replace(
+                "{retrieved_context}", str(state.get("retrieved_context") or "(Tra cứu bằng tools)")
+            )
             .replace("{web_findings_text}", str(state.get("web_findings_text") or ""))
         )
         return re.sub(r"\{[a-zA-Z0-9_]+\}", "", res)
 
+    # Tool calls are authorized by the action gateway under the DrafterAgent identity.
+    drafter_before_tool, drafter_after_tool = make_adk_tool_callbacks("DrafterAgent")
     drafter_agent = LlmAgent(
         name="DrafterAgent",
         model=LiteLlm(model=model),
@@ -604,6 +723,8 @@ def build_legal_pipeline(
         instruction=reasoning_instruction,
         tools=reasoning_tools,
         output_key="final_dossier",
+        before_tool_callback=drafter_before_tool,
+        after_tool_callback=drafter_after_tool,
     )
 
     auditor_agent = AuditorAgent(
@@ -647,6 +768,10 @@ def build_legal_pipeline(
         description="1. Orchestrator Agent (Supervisor): Phân tích lập kế hoạch câu hỏi và ban hành Báo cáo Tư vấn Tuân thủ Pháp lý cuối cùng.",
         model=model,
         sub_agents=orchestrator_sub_agents,
+        escalation_policy=EscalationPolicy(),
+        escalation_store=escalation_store,
+        fail_closed=fail_closed,
+        max_loop_iterations=max_loop_iterations,
     )
 
     pipeline_sub_agents: list[Any] = (
@@ -675,6 +800,7 @@ class LegalPilotADK:
         with_intake: bool = False,
         with_web_finding: bool = False,
         drafter_instruction: str | None = None,
+        fail_closed: bool = True,
     ) -> None:
         self.graph = build_legal_pipeline(
             retriever,
@@ -684,6 +810,8 @@ class LegalPilotADK:
             with_web_finding=with_web_finding,
             drafter_instruction=drafter_instruction,
             max_loop_iterations=max_loop_iterations,
+            fail_closed=fail_closed,
+            escalation_store=getattr(auditor, "memory_manager", None),
         )
         self.session_service = DatabaseSessionService(db_url=f"sqlite+aiosqlite:///{SESSION_DB}")
         self.runner = Runner(

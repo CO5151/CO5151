@@ -157,7 +157,7 @@ class DrafterAgent(ADKAgent):
                     "DANH SÁCH ĐIỀU KHOẢN ĐƯỢC PHÉP TRÍCH DẪN (đúng từng chữ, không thêm bớt):\n"
                     + "\n".join(f"- {x}" for x in allowed_items)
                     + "\nTuyệt đối KHÔNG viện dẫn bất kỳ điều khoản hay văn bản nào khác, "
-                      "kể cả để so sánh hay làm ví dụ."
+                    "kể cả để so sánh hay làm ví dụ."
                     if allowed_items
                     else ""
                 )

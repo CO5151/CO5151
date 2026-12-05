@@ -17,9 +17,9 @@ from typing import Any
 
 from src.core.doc_ids import canonical_doc_id, is_doc_code
 
-MIN_ARTICLE_CHARS = 200          # dưới ngưỡng này coi là rỗng nghĩa
-MIN_STRUCTURE_RATIO = 0.8        # % số Điều bóc được so với số Điều trong raw
-MAX_DUPLICATE_CONTENT = 2        # cùng một nội dung lặp ở >=3 điều là bất thường
+MIN_ARTICLE_CHARS = 200  # dưới ngưỡng này coi là rỗng nghĩa
+MIN_STRUCTURE_RATIO = 0.8  # % số Điều bóc được so với số Điều trong raw
+MAX_DUPLICATE_CONTENT = 2  # cùng một nội dung lặp ở >=3 điều là bất thường
 
 _ARTICLE_HEAD = re.compile(r"^\s*Điều\s+\d+\s*[\.:]", re.M)
 
@@ -28,7 +28,7 @@ _ARTICLE_HEAD = re.compile(r"^\s*Điều\s+\d+\s*[\.:]", re.M)
 class Issue:
     code: str
     message: str
-    severity: str = "error"      # error = chặn publish | warn = cho qua, ghi log
+    severity: str = "error"  # error = chặn publish | warn = cho qua, ghi log
 
 
 @dataclass
@@ -43,8 +43,7 @@ class ValidationReport:
             "doc_id": self.doc_id,
             "passed": self.passed,
             "issues": [
-                {"code": i.code, "message": i.message, "severity": i.severity}
-                for i in self.issues
+                {"code": i.code, "message": i.message, "severity": i.severity} for i in self.issues
             ],
             "stats": self.stats,
         }
@@ -120,23 +119,32 @@ def validate_document(
     rep.stats["placeholder_titles"] = placeholder
     rep.stats["short_articles"] = short
     if placeholder:
-        _add(rep, "V4_PLACEHOLDER_TITLE",
-             f"{placeholder}/{len(arts)} điều có tiêu đề placeholder")
+        _add(rep, "V4_PLACEHOLDER_TITLE", f"{placeholder}/{len(arts)} điều có tiêu đề placeholder")
     if short:
-        _add(rep, "V4_SHORT_CONTENT",
-             f"{short}/{len(arts)} điều ngắn hơn {MIN_ARTICLE_CHARS} ký tự", severity="warn")
+        _add(
+            rep,
+            "V4_SHORT_CONTENT",
+            f"{short}/{len(arts)} điều ngắn hơn {MIN_ARTICLE_CHARS} ký tự",
+            severity="warn",
+        )
     duplicated = sum(1 for c in bodies.values() if c > MAX_DUPLICATE_CONTENT)
     if duplicated:
-        _add(rep, "V4_DUPLICATED_CONTENT",
-             f"{duplicated} nội dung bị lặp ở hơn {MAX_DUPLICATE_CONTENT} điều")
+        _add(
+            rep,
+            "V4_DUPLICATED_CONTENT",
+            f"{duplicated} nội dung bị lặp ở hơn {MAX_DUPLICATE_CONTENT} điều",
+        )
 
     # V5. Đủ cấu trúc so với văn bản gốc
     if raw_text is not None:
         expected = count_articles_in_raw(raw_text)
         rep.stats["articles_in_raw"] = expected
         if expected and len(arts) < MIN_STRUCTURE_RATIO * expected:
-            _add(rep, "V5_INCOMPLETE_STRUCTURE",
-                 f"bóc được {len(arts)}/{expected} điều (< {int(MIN_STRUCTURE_RATIO*100)}%)")
+            _add(
+                rep,
+                "V5_INCOMPLETE_STRUCTURE",
+                f"bóc được {len(arts)}/{expected} điều (< {int(MIN_STRUCTURE_RATIO * 100)}%)",
+            )
 
     # V6. Dẫn chiếu chéo trỏ tới văn bản không tồn tại
     dangling = [
@@ -145,9 +153,12 @@ def validate_document(
         if canonical_doc_id(r.get("target_doc_id")) not in known | {doc_id}
     ]
     if dangling:
-        _add(rep, "V6_DANGLING_CROSS_REF",
-             f"dẫn chiếu tới văn bản không có trong graph: {', '.join(str(x) for x in dangling[:3])}",
-             severity="warn")
+        _add(
+            rep,
+            "V6_DANGLING_CROSS_REF",
+            f"dẫn chiếu tới văn bản không có trong graph: {', '.join(str(x) for x in dangling[:3])}",
+            severity="warn",
+        )
 
     # V7. Thiếu ngày hiệu lực
     if not (doc.get("effective_date") or "").strip():
