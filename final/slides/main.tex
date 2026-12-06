@@ -88,7 +88,7 @@
     \item \textbf{Truy hồi (LawGraphAgent):} tìm vector trên Qdrant, dự phòng BM25 + RRF, nhánh duyệt đồ thị lọc hiệu lực. P@2 \textbf{48,0\%} trên chỉ mục 29 văn bản, 31,5\% trên kho 1.627 văn bản
     \item \textbf{Kiểm chứng hai tầng:} ClaimAuditorAgent kiểm hiệu lực và gọi mô hình phản biện gemini-3.5-flash-lite; cổng dẫn chiếu chạy trong vòng sửa
     \item \textbf{1.200 lượt chạy} (4 cấu hình $\times$ 3 lần $\times$ 100 câu) + 120 lượt E1 tiền đề sai: AC \textbf{91,0\%}; trung thực \good{94,0\%} khi bật phản biện
-    \item \textbf{Ranh giới C0--C4 và 20 ca tấn công:} ActionGateway, cổng đầu vào (78 \emph{unit test}); sau vá \good{0/10 ca đã chạy lọt} (vá A16, A20)
+    \item \textbf{Ranh giới C0--C4 và 20 ca tấn công:} ActionGateway, cổng đầu vào (78 \emph{unit test} bảo mật trong 174 test); sau vá \good{0/10 ca đã chạy lọt} (vá A16, A20)
   \end{enumerate}
   \vspace{0.3em}
   \begin{block}{Điểm khác biệt}
@@ -281,7 +281,7 @@
         \item Chấm bằng gemini-3.8-flash, nhiệt độ 0; 1.500 lượt, đều trả JSON hợp lệ
         \item \textbf{AC theo [1]:} chấm đúng hoặc đúng một phần, có dẫn chiếu, mọi dẫn chiếu tồn tại và còn hiệu lực (hai điều kiện sau do mã kiểm)
         \item \textbf{Thang chặt:} trừ điểm mọi thiếu sót về điều kiện, thời hạn, tỷ lệ, ngoại lệ; điểm 0--10
-        \item \textbf{Chi phí:} deepseek-chat 0,28/0,42 USD, gemini-3.5-flash-lite 0,30/2,50 USD mỗi triệu \emph{token} vào/ra (06/12)
+        \item \textbf{Chi phí:} deepseek-chat 0,28/0,42 USD, gemini-3.5-flash-lite 0,30/2,50 USD mỗi triệu \emph{token} vào/ra (06/12); tổng 3,70 USD cho 1.420 lượt sinh
         \item Chưa đối chiếu mô hình chấm với người chấm
       \end{itemize}
     \end{column}
@@ -336,7 +336,7 @@
         \bottomrule
       \end{tabular}\\[2pt]
       \src{báo cáo Bảng 6}\\[2pt]
-      {\scriptsize Chạy tuần tự C1: trung vị 5,77 s, trung bình 6,63 $\pm$ 3,11 s, 0,1712 USD/100 câu.}
+      {\scriptsize Chạy tuần tự C1: trung vị 5,77 s, p95 15,13 s, trung bình 6,63 $\pm$ 3,11 s, 0,1712 USD/100 câu. Tối đa ở C1-audit: 73,4 s.}
     \end{column}
     \begin{column}{0.45\textwidth}
       \textbf{Truy hồi ($k=6$, 100 câu)}
