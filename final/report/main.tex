@@ -330,7 +330,7 @@ Bốn cấu hình dùng chung mô hình sinh \texttt{deepseek-chat}, chỉ khác
 Mỗi cấu hình chạy 3 lần trên 100 câu ngày 06/12/2026. API không hỗ trợ seed, nên mỗi dòng raw ghi \texttt{run\_id}, thời điểm, số lượt sửa, \emph{token} và chi phí. Cả 1.200 lượt chạy không có lỗi API. Chi phí tính từ \emph{token} thực theo đơn giá công bố ngày 06/12/2026: \texttt{deepseek-chat} 0,28/0,42 USD và \texttt{gemini-3.5-flash-lite} 0,30/2,50 USD cho mỗi triệu \emph{token} vào/ra. Tổng chi phí sinh câu trả lời cho 1.420 lượt chạy (gồm E1 và một lần chạy tuần tự) là 3,70 USD. 1.500 lượt chấm dùng 4,38 triệu \emph{token} vào và 0,22 triệu \emph{token} ra. Độ trễ trung vị được tính trên từng lần chạy với 6 luồng song song (8 luồng cho \texttt{C1\_audit}) rồi lấy trung bình.
 
 \begin{table}[t]
-\caption{Thang chấm của~\cite{phan2026sbv}, trung bình $\pm$ độ lệch chuẩn qua 3 lần chạy $\times$ 100 câu. Nguồn: \texttt{eval/raw/end\_to\_end/}, \texttt{eval/raw/judge/}.}
+\caption{Kết quả đầu cuối theo thang chấm của~\cite{phan2026sbv} (trung bình $\pm$ độ lệch chuẩn, 3 lần chạy $\times$ 100 câu).}
 \label{tab:main}
 \scriptsize
 \begin{tabular}{@{}lrrrr@{}}
@@ -351,12 +351,13 @@ Tổng chi phí 300 câu (USD) & 0,514 & 0,529 & 0,473 & --- \\
 Độ trễ trung vị (s) & 5,86 & 6,11 & 5,87 & --- \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}{\tiny Nguồn: \texttt{eval/raw/end\_to\_end/}, \texttt{eval/raw/judge/}}
 \end{table}
 
 \paragraph{AC bão hoà (EQ1).} Ba cấu hình \texttt{C1}, \texttt{C2} và \texttt{C3} đều đạt AC 91,0\% (Bảng~\ref{tab:main}). Con số này bằng mức công bố của~\cite{phan2026sbv} và cao hơn mốc D2 (85,0\%, cùng mô hình chấm) 6 điểm. Chênh lệch giữa ba cấu hình không vượt quá 0,6 điểm ở mọi dòng, không lớn hơn độ lệch chuẩn. Kiểm tra \emph{trace} cho thấy lý do: ở \texttt{C1}, Auditor tất định kết luận \texttt{is\_fully\_verified=True} ở cả 310 lần kiểm (\texttt{eval/FINAL\_TABLES.md}), vì mọi câu đều trỏ tới văn bản còn hiệu lực. Ở kịch bản tiền đề sai (E1), \texttt{C1} và \texttt{C2} cùng đạt 59/60 lượt, nên tiền đề sai không làm hệ thống đổi căn cứ. So sánh với~\cite{phan2026sbv} chỉ mang tính tham khảo: chúng tôi dùng số công bố, khác kho văn bản và khác mô hình chấm, và chưa chạy lại hệ của bài báo trên cùng điều kiện.
 
 \begin{table}[t]
-\caption{\texttt{C1\_audit} so với \texttt{C2} trên thang chấm chặt (3 lần chạy $\times$ 100 câu). Nguồn: \texttt{eval/raw/judge\_strict/}, \texttt{eval/judge\_strict\_summary.md}.}
+\caption{Tác động của tầng phản biện trên thang chấm chặt: \texttt{C1\_audit} so với \texttt{C2} (3 lần chạy $\times$ 100 câu).}
 \label{tab:strict}
 \scriptsize
 \begin{tabular}{@{}lrrr@{}}
@@ -377,6 +378,7 @@ Tổng chi phí 300 câu (USD) & 1,823 & 0,529 & 3,45$\times$ \\
 Độ trễ trung vị (s) & 15,42 & 6,11 & 2,52$\times$ \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}{\tiny Nguồn: \texttt{eval/raw/judge\_strict/}, \texttt{eval/judge\_strict\_summary.md}}
 \end{table}
 
 \paragraph{Tầng phản biện: trung thực hơn, không đúng hơn (EQ2).} Trên thang chấm chặt, đạt chặt chỉ còn 21--23\% và điểm trung bình khoảng 5,6/10 (Bảng~\ref{tab:strict}). Tầng phản biện hoạt động thật: nó được gọi 627 lần trên 300 câu và đòi viết lại 109 lần trên 100 câu. Số 627 suy ra từ trường \texttt{llm\_calls} trong raw: tổng 1.554 lượt gọi, trừ 2 lượt \texttt{deepseek-chat} mỗi câu và 1 lượt cho mỗi lần sửa. \texttt{C1\_audit} có độ trung thực 94\% ở cả 3 lần chạy, còn \texttt{C2} dao động từ 90\% đến 93\%. Mức chênh 2,7 điểm lớn hơn 1 độ lệch chuẩn của \texttt{C2}, nhưng chỉ dựa trên 3 lần chạy, nên chúng tôi coi đây là tín hiệu chứ chưa phải bằng chứng. Trên thang chấm của~\cite{phan2026sbv}, \texttt{C2} còn có độ trung thực cao hơn \texttt{C1} (94,7\% so với 94,0\%). Đạt chặt không tăng, trong khi chi phí tăng 3,45 lần và độ trễ trung vị tăng 2,52 lần. Ở câu 3, ý thiếu có trong căn cứ đã truy hồi, nhưng sau 2 lượt sửa bản nháp vẫn chưa bổ sung. Chúng tôi chưa đo tỷ lệ này trên cả 300 lượt chạy.
@@ -388,7 +390,7 @@ Tổng chi phí 300 câu (USD) & 1,823 & 0,529 & 3,45$\times$ \\
 Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai điều kiện, cùng \texttt{scripts/eval\_retrieval.py} với \texttt{top\_k=6}. Trên chỉ mục cục bộ 29 văn bản (103 \emph{chunk}, Neo4j tắt), truy hồi lai (vector và BM25 có IDF, gộp bằng \emph{Reciprocal Rank Fusion}, khử trùng theo Điều) đạt P@2 48,0\%, F2@2 0,737 và Recall@6 96,0\%, tương đương hai nhánh riêng lẻ (chỉ vector 49,0\%, chỉ BM25 48,5\%). Vì 91 câu chỉ có 1 điều chuẩn, P@2 tối đa là 54,5\%. Trên kho 1.627 văn bản do chúng tôi thu thập từ \texttt{vbpl.vn} (Neo4j và Qdrant bật), P@2 giảm còn 31,5\%, F2@2 còn 0,497 và Recall@6 còn 80,8\%. Ở kho này, nhánh từ khoá Cypher gần như không trúng (P@2 0,5\%), nên truy hồi lai cho kết quả trùng với tìm kiếm vector. Như vậy, mức vượt bài báo chỉ đúng trên tập con 29 văn bản. Trên kho có quy mô gần với kho của bài báo, truy hồi của chúng tôi kém hơn.
 
 \begin{table}[t]
-\caption{Truy hồi trên 100 câu, \texttt{top\_k=6}. Nguồn: \texttt{eval/raw/retrieval\_100.json} (29 văn bản) và \texttt{eval/raw/retrieval\_100\_sbv1627.json} (1.627 văn bản).}
+\caption{Kết quả truy hồi trên 100 câu ($k=6$) so với~\cite{phan2026sbv}.}
 \label{tab:retrieval}
 \scriptsize
 \begin{tabular}{@{}lrrr@{}}
@@ -402,6 +404,7 @@ Recall (\%) & 76,0 (@10) & 96,0 (@6) & 80,8 (@6) \\
 Nhiễu ngữ cảnh, $1-\text{P@2}$ (\%) & $>60$ & 52,0 & 68,5 \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}{\tiny Nguồn: \texttt{eval/raw/retrieval\_100.json}, \texttt{eval/raw/retrieval\_100\_sbv1627.json}}
 \end{table}
 
 Về ràng buộc dẫn chiếu: trên 100 câu, căn cứ đúng nằm trong top-2 ở 77\% số câu và trong top-3 ở 87\%, nhưng trước khi có ràng buộc chỉ 80\% câu trả lời dẫn đúng căn cứ đó. Một thử nghiệm riêng trên 30 câu ép dẫn ít nhất một căn cứ trong top-3 đưa tỷ lệ trúng căn cứ từ 80\% lên 93,3\% và giảm từ chối từ 6,7\% xuống 3,3\% (\texttt{docs/END\_TO\_END\_RESULTS.md}). Trên 100 câu, \texttt{C3} (tắt ràng buộc) cho cùng AC với \texttt{C1}, nên chúng tôi chưa thấy tác dụng này ở quy mô đầy đủ.
@@ -410,7 +413,7 @@ Về ràng buộc dẫn chiếu: trên 100 câu, căn cứ đúng nằm trong to
 Bảng~\ref{tab:errors} xếp mỗi lượt chạy trên thang chấm chặt vào đúng một nhóm, theo thứ tự ưu tiên trong \texttt{scripts/error\_taxonomy.py}. Thiếu ý là nhóm lớn nhất ở cả hai cấu hình, khoảng 60\%. Ví dụ ở câu 3 (Mục~\ref{sec:impl}), câu trả lời thiếu hai mốc 30 ngày làm việc. Trượt căn cứ chiếm 5\% và rơi đúng vào 5 câu ở cả hai cấu hình (câu 4, 5, 24, 65, 93), nên đây là lỗi truy hồi, không phụ thuộc Auditor. Tầng phản biện giảm số lượt không trung thực từ 23 xuống 15, nhưng số lượt bị chấm sai dù đã trung thực và trúng căn cứ tăng từ 13 lên 22. Chúng tôi chưa xác định nguyên nhân của mức tăng này. Không có lượt chạy nào bị loại khỏi bảng.
 
 \begin{table}[t]
-\caption{Phân loại 300 lượt chạy mỗi cấu hình trên thang chấm chặt. Nguồn: \texttt{eval/error\_taxonomy.md}.}
+\caption{Phân loại lỗi trên thang chấm chặt (300 lượt chạy mỗi cấu hình).}
 \label{tab:errors}
 \scriptsize
 \begin{tabular}{@{}lrr@{}}
@@ -424,6 +427,7 @@ Thiếu ý, điều kiện hoặc thời hạn & 186 (62,0\%) & 181 (60,3\%) \\
 Đạt & 62 (20,7\%) & 68 (22,7\%) \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}{\tiny Nguồn: \texttt{eval/error\_taxonomy.md}}
 \end{table}
 
 \subsection{Đánh giá riêng tầng tất định của Claim Auditor}
