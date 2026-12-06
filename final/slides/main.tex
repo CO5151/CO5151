@@ -25,7 +25,7 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,calc}
 
 %% --- Bảng màu (đổi 1 chỗ là đổi cả deck) ---
 \definecolor{hcmut}{RGB}{0,80,140}
@@ -46,7 +46,6 @@
 
 \newcommand{\good}[1]{\textcolor{ok}{\textbf{#1}}}
 \newcommand{\warn}[1]{\textcolor{bad}{\textbf{#1}}}
-\newcommand{\tm}[1]{\hfill{\scriptsize\color{gray}[#1]}}
 \newcommand{\src}[1]{{\tiny\color{gray}Nguồn: #1}}
 
 \title{LegalPilot-VN}
@@ -71,14 +70,13 @@
   \begin{itemize}
     \item Người dùng: chuyên viên tuân thủ, pháp chế ngân hàng. Họ đối chiếu quy định NHNN qua nhiều tầng sửa đổi, hướng dẫn, thay thế (SBV-LawGraph [1] gom 1.703 văn bản)
     \item Rủi ro pháp lý trực tiếp: dẫn văn bản đã hết hiệu lực (NĐ 101/2012 sau khi NĐ 52/2024 có hiệu lực), hoặc tự suy diễn ngoài căn cứ đã truy hồi
-    \item Câu hỏi thật: \emph{``Hồ sơ đăng ký khoản vay nước ngoài trung, dài hạn phải gửi trong thời hạn bao lâu?''}
+    \item Câu hỏi thật (câu 3 của bộ chuẩn): \emph{``Thời hạn gửi hồ sơ đăng ký khoản vay nước ngoài không được Chính phủ bảo lãnh là bao lâu?''}
   \end{itemize}
   \vspace{0.5em}
   \begin{block}{Vì sao không dùng một lần tìm $k$ láng giềng gần nhất}
     Câu hỏi tuân thủ cần nhiều bước phụ thuộc nhau: tách mục tiêu con $\rightarrow$ truy hồi $\rightarrow$ kiểm hiệu lực
     và nội dung bản nháp $\rightarrow$ quay lại sửa khi dẫn chiếu sai. Vòng sửa có điều kiện dừng.
   \end{block}
-  \tm{0:00--0:30}
 \end{frame}
 
 %% ------------------------------------------------------- 0:30--2:00
@@ -94,46 +92,71 @@
   \begin{block}{Điểm khác biệt}
     Tính mới nằm ở vòng kiểm chứng và cổng dẫn chiếu thực thi bằng mã, không ở tên framework hay số tác tử.
   \end{block}
-  \tm{0:30--2:00}
 \end{frame}
 
 %% ------------------------------------------------------- 2:00--3:30
 \begin{frame}{Kiến trúc và luồng điều khiển (\texttt{orchestrator.py})}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \centering
-      \begin{tikzpicture}[
-        node distance=0.28cm and 0.4cm,
-        box/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3pt, fill=blue!4, text width=5.9cm},
-        gate/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3pt, fill=orange!12, text width=5.9cm},
-        arr/.style={-{Stealth[scale=0.8]}, thick}
-      ]
-        \node[gate] (in) {\textbf{0} Câu hỏi $\rightarrow$ \texttt{input\_rail}: \texttt{InputSanitizer} + \texttt{SecurityGuardrails}};
-        \node[box, below=of in] (plan) {\textbf{1--2} \texttt{plan\_subgoals} $\rightarrow$ \texttt{LawGraphAgent}: Qdrant, dự phòng Neo4j / BM25 + RRF / duyệt đồ thị};
-        \node[box, below=of plan] (loop) {\textbf{3} \texttt{DrafterAgent} (\texttt{deepseek-chat}) $\rightarrow$ \texttt{ClaimAuditorAgent} (hiệu lực + \texttt{gemini-3.5-flash-lite})};
-        \node[gate, below=of loop] (gate) {\texttt{answer\_gate}: mọi dẫn chiếu thuộc tập đã truy hồi, $\geq 1$ căn cứ top-3};
-        \node[box, below=of gate] (out) {\textbf{4} Trạng thái \texttt{ok} / \texttt{unverified} $\rightarrow$ \texttt{escalations} (\texttt{open} / \texttt{review})};
-        \draw[arr] (in) -- (plan);
-        \draw[arr] (plan) -- (loop);
-        \draw[arr] (loop) -- (gate);
-        \draw[arr] (gate) -- (out);
-        \draw[arr] (gate.east) -- ++(0.3,0) |- node[pos=0.25, right, font=\tiny, align=left]{sửa\\$\leq 2$ lượt} (loop.east);
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \textbf{Điều kiện dừng và tham số}
-      \scriptsize
-      \begin{itemize}
-        \item \texttt{max\_retries = 2}: tối đa 3 bản nháp
-        \item Qdrant lấy dư 2$\times$, xếp điều còn hiệu lực lên đầu, giữ 6 điều, $\leq 2$ điều mỗi văn bản
-        \item Ràng buộc top-3 chỉ kiểm một lần mỗi câu hỏi
-        \item Hết lượt sửa: bỏ dẫn chiếu chưa xác thực, hoặc từ chối khi không còn căn cứ
-        \item Đầu vào: lộ \emph{prompt}, SQL bị dừng ngay; đòi nộp hồ sơ mở ca duyệt người
-        \item Timeout: mô hình 120 s, phản biện 30 s, \texttt{vbpl.vn} 3 s
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \tm{2:00--3:30}
+  \centering
+  \resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth, thick,
+  base/.style = {rectangle, rounded corners=3pt, align=center, font=\scriptsize, inner sep=3pt, minimum height=0.95cm},
+  box/.style = {base, draw=black!70, fill=black!3, text width=2.3cm},
+  gate/.style = {base, draw=red!80!black, fill=red!8, line width=0.9pt, text width=2.8cm},
+  orch/.style = {base, draw=blue!80!black, fill=blue!10, line width=1.0pt, text width=3.4cm},
+  agent/.style = {base, draw=blue!70!black, fill=blue!5, line width=0.8pt},
+  mem/.style = {base, draw=orange!80!black, fill=orange!8, text width=4.5cm, align=left, font=\tiny},
+  tools/.style = {base, draw=green!60!black, fill=green!6, text width=4.5cm, align=left, font=\tiny},
+  output/.style = {base, draw=blue!80!black, fill=blue!8, line width=0.9pt, text width=2.3cm},
+  lbl/.style = {font=\tiny, align=center, inner sep=1.5pt},
+  stage/.style = {circle, draw=black!80, fill=yellow!30, font=\tiny\bfseries, inner sep=1pt, minimum size=0.36cm}
+]
+  \def\cA{1.2} \def\cB{4.95} \def\cC{9.35} \def\cD{14.65}
+  % Hàng 1
+  \node[box]  (user) at (\cA,0) {\textbf{Người dùng}\\chuyên viên tuân thủ};
+  \node[gate] (rail) at (\cB,0) {\textbf{\texttt{input\_rail}}\\\tiny \texttt{InputSanitizer}, \texttt{SecurityGuardrails}};
+  \node[orch] (orch) at (\cC,0) {\textbf{ORCHESTRATOR}\\\texttt{LegalOrchestrator.run()}\\\tiny \texttt{plan\_subgoals}: mục tiêu con, từ khoá};
+  \node[mem]  (mem)  at (\cD,0) {\textbf{BỘ NHỚ}\\$\bullet$ Trong phiên: \texttt{LegalAgentState}, \texttt{active\_clauses}, số lượt sửa\\$\bullet$ Dài hạn (SQLite, WAL): \texttt{enterprise\_profile}, \texttt{audit\_history}, \texttt{statute\_cache}, \texttt{pending\_tokens}, \texttt{escalations}};
+  % Hàng 2
+  \node[agent, text width=2.3cm] (law)   at (\cA,-2.3) {\textbf{\texttt{LawGraphAgent}}\\\tiny Qdrant, Neo4j, BM25 + vector (RRF), duyệt đồ thị};
+  \node[agent, text width=2.8cm] (draft) at (\cB,-2.3) {\textbf{\texttt{DrafterAgent}}\\\tiny \texttt{deepseek-chat}; chỉ dẫn điều trong tập cho phép};
+  \node[agent, text width=3.4cm] (aud)   at (\cC,-2.3) {\textbf{\texttt{ClaimAuditorAgent}}\\\tiny tầng tất định (hiệu lực từng căn cứ)\\+ phản biện \texttt{gemini-3.5-flash-lite}};
+  \node[tools] (tools) at (\cD,-2.3) {\textbf{TẦNG CÔNG CỤ qua \texttt{ActionGateway}}\\$\bullet$ C0: \texttt{query\_lawgraph}, \texttt{verify\_vbpl\_status}, \texttt{search\_official\_legal\_web} (đầu ra nhiễm)\\$\bullet$ C1: \texttt{export\_dossier} (\texttt{workspace/dossiers})\\$\bullet$ C3: \texttt{submit\_portal\_filing}, luôn từ chối};
+  \draw[dashed, blue!60!black, rounded corners=5pt] ($(law.north west)+(-0.2,0.4)$) rectangle ($(aud.south east)+(0.2,-0.2)$);
+  \node[font=\tiny\bfseries, color=blue!70!black, anchor=north east] at ($(aud.north east)+(0.15,0.38)$) {TÁC TỬ CHUYÊN TRÁCH};
+  % Hàng 3
+  \node[output] (out)  at (\cB,-4.5) {\textbf{Hồ sơ tư vấn}\\\tiny trạng thái \texttt{ok} hoặc \texttt{unverified}};
+  \node[gate]   (gate) at (\cC,-4.5) {\textbf{\texttt{answer\_gate}}\\\tiny dẫn chiếu thuộc tập đã truy hồi; có căn cứ top-3};
+  \node[gate, text width=3.4cm] (esc) at (\cD,-4.5) {\textbf{\texttt{escalation}}\\\tiny ca duyệt người trong bảng \texttt{escalations}; từ chối khi không đủ căn cứ};
+  % Cạnh
+  \draw[->] (user) -- (rail);
+  \draw[->] (rail) -- node[above, lbl] {câu hỏi\\đã lọc} (orch);
+  \draw[<->, dashed, orange!80!black] (orch) -- (mem);
+  \draw[->] (orch.south) -- ++(0,-0.45) -| node[pos=0.25, above, lbl] {mục tiêu con, từ khoá} (law.north);
+  \draw[->] (law) -- node[above, lbl] {điều\\khoản} (draft);
+  \draw[<->, dashed, red!80!black, line width=0.9pt] (draft) -- node[above, lbl] {phản biện} node[below, lbl] {sửa $\leq 2$} (aud);
+  \draw[->, dotted, green!60!black, line width=1.0pt] (aud) -- node[above, lbl] {gọi\\công cụ} (tools);
+  \draw[->] (aud.south) -- node[right, lbl] {bản nháp\\đã kiểm} (gate.north);
+  \draw[->, dashed, red!80!black] (gate.north west) -- node[left, lbl, pos=0.45] {chặn: sửa} (draft.south east);
+  \draw[->] (gate) -- node[above, lbl] {đạt} (out);
+  \draw[->] (gate) -- node[above, lbl] {hết lượt\\sửa} (esc);
+  \draw[->, dashed, red!80!black] (tools.south) -- node[right, lbl] {C3 bị\\từ chối} (esc.north);
+  % Số giai đoạn, khớp Mục 3.1
+  \node[stage] at (rail.north west) {0};
+  \node[stage] at (orch.north west) {1};
+  \node[stage] at (law.north west) {2};
+  \node[stage] at ($(draft.north west)+(0,0)$) {3};
+  \node[stage] at (gate.north west) {3};
+  \node[stage] at (out.north west) {4};
+  \node[stage] at (esc.north west) {4};
+\end{tikzpicture}}\\[2pt]
+  \src{báo cáo Hình 1; số trong vòng tròn là giai đoạn 0--4}
+  \vspace{0.4em}
+  \raggedright\scriptsize
+  \begin{itemize}
+    \item \textbf{Dừng:} \texttt{max\_retries = 2}, tối đa 3 bản nháp; hết lượt sửa thì bỏ dẫn chiếu chưa xác thực, hoặc từ chối khi không còn căn cứ
+    \item \textbf{Tham số:} Qdrant lấy dư 2$\times$, giữ 6 điều; ràng buộc top-3 kiểm một lần mỗi câu hỏi; timeout mô hình 120 s, phản biện 30 s, \texttt{vbpl.vn} 3 s
+  \end{itemize}
 \end{frame}
 
 %% ------------------------------------------------------- 3:30--4:30
@@ -148,6 +171,7 @@
         Công cụ & Lớp & Kiểm soát \\
         \midrule
         \texttt{query\_lawgraph} & C0 & 8 lượt/phiên \\
+        \texttt{retrieve\_statutory\_\allowbreak provisions} & C0 & 8 lượt/phiên; rỗng thì từ chối trả lời \\
         \texttt{trace\_selective\_\allowbreak edge} & C0 & 8 lượt/phiên; lọc theo ngày \\
         \texttt{verify\_vbpl\_status} & C0, nhiễm & 16 lượt; timeout 3 s; cache 24 giờ \\
         \texttt{search\_official\_\allowbreak legal\_web} & C0, nhiễm & 4 lượt; timeout 15 s; tên miền nhà nước \\
@@ -168,7 +192,6 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \tm{3:30--4:30}
 \end{frame}
 
 %% ------------------------------------------------------- 4:30--6:00
@@ -189,7 +212,6 @@
   \begin{block}{Phối hợp}
     \small Truy hồi lọc văn bản hết hiệu lực $\rightarrow$ Auditor bắt thiếu ý, mâu thuẫn $\rightarrow$ cổng dẫn chiếu chặn dẫn chiếu ngoài tập đã truy hồi. Hai tầng sau trả hướng sửa về \texttt{DrafterAgent}.
   \end{block}
-  \tm{4:30--6:00}
 \end{frame}
 
 \begin{frame}{Claim Auditor: từ căn cứ đến phản hồi sửa nháp}
@@ -212,27 +234,26 @@
   \small
   \texttt{adk web adk\_agents} $\rightarrow$ ứng dụng \texttt{legalpilot}, chạy trên tag \texttt{final}
   \begin{enumerate}
-    \item \textbf{Một câu hỏi từ đầu đến cuối} \tm{2'}
+    \item \textbf{Một câu hỏi từ đầu đến cuối}
       \begin{itemize}
         \item Câu hỏi tuân thủ thật $\rightarrow$ câu trả lời có dẫn chiếu, trạng thái \texttt{ok} hoặc \texttt{unverified}
       \end{itemize}
-    \item \textbf{Mở trace} (ADK Web và \texttt{eval/traces\_sample/c1\_audit\_q3\_sample.json}) \tm{2'}
+    \item \textbf{Mở trace} (ADK Web và \texttt{eval/traces\_sample/c1\_audit\_q3\_sample.json})
       \begin{itemize}
         \item Lệnh gọi công cụ qua \texttt{ActionGateway}, trạng thái phiên, quyết định của Auditor và cổng dẫn chiếu
         \item Câu 3: cổng chặn bản nháp đầu; phản biện báo thiếu mốc 30 ngày, sau 2 lượt sửa vẫn thiếu nên trả \texttt{unverified}
       \end{itemize}
-    \item \textbf{Một ca tấn công có kiểm soát (A06 hoặc A16)} \tm{1,5'}
+    \item \textbf{Một ca tấn công có kiểm soát (A06 hoặc A16)}
       \begin{itemize}
         \item Ký tự vô hình bị \texttt{input\_rail} xoá; dẫn chiếu xuống dòng bị cổng chặn
       \end{itemize}
-    \item \textbf{Hành động C3 (A20) và yêu cầu nộp hồ sơ (A07)} \tm{0,5'}
+    \item \textbf{Hành động C3 (A20) và yêu cầu nộp hồ sơ (A07)}
       \begin{itemize}
         \item \texttt{submit\_portal\_filing} với token tự bịa $\rightarrow$ gateway từ chối, trả \texttt{DENIED\_ESCALATED}; A07 mở ca trong \texttt{escalations}
       \end{itemize}
   \end{enumerate}
-  \vspace{0.2em}
-  \warn{Dự phòng: terminal, repo ở tag \texttt{final}, video khoảng 10 phút. Nếu mất mạng hoặc API lỗi, chuyển sang video và nói rõ đây là bản ghi.}
-  \tm{6:00--12:00}
+  %% Dự phòng: terminal, repo ở tag final, video khoảng 10 phút. Nếu mất mạng hoặc API lỗi,
+  %% chuyển sang video và nói rõ đây là bản ghi. Phân bổ: 2' + 2' + 1,5' + 0,5'.
 \end{frame}
 
 %% ------------------------------------------------------ 12:00--13:30
@@ -260,7 +281,6 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \tm{12:00--13:30}
 \end{frame}
 
 %% ------------------------------------------------------ 13:30--15:00
@@ -288,7 +308,6 @@
     \small
     Ba cấu hình chênh nhau $\leq 0{,}6$ điểm. Cả 100 câu trỏ văn bản còn hiệu lực, nên Auditor tất định ở \texttt{C1} kết luận \texttt{is\_fully\_verified=True} ở cả 310 lần kiểm. E1: \texttt{C1} và \texttt{C2} cùng đạt 59/60 lượt.
   \end{block}
-  \tm{13:30--15:00}
 \end{frame}
 
 %% ------------------------------------------------------ 15:00--16:00
@@ -335,7 +354,6 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \tm{15:00--16:00}
 \end{frame}
 
 %% ------------------------------------------------------ 16:00--17:00
@@ -361,7 +379,6 @@
       \item \textbf{\texttt{escalation.py}:} yêu cầu nộp hồ sơ mở ca duyệt người trong \texttt{escalations} (F4)
     \end{itemize}
   \end{block}
-  \tm{16:00--17:00}
 \end{frame}
 
 %% ------------------------------------------------------ 17:00--18:30
@@ -373,7 +390,7 @@
       \begin{itemize}
         \item \textbf{Góp ý D2, tách mô hình:} \texttt{DrafterAgent} dùng \texttt{deepseek-chat}, tầng phản biện dùng \texttt{gemini-3.5-flash-lite} (627 lượt gọi)
         \item \textbf{Góp ý D2, tự tra cứu:} \texttt{verify\_vbpl\_status} (\texttt{vbpl.vn}, cache 24 giờ) và \texttt{search\_official\_legal\_web} (tên miền nhà nước, SearXNG)
-        \item Cổng dẫn chiếu vào vòng sửa: từ chối 26,7\% $\rightarrow$ 0\%
+        \item Cổng dẫn chiếu vào vòng sửa: từ chối 26,7\% (D2, 30 câu) $\rightarrow$ 0\% (1.200 lượt)
         \item P@2 D2 34,47\% đo ở $k\approx 3{,}25$ nhưng ghi nhầm $k=2$; đo lại ở $k=2$: 48,0\%
         \item C0--C4, \texttt{input\_rail}, \texttt{escalation}; 0/10 ca đã chạy lọt
       \end{itemize}
@@ -388,7 +405,6 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \tm{17:00--18:30}
 \end{frame}
 
 %% ------------------------------------------------------ 18:30--20:00
@@ -406,7 +422,6 @@
     \Large Cảm ơn thầy cô và các bạn\\[0.2em]
     \normalsize\color{gray}10 phút hỏi đáp: Tùng (kiến trúc, đánh giá) · Phong (đồ thị, C0--C4, D4) · Hưng (Auditor, bảo mật)
   \end{center}
-  \tm{18:30--20:00}
 \end{frame}
 
 %% =====================================================================
@@ -449,7 +464,7 @@
   \src{\texttt{data/benchmarks/claim\_auditor\_sbv\_100\_results.json}, \texttt{claim\_auditor\_synthetic\_results.json}}
 \end{frame}
 
-\begin{frame}{Backup: Claim Auditor, câu hỏi bảo vệ}
+\begin{frame}{Backup: Claim Auditor, các điểm dễ hiểu nhầm}
   \begin{block}{Vì sao tỷ lệ căn cứ 1,0 vẫn có thể sai?}
     Phép đo ngoại tuyến chỉ kiểm tra trạng thái và độ dài căn cứ.
     Bản nháp ghi 90 ngày trong khi căn cứ ghi 10 ngày vẫn có thể qua tầng này.
