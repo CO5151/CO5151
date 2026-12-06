@@ -1,4 +1,4 @@
-.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app
+.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app demo tables
 
 help:
 	@echo "LegalPilot-VN - Available Makefile Commands:"
@@ -13,6 +13,8 @@ help:
 	@echo "  make docker-up     Start Neo4j, Qdrant, and LiteLLM containers"
 	@echo "  make docker-down   Stop containers"
 	@echo "  make run-app       Start Streamlit Web UI"
+	@echo "  make demo          Run interactive demo (Streamlit Web UI)"
+	@echo "  make tables        Regenerate evaluation tables from eval/raw/ JSONL"
 	@echo "  make clean         Remove cache and temporary files"
 
 install:
@@ -49,6 +51,13 @@ docker-down:
 
 run-app:
 	streamlit run src/ui/app.py
+
+demo: run-app
+
+tables:
+	python3 scripts/aggregate_runs.py
+	python3 scripts/judge_runs.py --aggregate
+	python3 scripts/judge_runs.py --aggregate --strict
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +

@@ -22,6 +22,7 @@ Implements the official 1 Orchestrator + 2 Sub-Agents architecture:
 
 from __future__ import annotations
 
+import os
 import re
 import uuid
 from typing import TYPE_CHECKING, Any
@@ -72,6 +73,11 @@ class LegalOrchestrator(ADKAgent):
         )
         self.memory_manager = memory_manager or SQLiteMemoryManager("data/enterprise_compliance.db")
         self.max_retries = max_retries
+        # Công tắc ablation: LEGALPILOT_ENABLE_CLAIM_AUDITOR=0 -> bỏ hẳn tầng
+        # kiểm toán mệnh đề (cấu hình C2 cho thí nghiệm A3).
+        self.enable_claim_auditor = os.getenv("LEGALPILOT_ENABLE_CLAIM_AUDITOR", "1") != "0"
+        # C3: tắt cổng dẫn chiếu + ràng buộc top-3 (đo giá trị của tầng kiểm chứng).
+        self.disable_citation_gate = os.getenv("LEGALPILOT_DISABLE_CITATION_GATE", "0") == "1"
         self.escalation_policy = escalation_policy or EscalationPolicy()
 
         # Tầng Công Cụ (Tools Layer): RAG Database (Neo4j, Qdrant)
@@ -270,21 +276,29 @@ class LegalOrchestrator(ADKAgent):
                 state.candidate_draft = candidate_dossier
 
             # Step B: Claim Auditor audits candidate draft and provisions (Validation Bottleneck)
-            audit_res = self.runner.dispatch(
-                "ClaimAuditorAgent",
-                {
-                    "clauses": active_clauses,
-                    "enable_live_vbpl": enable_live_vbpl,
-                    "draft": candidate_dossier,
-                },
-            )
-            audit_report = (
-                audit_res.data
-                if audit_res.success and audit_res.data
-                else AuditReport(
-                    total_claims=0, grounded_claims=0, grounding_rate=0.0, is_fully_verified=False
+            if self.enable_claim_auditor:
+                audit_res = self.runner.dispatch(
+                    "ClaimAuditorAgent",
+                    {
+                        "clauses": active_clauses,
+                        "enable_live_vbpl": enable_live_vbpl,
+                        "draft": candidate_dossier,
+                        "query": query,
+                    },
                 )
-            )
+                audit_report = (
+                    audit_res.data
+                    if audit_res.success and audit_res.data
+                    else AuditReport(
+                        total_claims=0, grounded_claims=0, grounding_rate=0.0, is_fully_verified=False
+                    )
+                )
+            else:
+                # C2 (ablation): không có tầng kiểm toán -> coi như đã qua, để vòng lặp
+                # đi tiếp sang cổng dẫn chiếu thay vì backtrack vô hạn.
+                audit_report = AuditReport(
+                    total_claims=0, grounded_claims=0, grounding_rate=1.0, is_fully_verified=True
+                )
             state.audit_report = audit_report
             for v in audit_report.live_verifications:
                 verified_map[v["doc_id"]] = v
@@ -293,9 +307,12 @@ class LegalOrchestrator(ADKAgent):
             # Step B2: Cổng dẫn chiếu chạy NGAY TRONG vòng lặp. Bị chặn thì trả
             # phản hồi cho drafter sửa, chứ không đầu hàng ngay: trước đây cổng chỉ
             # chạy sau vòng lặp nên một câu trích sai làm mất cả câu trả lời.
-            gate_now_ok, gate_now_reason, _ = gate_answer(
-                candidate_dossier, allowed_from_clauses(active_clauses)
-            )
+            if self.disable_citation_gate:
+                gate_now_ok, gate_now_reason = True, "gate disabled (C3)"
+            else:
+                gate_now_ok, gate_now_reason, _ = gate_answer(
+                    candidate_dossier, allowed_from_clauses(active_clauses)
+                )
             if not gate_now_ok and attempts <= self.max_retries:
                 logger.warning("Gate chặn bản nháp (lượt %d): %s", attempts, gate_now_reason)
 
@@ -348,7 +365,7 @@ class LegalOrchestrator(ADKAgent):
             # Step B3: bản nháp phải trích ít nhất MỘT căn cứ trong top-3 đã truy
             # xuất. Đo trên 100 câu: điều khoản chuẩn nằm trong top-3 tới 87%,
             # nhưng chỉ 80% câu trả lời trích đúng -> model bỏ qua căn cứ tốt nhất.
-            if not top3_checked and len(active_clauses) >= 3:
+            if not self.disable_citation_gate and not top3_checked and len(active_clauses) >= 3:
                 top3_checked = True
                 top3 = {
                     (

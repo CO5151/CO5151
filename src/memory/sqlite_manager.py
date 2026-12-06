@@ -103,9 +103,15 @@ class SQLiteMemoryManager:
                 );
             """)
             # Migrate databases created before tokens were bound to a payload hash.
+            # Idempotent dưới đua tranh: hai tiến trình/thread cùng khởi tạo có thể
+            # thấy cột chưa có rồi cùng ALTER -> một bên nhận "duplicate column".
             token_cols = {r["name"] for r in cursor.execute("PRAGMA table_info(pending_tokens)")}
             if "payload_hash" not in token_cols:
-                cursor.execute("ALTER TABLE pending_tokens ADD COLUMN payload_hash TEXT")
+                try:
+                    cursor.execute("ALTER TABLE pending_tokens ADD COLUMN payload_hash TEXT")
+                except sqlite3.OperationalError as exc:
+                    if "duplicate column" not in str(exc).lower():
+                        raise
 
             # 5. Escalation cases (human-in/on-the-loop review queue)
             cursor.execute("""
