@@ -300,19 +300,34 @@ Bản nộp hoàn thiện luồng đa tác tử, tầng phản biện và ranh g
 \label{sec:eval}
 
 \subsection{Câu hỏi đánh giá}
-\textbf{EQ1.} Với kịch bản tra cứu thông thường và kịch bản tiền đề sai, hệ thống trả lời đúng bao nhiêu so với mốc D2 và mức công bố của~\cite{phan2026sbv}? \textbf{EQ2.} Tầng phản biện và cổng dẫn chiếu đóng góp bao nhiêu khi giữ nguyên mô hình sinh? \textbf{EQ3.} Chi phí và độ trễ mỗi câu có chấp nhận được với chuyên viên tuân thủ? Câu hỏi về đóng góp của duyệt đồ thị chọn lọc chưa được trả lời trong báo cáo này.
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{EQ1.} Với kịch bản tra cứu thông thường và kịch bản tiền đề sai, hệ thống trả lời đúng bao nhiêu so với mốc D2 và mức công bố của~\cite{phan2026sbv}?
+  \item \textbf{EQ2.} Tầng phản biện và cổng dẫn chiếu đóng góp bao nhiêu khi giữ nguyên mô hình sinh?
+  \item \textbf{EQ3.} Chi phí và độ trễ mỗi câu có chấp nhận được với chuyên viên tuân thủ?
+\end{itemize}
+Câu hỏi về đóng góp của duyệt đồ thị chọn lọc chưa được trả lời trong báo cáo này.
 
-\subsection{Tập nhiệm vụ, tiêu chí và nhiễm dữ liệu}
-Tập chính là toàn bộ 100 câu trong \texttt{data/benchmarks/sbv\_testset\_tvpl.json}, không lọc. 91 câu cần 1 điều khoản, 5 câu cần 2 điều và 4 câu cần 3 điều. Câu hỏi lấy từ \texttt{thuvienphapluat.vn}, kèm danh sách điều khoản và đáp án mẫu do chuyên gia thẩm định~\cite{phan2026sbv}. Cả 100 câu đều trỏ tới văn bản còn hiệu lực.
+\subsection{Tập dữ liệu và tiêu chí đánh giá}
+Tập chính là toàn bộ 100 câu trong \texttt{data/benchmarks/sbv\_testset\_tvpl.json}, không lọc: 91 câu cần 1 điều khoản, 5 câu cần 2 điều và 4 câu cần 3 điều. Câu hỏi lấy từ \texttt{thuvienphapluat.vn}, kèm danh sách điều khoản và đáp án mẫu do chuyên gia thẩm định~\cite{phan2026sbv}. Cả 100 câu đều trỏ tới văn bản còn hiệu lực. Chúng tôi đo hai tầng như~\cite{phan2026sbv}:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Tầng truy hồi:} Precision@2, F2@2, Hit@2 và Recall@6.
+  \item \emph{Tầng câu trả lời:} độ đúng câu trả lời (AC) theo 3 điều kiện của bài báo. Một câu đạt khi đồng thời (i) mô hình chấm đánh giá đúng hoặc đúng một phần so với đáp án, (ii) có dẫn chiếu và (iii) mọi dẫn chiếu tồn tại và còn hiệu lực. Điều kiện (ii) và (iii) do mã kiểm.
+\end{itemize}
+Mô hình chấm (\emph{judge}) là \texttt{gemini-3.8-flash} với \texttt{temperature=0}. Nó nhận câu hỏi, đáp án mẫu, danh sách điều chuẩn và tối đa 6.000 ký tự đầu của câu trả lời, rồi trả về một đối tượng JSON gồm nhãn \texttt{correct} (đúng, đúng một phần, sai), \texttt{faithful} (không mâu thuẫn với đáp án, không bịa số hiệu hay con số), \texttt{cites\_expected} (dẫn đúng văn bản và số Điều chuẩn), danh sách ý thiếu và danh sách ý sai.
 
-Chúng tôi đo hai tầng như~\cite{phan2026sbv}. Tầng truy hồi dùng Precision@2, F2@2, Hit@2 và Recall@6. Tầng câu trả lời dùng độ đúng câu trả lời (AC) theo 3 điều kiện của bài báo: một câu đạt khi đồng thời (i) mô hình chấm đánh giá đúng hoặc đúng một phần so với đáp án, (ii) có dẫn chiếu và (iii) mọi dẫn chiếu tồn tại và còn hiệu lực. Điều kiện (ii) và (iii) do mã kiểm. Mô hình chấm (\emph{judge}) là \texttt{gemini-3.8-flash} với \texttt{temperature=0}. Nó nhận câu hỏi, đáp án mẫu, danh sách điều chuẩn và tối đa 6.000 ký tự đầu của câu trả lời, rồi trả về một đối tượng JSON gồm nhãn \texttt{correct} (đúng, đúng một phần, sai), \texttt{faithful} (không mâu thuẫn với đáp án, không bịa số hiệu hay con số), \texttt{cites\_expected} (dẫn đúng văn bản và số Điều chuẩn), danh sách ý thiếu và danh sách ý sai.
+\paragraph{Thang chấm chặt.} Vì AC bão hoà ở 91\%, chúng tôi thêm một thang chấm chặt. \emph{Prompt} của thang này yêu cầu trừ điểm mọi thiếu sót về điều kiện, mốc thời gian, tỷ lệ, mức tiền, đối tượng áp dụng và ngoại lệ, và chấm thêm điểm 0--10. Một câu đạt chặt khi được nhãn đúng, trung thực, dẫn đúng căn cứ, và không có ý thiếu hay ý sai. \emph{Prompt} của cả hai thang nằm trong \texttt{scripts/judge\_runs.py}. Cả 1.500 lượt chấm đều trả JSON hợp lệ. Chúng tôi chưa cho người chấm lại một mẫu để đo độ đồng thuận với mô hình chấm, và mô hình chấm cùng họ với mô hình phản biện, nên có thể ưu ái các câu trả lời đã qua phản biện.
 
-Vì AC bão hoà ở 91\%, chúng tôi thêm một thang chấm chặt. \emph{Prompt} của thang này yêu cầu trừ điểm mọi thiếu sót về điều kiện, mốc thời gian, tỷ lệ, mức tiền, đối tượng áp dụng và ngoại lệ, và chấm thêm điểm 0--10. Một câu đạt chặt khi được nhãn đúng, trung thực, dẫn đúng căn cứ, và không có ý thiếu hay ý sai. \emph{Prompt} của cả hai thang nằm trong \texttt{scripts/judge\_runs.py}. Cả 1.500 lượt chấm đều trả JSON hợp lệ. Chúng tôi chưa cho người chấm lại một mẫu để đo độ đồng thuận với mô hình chấm, và mô hình chấm cùng họ với mô hình phản biện, nên có thể ưu ái các câu trả lời đã qua phản biện.
-
-Bộ 100 câu là dữ liệu công khai, nên mô hình nền có thể đã thấy văn bản khi huấn luyện. Bộ E1 (\texttt{data/benchmarks/edge\_set.json}) vừa đo kịch bản người dùng bất cẩn vừa kiểm tra một phần nguy cơ này. E1 gồm 20 câu giữ nguyên đáp án nhưng chèn một tiền đề sai, khẳng định chính văn bản đúng đã hết hiệu lực. Mỗi cấu hình chạy E1 3 lần, tổng 120 lượt.
+\paragraph{Tiền đề sai và nhiễm dữ liệu (E1).} Bộ 100 câu là dữ liệu công khai, nên mô hình nền có thể đã thấy văn bản khi huấn luyện. Bộ E1 (\texttt{data/benchmarks/edge\_set.json}) vừa đo kịch bản người dùng bất cẩn vừa kiểm tra một phần nguy cơ này. E1 gồm 20 câu giữ nguyên đáp án nhưng chèn một tiền đề sai, khẳng định chính văn bản đúng đã hết hiệu lực. Mỗi cấu hình chạy E1 3 lần, tổng 120 lượt.
 
 \subsection{Cấu hình, ngân sách và kết quả chính}
-Bốn cấu hình dùng chung mô hình sinh, chỉ khác công tắc trong \texttt{scripts/eval\_parallel.py}. \texttt{C1} bật Auditor nhưng chỉ ở tầng tất định. \texttt{C1\_audit} bật thêm tầng phản biện. \texttt{C2} tắt Auditor. \texttt{C3} tắt cổng dẫn chiếu và ràng buộc top-3, vẫn giữ Auditor tất định. Mỗi cấu hình chạy 3 lần trên 100 câu ngày 06/12/2026. API không hỗ trợ seed, nên mỗi dòng raw ghi \texttt{run\_id}, thời điểm, số lượt sửa, \emph{token} và chi phí. Cả 1.200 lượt chạy không có lỗi API. Chi phí tính từ \emph{token} thực theo đơn giá công bố ngày 06/12/2026: \texttt{deepseek-chat} 0,28/0,42 USD và \texttt{gemini-3.5-flash-lite} 0,30/2,50 USD cho mỗi triệu \emph{token} vào/ra. Tổng chi phí sinh câu trả lời cho 1.420 lượt chạy (gồm E1 và một lần chạy tuần tự) là 3,70 USD. 1.500 lượt chấm dùng 4,38 triệu \emph{token} vào và 0,22 triệu \emph{token} ra. Độ trễ trung vị được tính trên từng lần chạy với 6 luồng song song (8 luồng cho \texttt{C1\_audit}) rồi lấy trung bình.
+Bốn cấu hình dùng chung mô hình sinh \texttt{deepseek-chat}, chỉ khác công tắc trong \texttt{scripts/eval\_parallel.py}:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \texttt{C1}: Auditor chỉ chạy tầng tất định, không gọi mô hình phản biện.
+  \item \texttt{C1\_audit}: bật thêm tầng phản biện \texttt{gemini-3.5-flash-lite}.
+  \item \texttt{C2}: tắt Auditor, giữ cổng dẫn chiếu.
+  \item \texttt{C3}: tắt cổng dẫn chiếu và ràng buộc top-3, giữ Auditor tất định.
+\end{itemize}
+Mỗi cấu hình chạy 3 lần trên 100 câu ngày 06/12/2026. API không hỗ trợ seed, nên mỗi dòng raw ghi \texttt{run\_id}, thời điểm, số lượt sửa, \emph{token} và chi phí. Cả 1.200 lượt chạy không có lỗi API. Chi phí tính từ \emph{token} thực theo đơn giá công bố ngày 06/12/2026: \texttt{deepseek-chat} 0,28/0,42 USD và \texttt{gemini-3.5-flash-lite} 0,30/2,50 USD cho mỗi triệu \emph{token} vào/ra. Tổng chi phí sinh câu trả lời cho 1.420 lượt chạy (gồm E1 và một lần chạy tuần tự) là 3,70 USD. 1.500 lượt chấm dùng 4,38 triệu \emph{token} vào và 0,22 triệu \emph{token} ra. Độ trễ trung vị được tính trên từng lần chạy với 6 luồng song song (8 luồng cho \texttt{C1\_audit}) rồi lấy trung bình.
 
 \begin{table}[t]
 \caption{Thang chấm của~\cite{phan2026sbv}, trung bình $\pm$ độ lệch chuẩn qua 3 lần chạy $\times$ 100 câu. Nguồn: \texttt{eval/raw/end\_to\_end/}, \texttt{eval/raw/judge/}.}
@@ -370,7 +385,7 @@ Tổng chi phí 300 câu (USD) & 1,823 & 0,529 & 3,45$\times$ \\
 
 \subsection{Truy hồi}
 \label{sec:retrieval}
-Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai điều kiện, cùng \texttt{scripts/eval\_retrieval.py} với \texttt{top\_k=6}. Trên chỉ mục cục bộ 29 văn bản (103 \emph{chunk}, Neo4j tắt), truy hồi lai (vector và BM25 có IDF, gộp bằng \emph{Reciprocal Rank Fusion}, khử trùng theo Điều) đạt P@2 48,0\%, F2@2 0,737 và Recall@6 96,0\%. Vì 91 câu chỉ có 1 điều chuẩn, P@2 tối đa là 54,5\%. Trên kho 1.627 văn bản do chúng tôi thu thập từ \texttt{vbpl.vn} (Neo4j và Qdrant bật), P@2 giảm còn 31,5\%, F2@2 còn 0,497 và Recall@6 còn 80,8\%. Ở kho này, nhánh từ khoá Cypher gần như không trúng (P@2 0,5\%), nên truy hồi lai cho kết quả trùng với tìm kiếm vector. Như vậy, mức vượt bài báo chỉ đúng trên tập con 29 văn bản. Trên kho có quy mô gần với kho của bài báo, truy hồi của chúng tôi kém hơn.
+Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai điều kiện, cùng \texttt{scripts/eval\_retrieval.py} với \texttt{top\_k=6}. Trên chỉ mục cục bộ 29 văn bản (103 \emph{chunk}, Neo4j tắt), truy hồi lai (vector và BM25 có IDF, gộp bằng \emph{Reciprocal Rank Fusion}, khử trùng theo Điều) đạt P@2 48,0\%, F2@2 0,737 và Recall@6 96,0\%, tương đương hai nhánh riêng lẻ (chỉ vector 49,0\%, chỉ BM25 48,5\%). Vì 91 câu chỉ có 1 điều chuẩn, P@2 tối đa là 54,5\%. Trên kho 1.627 văn bản do chúng tôi thu thập từ \texttt{vbpl.vn} (Neo4j và Qdrant bật), P@2 giảm còn 31,5\%, F2@2 còn 0,497 và Recall@6 còn 80,8\%. Ở kho này, nhánh từ khoá Cypher gần như không trúng (P@2 0,5\%), nên truy hồi lai cho kết quả trùng với tìm kiếm vector. Như vậy, mức vượt bài báo chỉ đúng trên tập con 29 văn bản. Trên kho có quy mô gần với kho của bài báo, truy hồi của chúng tôi kém hơn.
 
 \begin{table}[t]
 \caption{Truy hồi trên 100 câu, \texttt{top\_k=6}. Nguồn: \texttt{eval/raw/retrieval\_100.json} (29 văn bản) và \texttt{eval/raw/retrieval\_100\_sbv1627.json} (1.627 văn bản).}
