@@ -75,14 +75,57 @@ def _is_allowed(url: str, allowed: tuple[str, ...]) -> bool:
     return any(host == d or host.endswith("." + d) for d in allowed)
 
 
-def _raw_query(query: str, limit: int, timeout_seconds: float = 15.0) -> list[dict[str, str]]:
-    """Runs the search and normalises both response shapes ddgs can return.
+def _searxng_url() -> str:
+    url = os.getenv("SEARXNG_URL", "").strip()
+    if url:
+        return url.rstrip("/")
+    port = os.getenv("SEARXNG_PORT", "8080").strip() or "8080"
+    return f"http://localhost:{port}"
 
-    The backend can block for a long time when DuckDuckGo answers with a
+
+def _searxng_query(query: str, limit: int, timeout_seconds: float) -> list[dict[str, str]]:
+    """Queries the local SearXNG JSON API if running, returning normalized rows."""
+    import httpx
+
+    resp = httpx.get(
+        f"{_searxng_url()}/search",
+        params={"q": query, "format": "json", "language": "vi"},
+        timeout=min(timeout_seconds, 5.0),
+    )
+    resp.raise_for_status()
+    rows = resp.json().get("results") or []
+    out: list[dict[str, str]] = []
+    for row in rows:
+        url = (row.get("url") or "").strip()
+        if not url or not urllib.parse.urlparse(url).netloc:
+            continue
+        out.append(
+            {
+                "url": url,
+                "title": (row.get("title") or "").strip(),
+                "snippet": (row.get("content") or row.get("snippet") or "").strip()[:400],
+            }
+        )
+        if len(out) >= max(limit * 4, 15):
+            break
+    return out
+
+
+def _raw_query(query: str, limit: int, timeout_seconds: float = 15.0) -> list[dict[str, str]]:
+    """Runs the search via local SearXNG first, falling back to ddgs.
+
+    The ddgs backend can block for a long time when DuckDuckGo answers with a
     challenge page, so the call is bounded by ``timeout_seconds`` on a worker
     thread. A timeout surfaces as ``TimeoutError`` and the caller degrades to
     ``status="unavailable"`` — the agent must not hang because of a search.
     """
+    try:
+        searx_hits = _searxng_query(query, limit, timeout_seconds=timeout_seconds)
+        if searx_hits:
+            return searx_hits
+    except Exception as exc:
+        logger.debug("web_search: SearXNG unavailable (%s), falling back to ddgs", exc)
+
     import concurrent.futures as cf
 
     def _call() -> Any:
