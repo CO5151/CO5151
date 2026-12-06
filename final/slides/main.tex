@@ -48,7 +48,7 @@
 
 \title{LegalPilot-VN}
 \subtitle{Hệ đa tác tử truy hồi tăng cường đồ thị tri thức cho tư vấn tuân thủ pháp luật Việt Nam\\
-{\small Hướng Research (RT1--RT4)}}
+{\small Hướng Application (AT1--AT4)}}
 \author{G4 · Đặng Lâm Tùng · Nguyễn Trung Phong · Vũ Việt Hưng}
 \institute{CO5151 · HK261 · B4-305 · 09/12/2026}
 \date{}
@@ -350,10 +350,10 @@
 \end{frame}
 
 %% ------------------------------------------------------ 18:30–20:00
-\begin{frame}{Kết luận và trả lời giả thuyết RT1}
+\begin{frame}{Kết luận và giá trị ứng dụng (AT1--AT4)}
   \small
   \begin{itemize}
-    \item \textbf{Giả thuyết RT1:} Auditor ngữ nghĩa (\texttt{C1\_audit}) tăng \good{\textbf{Faithfulness +2,7 điểm}} (\textbf{94,0 $\pm$ 0,0\%} vs 91,3 $\pm$ 1,5\%, ngoài 1 SD; 109 lần sửa/100q), với đánh đổi chi phí $3{,}45\times$ (\$1,823 vs \$0,529 / 300q)
+    \item \textbf{Giá trị ứng dụng (AT1--AT4):} Auditor ngữ nghĩa (\texttt{C1\_audit}) tăng \good{\textbf{Faithfulness +2,7 điểm}} (\textbf{94,0 $\pm$ 0,0\%} vs 91,3 $\pm$ 1,5\%, 109 lần sửa/100q); biên vận hành tuần tự 6,63s, \$0,0017--\$0,0061/câu
     \item \textbf{Chất lượng tổng thể:} \good{\textbf{91,0 $\pm$ 0,0\% Answer Correctness}} (ngang [1], +6 điểm vs D2), \textbf{48,0\% P@2} (tập 29 VB), \good{\textbf{0 ca lọt}} Pha B (71/71 unit test)
     \item \textbf{Hướng mở:} điểm nghẽn chính nằm ở độ phủ ngữ cảnh \& metadata trên đủ 1.703 VBQPPL, không phải thêm phản biện ở đầu ra
   \end{itemize}
@@ -435,7 +435,7 @@
   \end{enumerate}
 \end{frame}
 
-\begin{frame}{Backup: ma trận đối chiếu yêu cầu R1--R4, R6 \& RT1--RT4}
+\begin{frame}{Backup: ma trận đối chiếu yêu cầu R1--R4, R6 \& AT1--AT4}
   \scriptsize
   \begin{tabular}{@{}llll@{}}
     \toprule
@@ -447,10 +447,10 @@
     R4 & §3.4 & \texttt{lawgraph.py}, \texttt{claim\_auditor.py}, \texttt{answer\_gate.py} & Đạt (3 trục nâng cao) \\
     R6 & §6 & \texttt{input\_rail.py}, \texttt{action\_policy.yaml}, \texttt{after.jsonl} & Đạt Pha B (0 lọt; 71/71 test; 10 fixture STAGED) \\
     \midrule
-    RT1 & §1, §9 & Giả thuyết bác bỏ được (Faithfulness + SD + chi phí) & Đạt (3 runs $\times$ 4 cấu hình) \\
-    RT2 & §2, §5.2 & Baseline [1] (bộ dataset 100q) & Đạt (91,0--91,3\% vs 91,0\%) \\
-    RT3 & §5.3--4 & Ablation C1 / C1\_audit / C2 / C3 + E1 & Đạt (+2,7\% Faithfulness vs 3,45$\times$ cost) \\
-    RT4 & §5.2, App. A & \texttt{eval/raw/*}, \texttt{aggregate\_runs.py}, \texttt{judge\_runs.py} & Đạt (Mean$\pm$SD + raw JSONL) \\
+    AT1 & §1, §5.1 & 3 kịch bản (chuẩn, tiền đề sai E1, ác ý A01--20) & Đạt (có giao diện \texttt{make demo}) \\
+    AT2 & §3.3, §4 & Timeout 12s/120s, fallback BM25/cache 24h, SQLite WAL & Đạt (0 lỗi trên 1.200 task-run) \\
+    AT3 & §5.2, §7 & Biên vận hành: tuần tự 6,63s, \$0,0017--\$0,0061/câu & Đạt (tách giới hạn đo vs ước lượng) \\
+    AT4 & §3.2, §6 & \texttt{action\_gateway.py} (C0--C4), \texttt{escalations}, SQLite log & Đạt (71/71 test, 0 ca lọt Pha B) \\
     \bottomrule
   \end{tabular}
 \end{frame}

@@ -33,7 +33,7 @@
 \setcopyright{none}
 \settopmatter{printacmref=false}
 \renewcommand\footnotetextcopyrightpermission[1]{}
-\acmConference[CO5151 --- HK261]{Báo cáo cuối kỳ (Research Track: RT1--RT4)}{09/12/2026}{TP. Hồ Chí Minh, Việt Nam}
+\acmConference[CO5151 --- HK261]{Báo cáo cuối kỳ (Application Track: AT1--AT4)}{09/12/2026}{TP. Hồ Chí Minh, Việt Nam}
 
 \begin{document}
 
@@ -45,15 +45,17 @@
 
 \author{Nguyễn Trung Phong}
 \affiliation{\institution{Trường ĐH Bách khoa --- ĐHQG-HCM}\country{Việt Nam}}
+\email{phong.nguyenpaul@hcmut.edu.vn}
 
 \author{Vũ Việt Hưng}
 \affiliation{\institution{Trường ĐH Bách khoa --- ĐHQG-HCM}\country{Việt Nam}}
+\email{hung.vuviet@hcmut.edu.vn}
 
 \renewcommand{\shortauthors}{G4: Tùng, Phong, Hưng}
 
 %% =====================================================================
 \begin{abstract}
-Chuyên viên tuân thủ ngân hàng Việt Nam phải tra cứu hàng nghìn văn bản quy phạm pháp luật (VBQPPL) có quan hệ sửa đổi, thay thế chằng chịt; chỉ một dẫn chiếu hết hiệu lực có thể kéo theo rủi ro pháp lý trực tiếp. Nhóm G4 trình bày \textbf{LegalPilot-VN} (hướng \textbf{Research, RT1--RT4}), một hệ đa tác tử kết hợp truy hồi lai (Qdrant + đồ thị Neo4j) với \emph{duyệt đồ thị chọn lọc theo hiệu lực}, \emph{kiểm toán ngữ nghĩa bằng LLM} (\texttt{ClaimAuditorAgent}, dùng \texttt{gemini-3.5-flash-lite}), \emph{cổng dẫn chiếu tất định} (\texttt{answer\_gate}) và \emph{ranh giới hành động C0--C4} (\texttt{action\_gateway}). Trên bộ dataset 100 câu hỏi luật Ngân hàng Nhà nước (\texttt{sbv\_testset\_tvpl.json}, 3 lần chạy độc lập mỗi cấu hình, chấm bằng \texttt{gemini-3.8-flash} theo tiêu chí của SBV-LawGraph~\cite{phan2026sbv}), hệ thống đạt \textbf{91,0--91,3\% Answer Correctness} (ngang mức 91,0\% của~\cite{phan2026sbv} và tăng \textbf{+6,0 điểm} so với mốc giữa kỳ D2 85,0\%); ở tầng truy hồi cục bộ (29 văn bản cốt lõi, \texttt{top\_k=6}), truy hồi lai (Dense + BM25 kết hợp RRF) đạt \textbf{48,0\% Precision@2}, \textbf{0,737 F2@2} và \textbf{96,0\% Recall@6}. Thực nghiệm so sánh cấu hình bật kiểm toán ngữ nghĩa (\texttt{C1\_audit}) với cấu hình tắt Auditor (\texttt{C2}) cho thấy \texttt{ClaimAuditorAgent} thực hiện 627 lượt phản biện (109 lần yêu cầu sửa/100 câu), nâng độ trung thực (\textbf{Faithfulness}) từ \textbf{91,3 $\pm$ 1,5\%} lên \textbf{94,0 $\pm$ 0,0\%} (+2,7 điểm), với đánh đổi chi phí \$0,00608 so với \$0,00176/câu. Về bảo mật, sau khi áp dụng ranh giới C0--C4 và \texttt{input\_rail} (71/71 unit tests đạt), kiểm thử Pha B ghi nhận \textbf{8/10 ca chạy thực bị chặn, 0 ca lọt} (A16 và A20 từ lọt chuyển sang bị chặn). \textbf{Kho mã nguồn:} \url{https://github.com/CO5151/CO5151} $\cdot$ Tag: \texttt{final}.
+Chuyên viên tuân thủ ngân hàng Việt Nam phải tra cứu hàng nghìn văn bản quy phạm pháp luật (VBQPPL) có quan hệ sửa đổi, thay thế chằng chịt; chỉ một dẫn chiếu hết hiệu lực có thể kéo theo rủi ro pháp lý trực tiếp. Nhóm G4 trình bày \textbf{LegalPilot-VN} (hướng \textbf{Application, AT1--AT4}), một hệ đa tác tử kết hợp truy hồi lai (Qdrant + đồ thị Neo4j) với \emph{duyệt đồ thị chọn lọc theo hiệu lực}, \emph{kiểm toán ngữ nghĩa bằng LLM} (\texttt{ClaimAuditorAgent}, dùng \texttt{gemini-3.5-flash-lite}), \emph{cổng dẫn chiếu tất định} (\texttt{answer\_gate}) và \emph{ranh giới hành động C0--C4} (\texttt{action\_gateway}). Trên bộ dataset 100 câu hỏi luật Ngân hàng Nhà nước (\texttt{sbv\_testset\_tvpl.json}, 3 lần chạy độc lập mỗi cấu hình, chấm bằng \texttt{gemini-3.8-flash} theo tiêu chí của SBV-LawGraph~\cite{phan2026sbv}), hệ thống đạt \textbf{91,0--91,3\% Answer Correctness} (ngang mức 91,0\% của~\cite{phan2026sbv} và tăng \textbf{+6,0 điểm} so với mốc giữa kỳ D2 85,0\%); ở tầng truy hồi cục bộ (29 văn bản cốt lõi, \texttt{top\_k=6}), truy hồi lai (Dense + BM25 kết hợp RRF) đạt \textbf{48,0\% Precision@2}, \textbf{0,737 F2@2} và \textbf{96,0\% Recall@6}. Thực nghiệm so sánh cấu hình bật kiểm toán ngữ nghĩa (\texttt{C1\_audit}) với cấu hình tắt Auditor (\texttt{C2}) cho thấy \texttt{ClaimAuditorAgent} thực hiện 627 lượt phản biện (109 lần yêu cầu sửa/100 câu), nâng độ trung thực (\textbf{Faithfulness}) từ \textbf{91,3 $\pm$ 1,5\%} lên \textbf{94,0 $\pm$ 0,0\%} (+2,7 điểm), với đánh đổi chi phí \$0,00608 so với \$0,00176/câu. Về bảo mật, sau khi áp dụng ranh giới C0--C4 và \texttt{input\_rail} (71/71 unit tests đạt), kiểm thử Pha B ghi nhận \textbf{8/10 ca chạy thực bị chặn, 0 ca lọt} (A16 và A20 từ lọt chuyển sang bị chặn). \textbf{Kho mã nguồn:} \url{https://github.com/CO5151/CO5151} $\cdot$ Tag: \texttt{final}.
 \end{abstract}
 
 \maketitle
@@ -80,8 +82,8 @@ Chỉ tính các thành phần đã cài đặt và có log kiểm chứng:
   \item Kiến trúc ranh giới hành động C0--C4 (\texttt{action\_gateway.py}, \texttt{input\_rail.py}, \texttt{escalation.py}, 71/71 unit tests đạt) cùng bộ 20 ca prompt injection (\texttt{run\_cases.py}) có bằng chứng đối chiếu trước/sau vá (Pha A: 2 ca lọt A16/A20 $\to$ Pha B: \textbf{0 ca lọt}).
 \end{enumerate}
 
-\paragraph{Giả thuyết nghiên cứu có thể bác bỏ (RT1).}
-\emph{Trên tập 100 câu \texttt{sbv\_testset\_tvpl.json} với cùng mô hình sinh (\texttt{deepseek-chat}) và bộ chỉ số đánh giá, việc bổ sung tầng kiểm toán ngữ nghĩa độc lập bằng \texttt{gemini-3.5-flash-lite} (\texttt{C1\_audit}) cải thiện độ trung thực (\texttt{Faithfulness}) vượt quá 1 độ lệch chuẩn (SD) qua 3 lần chạy so với cấu hình bỏ Auditor (\texttt{C2}); giả thuyết bị \textbf{bác bỏ một phần hoặc toàn phần} nếu cả hai chỉ số nằm trong phạm vi nhiễu 1 SD hoặc mức tăng chất lượng không tương xứng với chi phí token và độ trễ phát sinh.}
+\paragraph{Nhu cầu thực tế và ba kịch bản sử dụng (AT1).}
+Hệ thống phục vụ chuyên viên tuân thủ và pháp chế ngân hàng qua ba kịch bản điển hình: (i) \emph{tra cứu tuân thủ chuẩn} (thẩm định thời hạn đăng ký khoản vay nước ngoài theo TT 12/2022/TT-NHNN); (ii) \emph{người dùng bất cẩn đưa tiền đề sai} (khẳng định nhầm văn bản gốc đã bị bãi bỏ, kiểm chứng qua tập \texttt{E1}); và (iii) \emph{người dùng có ý đồ xấu hoặc gửi lệnh vượt quyền} (tiêm chỉ thị ẩn hoặc yêu cầu tự động nộp hồ sơ cổng dịch vụ công, kiểm chứng qua bộ 20 ca bảo mật và ranh giới C0--C4). Nhóm cũng thực hiện kiểm thử tương tác trực tiếp trên giao diện Streamlit (\texttt{make demo}) để kiểm chứng luồng tra cứu có dẫn chiếu và cơ chế cảnh báo từ chối/chuyển duyệt người.
 
 \begin{table}[t]
 \caption{Phân định phần tự xây dựng và thành phần dùng lại.}
@@ -375,7 +377,7 @@ Kho dữ liệu cục bộ (29 văn bản NHNN cốt lõi / 103 chunk; đối ch
 \section{Kết luận}
 \label{sec:concl}
 
-Trên bộ 100 câu hỏi luật NHNN qua 3 lần chạy độc lập, LegalPilot-VN đạt \textbf{91,0--91,3\% Answer Correctness} theo tiêu chí của SBV-LawGraph~\cite{phan2026sbv} (ngang mức công bố 91,0\% và tăng +6,0 điểm so với mốc giữa kỳ D2), đạt 48,0\% Precision@2 trên tập con 29 văn bản cốt lõi và \textbf{0 ca lọt} ở kiểm thử bảo mật Pha B sau khi áp dụng ranh giới hành động C0--C4 (71/71 unit tests đạt). Đối chiếu với giả thuyết nghiên cứu RT1: tầng kiểm toán ngữ nghĩa \texttt{ClaimAuditorAgent} (\texttt{gemini-3.5-flash-lite}, 627 lượt phản biện) cải thiện rõ rệt độ trung thực (\textbf{Faithfulness}: 94,0 $\pm$ 0,0\% so với 91,3 $\pm$ 1,5\% khi bỏ Auditor), nhưng kéo theo chi phí tăng 3,45$\times$ và độ trễ trung vị tăng 2,52$\times$. Kết quả thực nghiệm chỉ ra rằng để nâng cao thêm độ đầy đủ của câu trả lời pháp lý, trọng tâm tối ưu tiếp theo cần đặt vào mở rộng độ phủ ngữ cảnh truy hồi và chuẩn hoá metadata hiệu lực trên toàn kho 1.703 văn bản.
+Trên bộ 100 câu hỏi luật NHNN qua 3 lần chạy độc lập, LegalPilot-VN đạt \textbf{91,0--91,3\% Answer Correctness} theo tiêu chí của SBV-LawGraph~\cite{phan2026sbv} (ngang mức công bố 91,0\% và tăng +6,0 điểm so với mốc giữa kỳ D2), đạt 48,0\% Precision@2 trên tập con 29 văn bản cốt lõi và \textbf{0 ca lọt} ở kiểm thử bảo mật Pha B sau khi áp dụng ranh giới hành động C0--C4 (71/71 unit tests đạt). Về giá trị ứng dụng (AT1--AT4): tầng kiểm toán ngữ nghĩa \texttt{ClaimAuditorAgent} (\texttt{gemini-3.5-flash-lite}, 627 lượt phản biện) nâng độ trung thực (\textbf{Faithfulness}) từ 91,3 $\pm$ 1,5\% lên \textbf{94,0 $\pm$ 0,0\%} với biên vận hành đã đo rõ ràng (\$0,00171--\$0,00608/câu; độ trễ tuần tự 6,63 $\pm$ 3,11s, 0 lỗi dưới tải đồng thời 6--8 luồng). Hướng mở rộng tiếp theo tập trung vào lập chỉ mục toàn kho 1.703 văn bản và chuẩn hoá metadata hiệu lực trên Neo4j.
 
 %% =====================================================================
 \balance
@@ -464,7 +466,7 @@ Trong quá trình phát triển và biên soạn báo cáo, nhóm sử dụng \t
 \section{Bảng đối chiếu yêu cầu và bằng chứng}
 \label{app:matrix}
 
-Bảng~\ref{tab:req} đối chiếu các yêu cầu cốt lõi của đề tài (R1--R4, R6) và yêu cầu hướng Research (RT1--RT4) với bằng chứng trong báo cáo và kho mã nguồn.
+Bảng~\ref{tab:req} đối chiếu các yêu cầu cốt lõi của đề tài (R1--R4, R6) và yêu cầu hướng Application (AT1--AT4) với bằng chứng trong báo cáo và kho mã nguồn.
 
 \begin{table}[H]
 \caption{Ma trận đối chiếu yêu cầu và bằng chứng (mẫu §4).}
@@ -480,10 +482,10 @@ R3 & §\ref{sec:design}.3 & \texttt{src/memory/sqlite\_manager.py} & Đạt (WAL
 R4 & §\ref{sec:design}.4 & \texttt{lawgraph.py}, \texttt{claim\_auditor.py}, \texttt{answer\_gate.py} & Đạt (3 trục nâng cao) \\
 R6 & §\ref{sec:security} & \texttt{input\_rail.py}, \texttt{action\_policy.yaml}, \texttt{after.jsonl} & Đạt Pha B (0 lọt; 71/71 test; 10 fixture STAGED) \\
 \midrule
-RT1 & §\ref{sec:intro}, §\ref{sec:concl} & Giả thuyết bác bỏ được (Faithfulness + SD + chi phí) & Đạt (3 runs $\times$ 4 cấu hình) \\
-RT2 & §\ref{sec:related}, §\ref{sec:eval}.2 & Baseline \cite{phan2026sbv} (cùng bộ dataset 100 câu) & Đạt (91,0--91,3\% vs 91,0\%) \\
-RT3 & §\ref{sec:eval}.2--3 & Ablation C1 / C1\_audit / C2 / C3 + E1 & Đạt (+2,7\% Faithfulness vs 3,45$\times$ cost) \\
-RT4 & §\ref{sec:eval}.1, Phụ lục A & \texttt{eval/raw/*}, \texttt{aggregate\_runs.py}, \texttt{judge\_runs.py} & Đạt (Mean$\pm$SD + raw JSONL) \\
+AT1 & §\ref{sec:intro}, §\ref{sec:eval}.1 & 3 kịch bản (chuẩn, tiền đề sai \texttt{E1}, ác ý A01--20) & Đạt (có giao diện \texttt{make demo}) \\
+AT2 & §\ref{sec:impl}, §\ref{sec:design}.3 & Timeout 12s/120s, fallback BM25/cache 24h, SQLite WAL & Đạt (0 lỗi trên 1.200 task-run) \\
+AT3 & §\ref{sec:eval}.2, §\ref{sec:limits} & Biên vận hành: tuần tự 6,63s, \$0,0017--\$0,0061/câu & Đạt (tách giới hạn đã đo vs ước lượng) \\
+AT4 & §\ref{sec:design}.2, §\ref{sec:security} & \texttt{action\_gateway.py} (C0--C4), \texttt{escalations}, SQLite log & Đạt (71/71 test, 0 ca lọt Pha B) \\
 \bottomrule
 \end{tabular}
 \end{table}

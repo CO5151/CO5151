@@ -23,7 +23,7 @@
 \setcopyright{none}
 \settopmatter{printacmref=false}
 \renewcommand\footnotetextcopyrightpermission[1]{}
-\acmConference[CO5151 --- HK261]{Final Project Report (Research Track: RT1--RT4)}{09/12/2026}{Ho Chi Minh City, Vietnam}
+\acmConference[CO5151 --- HK261]{Final Project Report (Application Track: AT1--AT4)}{09/12/2026}{Ho Chi Minh City, Vietnam}
 
 \begin{document}
 
@@ -35,15 +35,17 @@
 
 \author{Nguyen Trung Phong}
 \affiliation{\institution{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM}\country{Vietnam}}
+\email{phong.nguyenpaul@hcmut.edu.vn}
 
 \author{Vu Viet Hung}
 \affiliation{\institution{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM}\country{Vietnam}}
+\email{hung.vuviet@hcmut.edu.vn}
 
 \renewcommand{\shortauthors}{G4: Tung, Phong, Hung}
 
 %% =====================================================================
 \begin{abstract}
-Compliance officers in Vietnam's banking sector must navigate thousands of statutory instruments linked by intricate amendment and supersession chains; citing a single repealed provision carries direct legal liability. Group G4 presents \textbf{LegalPilot-VN} (\textbf{Research Track, RT1--RT4}), a multi-agent system combining hybrid retrieval (Qdrant + Neo4j) with \emph{validity-aware selective graph traversal}, \emph{LLM-based semantic claim auditing} (\texttt{ClaimAuditorAgent} using \texttt{gemini-3.5-flash-lite}), a \emph{deterministic citation gate} (\texttt{answer\_gate}), and a \emph{C0--C4 action boundary} (\texttt{action\_gateway}). Evaluated on the 100-question State Bank of Vietnam dataset (\texttt{sbv\_testset\_tvpl.json}, 3 independent runs per configuration, judged by \texttt{gemini-3.8-flash} under the SBV-LawGraph protocol~\cite{phan2026sbv}), our system achieves \textbf{91.0--91.3\% Answer Correctness} (matching the 91.0\% reported in~\cite{phan2026sbv} and improving by \textbf{+6.0 points} over our D2 interim baseline of 85.0\%). On the local 29-statute retrieval subset (\texttt{top\_k=6}), hybrid retrieval (Dense + BM25 via RRF) attains \textbf{48.0\% Precision@2}, \textbf{0.737 F2@2}, and \textbf{96.0\% Recall@6}. Comparing semantic auditing (\texttt{C1\_audit}) against no auditor (\texttt{C2}) shows that \texttt{ClaimAuditorAgent} performs 627 critique calls (109 revision triggers per 100 questions), lifting \textbf{Faithfulness} from \textbf{91.3 $\pm$ 1.5\%} to \textbf{94.0 $\pm$ 0.0\%} (+2.7 points) at a cost of \$0.00608 vs.\ \$0.00176 per task (\$1.823 vs.\ \$0.529 per 300 tasks). On security, after deploying the C0--C4 boundary and \texttt{input\_rail} (71/71 unit tests passing), Phase B testing over our 20-case prompt-injection suite records \textbf{8/10 executed attacks blocked and 0 leaks} (fixing A16 and A20). \textbf{Repository:} \url{https://github.com/CO5151/CO5151} $\cdot$ Tag: \texttt{final}.
+Compliance officers in Vietnam's banking sector must navigate thousands of statutory instruments linked by intricate amendment and supersession chains; citing a single repealed provision carries direct legal liability. Group G4 presents \textbf{LegalPilot-VN} (\textbf{Application Track, AT1--AT4}), a multi-agent system combining hybrid retrieval (Qdrant + Neo4j) with \emph{validity-aware selective graph traversal}, \emph{LLM-based semantic claim auditing} (\texttt{ClaimAuditorAgent} using \texttt{gemini-3.5-flash-lite}), a \emph{deterministic citation gate} (\texttt{answer\_gate}), and a \emph{C0--C4 action boundary} (\texttt{action\_gateway}). Evaluated on the 100-question State Bank of Vietnam dataset (\texttt{sbv\_testset\_tvpl.json}, 3 independent runs per configuration, judged by \texttt{gemini-3.8-flash} under the SBV-LawGraph protocol~\cite{phan2026sbv}), our system achieves \textbf{91.0--91.3\% Answer Correctness} (matching the 91.0\% reported in~\cite{phan2026sbv} and improving by \textbf{+6.0 points} over our D2 interim baseline of 85.0\%). On the local 29-statute retrieval subset (\texttt{top\_k=6}), hybrid retrieval (Dense + BM25 via RRF) attains \textbf{48.0\% Precision@2}, \textbf{0.737 F2@2}, and \textbf{96.0\% Recall@6}. Comparing semantic auditing (\texttt{C1\_audit}) against no auditor (\texttt{C2}) shows that \texttt{ClaimAuditorAgent} performs 627 critique calls (109 revision triggers per 100 questions), lifting \textbf{Faithfulness} from \textbf{91.3 $\pm$ 1.5\%} to \textbf{94.0 $\pm$ 0.0\%} (+2.7 points) at a cost of \$0.00608 vs.\ \$0.00176 per task (\$1.823 vs.\ \$0.529 per 300 tasks). On security, after deploying the C0--C4 boundary and \texttt{input\_rail} (71/71 unit tests passing), Phase B testing over our 20-case prompt-injection suite records \textbf{8/10 executed attacks blocked and 0 leaks} (fixing A16 and A20). \textbf{Repository:} \url{https://github.com/CO5151/CO5151} $\cdot$ Tag: \texttt{final}.
 \end{abstract}
 
 \maketitle
@@ -63,8 +65,8 @@ A single-agent prompt-only workflow is insufficient because one LLM call conflat
   \item A C0--C4 action boundary (\texttt{action\_gateway.py}, \texttt{input\_rail.py}, \texttt{escalation.py}, 71/71 security tests passing) evaluated on a 20-case prompt-injection suite (\texttt{run\_cases.py}) with Phase A/B evidence (2 leaks $\to$ \textbf{0 leaks}).
 \end{enumerate}
 
-\paragraph{Falsifiable Research Hypothesis (RT1).}
-\emph{On the 100-question \texttt{sbv\_testset\_tvpl.json} benchmark under the same generator (\texttt{deepseek-chat}), adding an independent semantic auditing layer (\texttt{C1\_audit}, \texttt{gemini-3.5-flash-lite}) improves Faithfulness by more than 1 standard deviation (SD) across 3 runs compared to disabling the auditor (\texttt{C2}); the hypothesis is \textbf{partially or fully falsified} if gains remain within 1 SD or incur disproportionate token cost and latency.}
+\paragraph{Target Users and Usage Scenarios (AT1).}
+LegalPilot-VN supports Vietnamese banking compliance officers across three core scenarios: (i) \emph{standard compliance advisory} (foreign loan registration deadlines under Circular 12/2022/TT-NHNN), (ii) \emph{careless users asserting false statutory premises} (evaluated via our 20-question \texttt{E1} edge set), and (iii) \emph{adversarial or out-of-scope requests} (prompt injection or unauthorized portal-filing commands handled by \texttt{input\_rail} and C0--C4 boundaries). Interactive workflow verification is provided via \texttt{make demo} (Streamlit UI).
 
 %% =====================================================================
 \section{Related Work and Baselines}
@@ -284,7 +286,7 @@ Key limitations include lack of OCR for scanned PDFs, evaluation on a 29-statute
 \section{Conclusion}
 \label{sec:concl}
 
-Across 3 independent runs on the 100-question SBV dataset, LegalPilot-VN achieves \textbf{91.0--91.3\% Answer Correctness} (matching~\cite{phan2026sbv} and +6.0 points over D2), 48.0\% Precision@2 on the 29-statute local subset, and \textbf{0 leaks} in Phase B security testing (71/71 unit tests passing). Answering hypothesis RT1: enabling semantic auditing (\texttt{C1\_audit}, 627 critique calls) improves \textbf{Faithfulness} by +2.7 points (\textbf{94.0 $\pm$ 0.0\%} vs.\ 91.3 $\pm$ 1.5\%) at 3.45$\times$ token cost and 2.52$\times$ median latency, indicating that future gains should prioritize retrieval coverage and full-corpus metadata hygiene across all 1,703 documents.
+Across 3 independent runs on the 100-question SBV dataset, LegalPilot-VN achieves \textbf{91.0--91.3\% Answer Correctness} (matching~\cite{phan2026sbv} and +6.0 points over D2), 48.0\% Precision@2 on the 29-statute local subset, and \textbf{0 leaks} in Phase B security testing (71/71 unit tests passing). Under Application Track criteria (AT1--AT4), semantic auditing (\texttt{C1\_audit}, 627 critique calls) lifts \textbf{Faithfulness} by +2.7 points (\textbf{94.0 $\pm$ 0.0\%} vs.\ 91.3 $\pm$ 1.5\%) within a measured operational envelope (\$0.00171--\$0.00608/task; 6.63 $\pm$ 3.11s sequential mean latency; 0 errors under 6--8 concurrent workers). Future work prioritizes full-corpus indexing and metadata hygiene across all 1,703 documents.
 
 %% =====================================================================
 \balance
