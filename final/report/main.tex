@@ -58,7 +58,7 @@
 \begin{abstract}
 Chuyên viên tuân thủ ngân hàng phải tra cứu nhiều văn bản quy phạm pháp luật có quan hệ sửa đổi và thay thế lẫn nhau. Chỉ một dẫn chiếu tới văn bản hết hiệu lực cũng đã là rủi ro pháp lý trực tiếp. Báo cáo này trình bày LegalPilot-VN, một hệ đa tác tử theo hướng Application (AT1--AT4). Hệ thống kết hợp truy hồi lai trên Qdrant và Neo4j, tác tử kiểm toán mệnh đề có tầng phản biện bằng \texttt{gemini-3.5-flash-lite}, cổng dẫn chiếu tất định và ranh giới hành động C0--C4 thực thi bằng mã. Trên 100 câu hỏi luật Ngân hàng Nhà nước của SBV-LawGraph~\cite{phan2026sbv}, với 4 cấu hình và 3 lần chạy mỗi cấu hình (1.200 lượt chạy), hệ thống đạt 91,0 $\pm$ 0,0\% độ đúng câu trả lời theo 3 điều kiện của bài báo gốc, bằng mức công bố 91\% và cao hơn mốc D2 6 điểm. Ba cấu hình \emph{ablation} cho cùng kết quả trong phạm vi nhiễu. Trên thang chấm chặt, tầng phản biện nâng độ trung thực từ 91,3 $\pm$ 1,5\% lên 94,0 $\pm$ 0,0\% nhưng không tăng tỷ lệ đạt chặt, đồng thời tăng chi phí từ 0,00176 lên 0,00608 USD mỗi câu và độ trễ trung vị từ 6,11 lên 15,42 s. Tầng truy hồi đạt Precision@2 48,0\%. Sau bản vá bảo mật, 8 trong 10 ca tấn công đã chạy bị chặn và không ca nào lọt; 10 ca \emph{indirect injection} còn lại chưa chạy.
 
-\noindent Mã nguồn: \url{https://github.com/CO5151/CO5151}, tag \texttt{final}, commit \TODO{điền commit hash 40 ký tự}.
+\noindent Mã nguồn: \url{https://github.com/CO5151/CO5151}, tag \texttt{final}, commit \texttt{d77f1e01a006f8f2fe02c4e6ee20e38c5aa38661}.
 \end{abstract}
 
 \maketitle
@@ -551,7 +551,7 @@ Bảng~\ref{tab:d4} liệt kê các trường bàn giao theo biểu mẫu final 
 \textbf{Hạng mục} & \textbf{Giá trị} \\
 \midrule
 Repo & \url{https://github.com/CO5151/CO5151} \\
-Tag, commit & \texttt{final}, \TODO{commit hash 40 ký tự}; raw log sinh ở commit \texttt{b300f45} \\
+Tag, commit & \texttt{final}, \texttt{d77f1e01a006f8f2fe02c4e6ee20e38c5aa38661}; raw log sinh ở commit \texttt{b300f45} \\
 Cài đặt & \texttt{pip install -r requirements.lock.txt} (136 gói, phiên bản cố định); \texttt{cp .env.example .env} rồi điền khoá API \\
 Chạy hệ thống & \texttt{adk web adk\_agents} (ADK Web, ứng dụng \texttt{legalpilot}); giao diện Streamlit phụ: \texttt{make demo} \\
 Đánh giá & \texttt{python scripts/eval\_parallel.py --config \{c1,c1\_audit,c2,c3\} --run-id \{1,2,3\}}; \texttt{python scripts/judge\_runs.py --config ... --run-id ... [--strict]}; \texttt{python scripts/eval\_retrieval.py}; \texttt{LEGALPILOT\_AUDIT\_LLM=0 python -m scripts.benchmark\_claim\_auditor [--suite synthetic]}; \texttt{python final/security/attacks/run\_cases.py} \\
