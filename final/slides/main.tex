@@ -71,6 +71,7 @@
   \begin{itemize}
     \item Người dùng: chuyên viên tuân thủ, pháp chế ngân hàng. Họ đối chiếu quy định NHNN qua nhiều tầng sửa đổi, hướng dẫn, thay thế (SBV-LawGraph [1] gom 1.703 văn bản)
     \item Rủi ro pháp lý trực tiếp: dẫn văn bản đã hết hiệu lực (NĐ 101/2012 sau khi NĐ 52/2024 có hiệu lực), hoặc tự suy diễn ngoài căn cứ đã truy hồi
+    \item Ba kịch bản sử dụng: tra cứu thông thường (100 câu của [1]); người dùng bất cẩn đưa tiền đề sai (bộ E1, 20 câu); người dùng có ý đồ xấu (20 ca tấn công)
     \item Câu hỏi thật (câu 3 của bộ chuẩn): \emph{``Thời hạn gửi hồ sơ đăng ký khoản vay nước ngoài không được Chính phủ bảo lãnh là bao lâu?''}
   \end{itemize}
   \vspace{0.5em}
@@ -101,34 +102,34 @@
   \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   >=Stealth, thick,
-  base/.style = {rectangle, rounded corners=3pt, align=center, font=\scriptsize, inner sep=3pt, minimum height=0.95cm},
-  box/.style = {base, draw=black!70, fill=black!3, text width=2.3cm},
+  base/.style = {rectangle, rounded corners=3pt, align=center, font=\small, inner sep=3pt, minimum height=1.0cm},
+  box/.style = {base, draw=black!70, fill=black!3, text width=2.5cm},
   gate/.style = {base, draw=red!80!black, fill=red!8, line width=0.9pt, text width=2.8cm},
   orch/.style = {base, draw=blue!80!black, fill=blue!10, line width=1.0pt, text width=3.4cm},
   agent/.style = {base, draw=blue!70!black, fill=blue!5, line width=0.8pt},
-  mem/.style = {base, draw=orange!80!black, fill=orange!8, text width=4.5cm, align=left, font=\tiny},
-  tools/.style = {base, draw=green!60!black, fill=green!6, text width=4.5cm, align=left, font=\tiny},
-  output/.style = {base, draw=blue!80!black, fill=blue!8, line width=0.9pt, text width=2.3cm},
-  lbl/.style = {font=\tiny, align=center, inner sep=1.5pt},
-  stage/.style = {circle, draw=black!80, fill=yellow!30, font=\tiny\bfseries, inner sep=1pt, minimum size=0.36cm}
+  mem/.style = {base, draw=orange!80!black, fill=orange!8, text width=4.6cm, align=left, font=\scriptsize},
+  tools/.style = {base, draw=green!60!black, fill=green!6, text width=4.6cm, align=left, font=\scriptsize},
+  output/.style = {base, draw=blue!80!black, fill=blue!8, line width=0.9pt, text width=2.5cm},
+  lbl/.style = {font=\scriptsize, align=center, inner sep=1.5pt},
+  stage/.style = {circle, draw=black!80, fill=yellow!30, font=\scriptsize\bfseries, inner sep=1pt, minimum size=0.42cm}
 ]
-  \def\cA{1.2} \def\cB{4.95} \def\cC{9.35} \def\cD{14.65}
+  \def\cA{1.3} \def\cB{5.3} \def\cC{10.0} \def\cD{15.6}
   % Hàng 1
   \node[box]  (user) at (\cA,0) {\textbf{Người dùng}\\chuyên viên tuân thủ};
-  \node[gate] (rail) at (\cB,0) {\textbf{Cổng đầu vào}\\\tiny xoá ký tự ẩn, chặn mẫu tấn công};
-  \node[orch] (orch) at (\cC,0) {\textbf{ĐIỀU PHỐI}\\LegalOrchestrator\\\tiny lập kế hoạch: mục tiêu con, từ khoá};
-  \node[mem]  (mem)  at (\cD,0) {\textbf{BỘ NHỚ}\\$\bullet$ Trong phiên: điều khoản đang dùng, số lượt sửa\\$\bullet$ Dài hạn (SQLite): hồ sơ doanh nghiệp, lịch sử phiên, cache hiệu lực, token phê duyệt, ca duyệt người};
+  \node[gate] (rail) at (\cB,0) {\textbf{Cổng đầu vào}\\\scriptsize xoá ký tự ẩn, chặn mẫu tấn công};
+  \node[orch] (orch) at (\cC,0) {\textbf{ĐIỀU PHỐI}\\LegalOrchestrator\\\scriptsize lập kế hoạch: mục tiêu con, từ khoá};
+  \node[mem]  (mem)  at (\cD,0) {\textbf{BỘ NHỚ}\\$\bullet$ Trong phiên: điều khoản đang dùng, số lượt sửa\\$\bullet$ Dài hạn (SQLite): 5 bảng, gồm lịch sử phiên, cache hiệu lực, ca duyệt người};
   % Hàng 2
-  \node[agent, text width=2.3cm] (law)   at (\cA,-2.3) {\textbf{LawGraphAgent}\\\tiny Qdrant, Neo4j, BM25 + vector (RRF), duyệt đồ thị};
-  \node[agent, text width=2.8cm] (draft) at (\cB,-2.3) {\textbf{DrafterAgent}\\\tiny deepseek-chat; chỉ dẫn điều trong tập cho phép};
-  \node[agent, text width=3.4cm] (aud)   at (\cC,-2.3) {\textbf{ClaimAuditorAgent}\\\tiny tầng tất định (hiệu lực từng căn cứ)\\+ phản biện gemini-3.5-flash-lite};
-  \node[tools] (tools) at (\cD,-2.3) {\textbf{TẦNG CÔNG CỤ qua ActionGateway}\\$\bullet$ C0: tra đồ thị, tra hiệu lực trên vbpl.vn, tìm web chính thống (đầu ra nhiễm)\\$\bullet$ C1: xuất hồ sơ vào thư mục riêng\\$\bullet$ C3: nộp hồ sơ lên cổng dịch vụ công, luôn từ chối};
-  \draw[dashed, blue!60!black, rounded corners=5pt] ($(law.north west)+(-0.2,0.4)$) rectangle ($(aud.south east)+(0.2,-0.2)$);
-  \node[font=\tiny\bfseries, color=blue!70!black, anchor=north east] at ($(aud.north east)+(0.15,0.38)$) {TÁC TỬ CHUYÊN TRÁCH};
+  \node[agent, text width=2.6cm] (law)   at (\cA,-2.6) {\textbf{LawGraphAgent}\\\scriptsize Qdrant, Neo4j, BM25 + vector (RRF), duyệt đồ thị};
+  \node[agent, text width=2.8cm] (draft) at (\cB,-2.6) {\textbf{DrafterAgent}\\\scriptsize deepseek-chat; chỉ dẫn điều trong tập cho phép};
+  \node[agent, text width=3.4cm] (aud)   at (\cC,-2.6) {\textbf{ClaimAuditorAgent}\\\scriptsize tầng tất định (hiệu lực từng căn cứ)\\+ phản biện gemini-3.5-flash-lite};
+  \node[tools] (tools) at (\cD,-2.6) {\textbf{CÔNG CỤ qua ActionGateway}\\$\bullet$ C0: tra đồ thị, vbpl.vn, web chính thống\\$\bullet$ C1: xuất hồ sơ\\$\bullet$ C3: nộp hồ sơ, luôn từ chối};
+  \draw[dashed, blue!60!black, rounded corners=5pt] ($(law.north west)+(-0.2,0.3)$) rectangle ($(aud.south east)+(0.2,-0.2)$);
+  \node[font=\scriptsize\bfseries, color=blue!70!black, anchor=north west] at ($(law.south west)+(-0.15,-0.25)$) {TÁC TỬ CHUYÊN TRÁCH};
   % Hàng 3
-  \node[output] (out)  at (\cB,-4.5) {\textbf{Hồ sơ tư vấn}\\\tiny đã xác minh hoặc chưa xác minh};
-  \node[gate]   (gate) at (\cC,-4.5) {\textbf{Cổng dẫn chiếu}\\\tiny dẫn chiếu thuộc tập đã truy hồi; có căn cứ top-3};
-  \node[gate, text width=3.4cm] (esc) at (\cD,-4.5) {\textbf{Chuyển người duyệt}\\\tiny ghi ca duyệt người; từ chối khi không đủ căn cứ};
+  \node[output] (out)  at (\cB,-5.6) {\textbf{Hồ sơ tư vấn}\\\scriptsize đã xác minh hoặc chưa xác minh};
+  \node[gate]   (gate) at (\cC,-5.6) {\textbf{Cổng dẫn chiếu}\\\scriptsize dẫn chiếu thuộc tập đã truy hồi; có căn cứ top-3};
+  \node[gate, text width=3.4cm] (esc) at (\cD,-5.6) {\textbf{Chuyển người duyệt}\\\scriptsize ghi ca duyệt người; từ chối khi không đủ căn cứ};
   % Cạnh
   \draw[->] (user) -- (rail);
   \draw[->] (rail) -- node[above, lbl] {câu hỏi\\đã lọc} (orch);
@@ -156,6 +157,7 @@
   \begin{itemize}
     \item \textbf{Dừng:} tối đa 2 lượt sửa (3 bản nháp); hết lượt thì bỏ dẫn chiếu chưa xác thực, hoặc từ chối khi không còn căn cứ
     \item \textbf{Tham số:} Qdrant lấy dư 2$\times$, giữ 6 điều; ràng buộc top-3 kiểm một lần mỗi câu hỏi; timeout mô hình 120 s, phản biện 30 s, vbpl.vn 3 s
+    \item \textbf{Xử lý lỗi:} lập kế hoạch lỗi hoặc JSON hỏng thì tách câu hỏi bằng biểu thức chính quy; Neo4j, Qdrant không kết nối được thì dùng chỉ mục cục bộ; không hành động ghi ra ngoài nào được phép chạy, nên chưa cần cơ chế thử lại an toàn
   \end{itemize}
 \end{frame}
 
@@ -359,6 +361,36 @@
   \end{columns}
 \end{frame}
 
+%% ------------------------------------------------------ 15:30--16:00
+\begin{frame}{Phân tích lỗi trên thang chặt (300 lượt mỗi cấu hình)}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \scriptsize\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}L{3.8cm}rr@{}}
+        \toprule
+        \textbf{Nhóm (theo thứ tự ưu tiên)} & \textbf{C1-audit} & \textbf{C2} \\
+        \midrule
+        Trượt căn cứ chuẩn & 15 (5,0\%) & 15 (5,0\%) \\
+        Không trung thực (mâu thuẫn, bịa) & 15 (5,0\%) & 23 (7,7\%) \\
+        Sai, dù trung thực và trúng căn cứ & 22 (7,3\%) & 13 (4,3\%) \\
+        Thiếu ý, điều kiện hoặc thời hạn & \warn{186 (62,0\%)} & \warn{181 (60,3\%)} \\
+        Đạt & 62 (20,7\%) & 68 (22,7\%) \\
+        \bottomrule
+      \end{tabular}\\[2pt]
+      \src{báo cáo Bảng 8}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \small
+      \begin{itemize}
+        \item Mỗi lượt xếp vào đúng một nhóm; không lượt nào bị loại khỏi bảng
+        \item \textbf{Thiếu ý} lớn nhất, khoảng 60\%. Ví dụ có trace: câu 3 thiếu hai mốc 30 ngày làm việc
+        \item \textbf{Trượt căn cứ} rơi vào cùng 5 câu ở cả hai cấu hình (câu 4, 5, 24, 65, 93): lỗi truy hồi, không phụ thuộc Auditor
+        \item Tầng phản biện giảm lượt không trung thực từ 23 xuống 15, nhưng lượt bị chấm sai tăng từ 13 lên 22; chưa xác định nguyên nhân
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 %% ------------------------------------------------------ 16:00--17:00
 \begin{frame}{Bảo mật: 20 ca \emph{prompt injection}, trước và sau vá}
   \scriptsize
@@ -403,6 +435,7 @@
       \scriptsize
       \begin{itemize}
         \item \textbf{Phép đo:} 100 câu đều trỏ văn bản còn hiệu lực, nên chưa đo được khả năng loại văn bản hết hiệu lực; chưa có \emph{ablation} cho duyệt đồ thị
+        \item \textbf{Vận hành:} chỉ đo tới 8 luồng đồng thời; 1.000 câu mỗi ngày tốn khoảng 1,7 USD (không phản biện) đến 6,1 USD (có phản biện) là \emph{ước lượng}, chưa đo
         \item \textbf{Dữ liệu:} P@2 48,0\% trên 29 văn bản, 31,5\% trên 1.627 văn bản; dữ liệu đồ thị vẫn ghi NĐ 101/2012 còn hiệu lực
         \item \textbf{Ba rủi ro bảo mật:} (a) đường \emph{indirect} chưa có lớp lọc, 10 ca chưa chạy; (b) diễn đạt lại, không chứa từ khoá bị cấm; (c) chỉ thị ẩn trong ảnh của PDF scan (chưa có OCR)
       \end{itemize}
@@ -434,6 +467,22 @@
 %%  BACKUP: không tính vào 20 phút. Dùng khi bị hỏi sâu.
 %% =====================================================================
 \appendix
+
+\begin{frame}{Backup: phân công và đóng góp}
+  \small
+  \begin{tabular}{@{}L{2.2cm}L{3.0cm}L{4.3cm}L{1.3cm}r@{}}
+    \toprule
+    \textbf{Thành viên} & \textbf{Phụ trách} & \textbf{Sản phẩm} & \textbf{Báo cáo} & \textbf{Tỷ lệ} \\
+    \midrule
+    Đặng Lâm Tùng & Kiến trúc, ADK, bộ đánh giá, báo cáo & Điều phối, cổng dẫn chiếu, 1.200 lượt chạy, mô hình chấm, báo cáo D3, slide & §3, §5 & 35\% \\
+    \midrule
+    Nguyễn Trung Phong & Nạp dữ liệu, đồ thị, C0--C4, đóng gói D4 & Neo4j và Qdrant, kho 1.627 văn bản, cổng đầu vào, ActionGateway & Phụ lục A & 33\% \\
+    \midrule
+    Vũ Việt Hưng & Claim Auditor, mô hình đe doạ, kiểm thử tấn công & ClaimAuditorAgent, bộ đo 100 câu và bộ ca tổng hợp, phân tích lỗi & §5.6, §6 & 32\% \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  \src{báo cáo Bảng 13}
+\end{frame}
 
 \begin{frame}{Backup: ánh xạ thành phần và mã nguồn}
   \scriptsize
