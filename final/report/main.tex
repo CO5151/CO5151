@@ -433,7 +433,9 @@ Bảng~\ref{tab:feedback} trình bày các góp ý đã xử lý từ vòng Prop
 R1 & Xử lý non-monotonicity \& bẫy luật cũ (D1) & Cài quan hệ \texttt{SUPERSEDES} + Auditor thực + cổng trích dẫn & §3.4, §5.2 (Faithfulness 94,0 $\pm$ 0,0\%) & Xong (lưu ý metadata 101/2012) \\
 R2 & Kiểm soát chi phí token \& độ trễ (D1) & Đo token/USD từng câu qua 1.200 task-run + cache VBPL 24h & §5.2 (\$0,0017--\$0,0061/câu) & Xong \\
 R3 & Tính tái lập \& khách quan đánh giá (D1) & 3 runs $\times$ 4 cấu hình + judge \texttt{gemini-3.8-flash} + bộ 20 ca & §5.1--5.2, §6.2, \texttt{eval/raw/} & Xong \\
-R4 & Rà soát D2: đính chính P@2, bỏ đơn vị latency sai \& nâng cấp Auditor thực & Đo lại đúng $k=2$ (48,0\%), đo latency tuần tự (6,63s), bật semantic audit + PR \#91 & §4.2, §5.2--5.3, §6.2 (\texttt{after.jsonl}) & Xong \\
+R4 & Không dùng chung model cho Drafter và Auditor (D2) & Tách hẳn \texttt{DrafterAgent} (\texttt{deepseek-chat}) với \texttt{ClaimAuditorAgent} (\texttt{gemini-3.5-flash-lite}, 627 lượt phản biện) & §3.4, §5.2, \texttt{claim\_auditor.py} & Xong \\
+R5 & Bổ sung khả năng tự tra cứu luật trực tuyến (D2) & Cài \texttt{verify\_vbpl\_status} (\texttt{vbpl.vn}, cache 24h) và \texttt{search\_official\_legal\_web} (allowlist domain, SearXNG PR \#93) & §3.2 (Bảng 1), \texttt{gazette\_tool.py}, \texttt{web\_search.py} & Xong \\
+R6 & Rà soát D2: chuẩn hoá P@2, latency tuần tự \& bảo mật C0--C4 & Đo đúng $k=2$ (48,0\%), latency tuần tự (6,63s), cài \texttt{input\_rail} + \texttt{action\_gateway} (PR \#91) & §4.2, §5.2--5.3, §6.2 (\texttt{after.jsonl}) & Xong \\
 \bottomrule
 \end{tabular}
 \end{table}
