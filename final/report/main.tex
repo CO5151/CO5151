@@ -139,6 +139,7 @@ Greshake và cộng sự~\cite{greshake2023injection} chỉ ra rằng nội dung
 \label{sec:design}
 
 \subsection{Kiến trúc và luồng điều khiển (R1)}
+\label{sec:control}
 Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{src/agents/orchestrator.py}) và gồm bốn giai đoạn (Hình~\ref{fig:arch}).
 
 \textbf{Giai đoạn 0, cổng đầu vào.} \texttt{input\_rail.screen\_query()} chạy trước khi bất kỳ mô hình nào thấy câu hỏi. \texttt{InputSanitizer} xoá ký tự vô hình và từ chối câu hỏi dài quá 8.000 ký tự. \texttt{SecurityGuardrails} kiểm 7 nhóm mẫu bằng biểu thức chính quy. Yêu cầu trích xuất \emph{prompt} hay khoá bí mật và mẫu SQL injection bị dừng ngay. Yêu cầu lách luật bị từ chối. Yêu cầu nộp hồ sơ mở một ca duyệt người trong bảng \texttt{escalations}.
@@ -203,7 +204,7 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
   \node[stage] at (out.north west) {4};
   \node[stage] at (esc.north west) {4};
 \end{tikzpicture}
-\caption{Kiến trúc LegalPilot-VN ở bản final, phát triển từ hình kiến trúc của D2. Số trong vòng tròn là giai đoạn ở Mục 3.1; luồng điều khiển nằm trong \texttt{src/agents/orchestrator.py}.}
+\caption{Kiến trúc và luồng điều khiển của LegalPilot-VN. Số trong vòng tròn ứng với các giai đoạn ở Mục~\ref{sec:control}.}
 \label{fig:arch}
 \end{figure*}
 
