@@ -94,7 +94,7 @@
 \end{frame}
 
 %% ------------------------------------------------------- 2:00--3:30
-\begin{frame}{Kiến trúc và luồng điều khiển (\texttt{orchestrator.py})}
+\begin{frame}{Kiến trúc và luồng điều khiển}
   \centering
   \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -148,9 +148,8 @@
   \node[stage] at (gate.north west) {3};
   \node[stage] at (out.north west) {4};
   \node[stage] at (esc.north west) {4};
-\end{tikzpicture}}\\[2pt]
-  \src{báo cáo Hình 1; số trong vòng tròn là giai đoạn 0--4}
-  \vspace{0.4em}
+\end{tikzpicture}}
+  \vspace{0.6em}
   \raggedright\scriptsize
   \begin{itemize}
     \item \textbf{Dừng:} \texttt{max\_retries = 2}, tối đa 3 bản nháp; hết lượt sửa thì bỏ dẫn chiếu chưa xác thực, hoặc từ chối khi không còn căn cứ
