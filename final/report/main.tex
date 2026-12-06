@@ -147,7 +147,7 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
 
 \textbf{Giai đoạn 3, vòng sửa.} Với \texttt{max\_retries = 2}, vòng này viết tối đa 3 bản nháp, tức 2 lượt sửa. \texttt{DrafterAgent} viết bản nháp từ \texttt{active\_clauses}. \texttt{ClaimAuditorAgent} kiểm hiệu lực và, nếu bật, gọi mô hình phản biện. \texttt{gate\_answer()} kiểm mọi dẫn chiếu dạng ``Điều N <số hiệu>'' với tập điều khoản đã truy hồi. Khi thiếu điều khoản có thật trong đồ thị, hệ gọi \texttt{fetch\_articles()} để nạp thêm. Khi dẫn chiếu sai hoặc văn bản hết hiệu lực, hệ loại điều khoản đó và viết lại.
 
-\textbf{Giai đoạn 4, xuất kết quả.} Nếu hết lượt sửa mà cổng vẫn chặn, \texttt{strip\_citations()} bỏ các dẫn chiếu chưa xác thực, hoặc hệ từ chối khi không còn căn cứ. Trạng thái cuối được lưu trong \texttt{LegalAgentState}.
+\textbf{Giai đoạn 4, xuất kết quả.} Nếu hết lượt sửa mà cổng vẫn chặn, \texttt{strip\_citations()} bỏ các dẫn chiếu chưa xác thực, hoặc hệ từ chối khi không còn căn cứ. Câu trả lời ra với trạng thái \texttt{ok} hoặc \texttt{unverified}. \texttt{escalation} ghi mỗi quyết định thành một ca trong bảng \texttt{escalations}: \texttt{open} nếu câu trả lời bị giữ lại, \texttt{review} trong các trường hợp còn lại. Trạng thái cuối được lưu trong \texttt{LegalAgentState}.
 
 \begin{figure*}[t]
 \centering
@@ -161,7 +161,8 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
   mem/.style = {base, draw=orange!80!black, fill=orange!8, text width=4.5cm, align=left, font=\tiny},
   tools/.style = {base, draw=green!60!black, fill=green!6, text width=4.5cm, align=left, font=\tiny},
   output/.style = {base, draw=blue!80!black, fill=blue!8, line width=0.9pt, text width=2.3cm},
-  lbl/.style = {font=\tiny, align=center, inner sep=1.5pt}
+  lbl/.style = {font=\tiny, align=center, inner sep=1.5pt},
+  stage/.style = {circle, draw=black!80, fill=yellow!30, font=\tiny\bfseries, inner sep=1pt, minimum size=0.36cm}
 ]
   \def\cA{1.2} \def\cB{4.95} \def\cC{9.35} \def\cD{14.65}
   % Hàng 1
@@ -177,9 +178,9 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
   \draw[dashed, blue!60!black, rounded corners=5pt] ($(law.north west)+(-0.2,0.4)$) rectangle ($(aud.south east)+(0.2,-0.2)$);
   \node[font=\tiny\bfseries, color=blue!70!black, anchor=north east] at ($(aud.north east)+(0.15,0.38)$) {TÁC TỬ CHUYÊN TRÁCH};
   % Hàng 3
-  \node[output] (out)  at (\cA,-4.5) {\textbf{Hồ sơ tư vấn}\\\tiny trạng thái \texttt{ok} hoặc \texttt{unverified}};
-  \node[gate]   (gate) at (\cB,-4.5) {\textbf{\texttt{answer\_gate}}\\\tiny dẫn chiếu thuộc tập đã truy hồi; có căn cứ top-3};
-  \node[gate, text width=3.4cm] (esc) at (\cC,-4.5) {\textbf{\texttt{escalation}}\\\tiny ca duyệt người trong bảng \texttt{escalations}; từ chối khi không đủ căn cứ};
+  \node[output] (out)  at (\cB,-4.5) {\textbf{Hồ sơ tư vấn}\\\tiny trạng thái \texttt{ok} hoặc \texttt{unverified}};
+  \node[gate]   (gate) at (\cC,-4.5) {\textbf{\texttt{answer\_gate}}\\\tiny dẫn chiếu thuộc tập đã truy hồi; có căn cứ top-3};
+  \node[gate, text width=3.4cm] (esc) at (\cD,-4.5) {\textbf{\texttt{escalation}}\\\tiny ca duyệt người trong bảng \texttt{escalations}; từ chối khi không đủ căn cứ};
   % Cạnh
   \draw[->] (user) -- (rail);
   \draw[->] (rail) -- node[above, lbl] {câu hỏi\\đã lọc} (orch);
@@ -188,13 +189,21 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
   \draw[->] (law) -- node[above, lbl] {điều\\khoản} (draft);
   \draw[<->, dashed, red!80!black, line width=0.9pt] (draft) -- node[above, lbl] {phản biện} node[below, lbl] {sửa $\leq 2$} (aud);
   \draw[->, dotted, green!60!black, line width=1.0pt] (aud) -- node[above, lbl] {gọi\\công cụ} (tools);
-  \draw[->] ($(draft.south)+(0.35,0)$) -- node[right, lbl] {bản nháp} ($(gate.north)+(0.35,0)$);
-  \draw[->, dashed, red!80!black] ($(gate.north)+(-0.35,0)$) -- node[left, lbl] {chặn: sửa} ($(draft.south)+(-0.35,0)$);
+  \draw[->] (aud.south) -- node[right, lbl] {bản nháp\\đã kiểm} (gate.north);
+  \draw[->, dashed, red!80!black] (gate.north west) -- node[left, lbl, pos=0.45] {chặn: sửa} (draft.south east);
   \draw[->] (gate) -- node[above, lbl] {đạt} (out);
   \draw[->] (gate) -- node[above, lbl] {hết lượt\\sửa} (esc);
-  \draw[->, dashed, red!80!black] (tools.south) |- node[pos=0.75, above, lbl] {C3 bị từ chối} (esc.east);
+  \draw[->, dashed, red!80!black] (tools.south) -- node[right, lbl] {C3 bị\\từ chối} (esc.north);
+  % Số giai đoạn, khớp Mục 3.1
+  \node[stage] at (rail.north west) {0};
+  \node[stage] at (orch.north west) {1};
+  \node[stage] at (law.north west) {2};
+  \node[stage] at ($(draft.north west)+(0,0)$) {3};
+  \node[stage] at (gate.north west) {3};
+  \node[stage] at (out.north west) {4};
+  \node[stage] at (esc.north west) {4};
 \end{tikzpicture}
-\caption{Kiến trúc LegalPilot-VN ở bản final, phát triển từ hình kiến trúc của D2. Luồng điều khiển nằm trong \texttt{src/agents/orchestrator.py}.}
+\caption{Kiến trúc LegalPilot-VN ở bản final, phát triển từ hình kiến trúc của D2. Số trong vòng tròn là giai đoạn ở Mục 3.1; luồng điều khiển nằm trong \texttt{src/agents/orchestrator.py}.}
 \label{fig:arch}
 \end{figure*}
 
