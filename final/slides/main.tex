@@ -330,10 +330,10 @@
       \textbf{Thay đổi cốt lõi so với D2}
       \scriptsize
       \begin{itemize}
+        \item \textbf{Góp ý D2 — tách model:} \texttt{Drafter} (\texttt{deepseek-chat}) tách khỏi \texttt{Auditor} (\texttt{gemini-3.5-flash-lite}, 627 lượt phản biện)
+        \item \textbf{Góp ý D2 — tự tra luật:} \texttt{verify\_vbpl\_status} (\texttt{vbpl.vn}, cache 24h) \& \texttt{search\_official\_legal\_web} (allowlist + SearXNG)
         \item Đưa \texttt{answer\_gate} vào vòng lặp + top-3 (D2 chặn cứng làm abstain \warn{26,7\%})
-        \item Bật kiểm toán ngữ nghĩa thực (\texttt{C1\_audit}, \texttt{gemini-3.5-flash-lite}, 627 lượt phản biện)
-        \item Sửa RRF khử trùng Điều + BM25-IDF (\texttt{P@2}: 34,5\% $\to$ 48,0\% @2)
-        \item Khoá ranh giới C0--C4, vá A16 \& A20 (\textbf{0 ca lọt} Pha B)
+        \item Truy hồi lai khử trùng Điều (\texttt{P@2}: 34,5\% $\to$ 48,0\% @2); khoá ranh giới C0--C4, vá A16 \& A20 (\textbf{0 ca lọt} Pha B)
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
