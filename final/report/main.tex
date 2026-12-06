@@ -131,7 +131,7 @@ LegalPilot-VN & Có & Có & Có & C0--C4 bằng mã \\
 \paragraph{GraphRAG, ReAct, Self-RAG và SAFE.}
 GraphRAG~\cite{edge2024graphrag} gom tri thức theo cộng đồng để trả lời câu hỏi tổng hợp, nhưng tốn chi phí dựng đồ thị và không mô hình hoá thời điểm hiệu lực của quy phạm. Luật mới có thể bãi bỏ luật cũ, nên tri thức pháp luật không đơn điệu. ReAct~\cite{yao2023react}, Self-RAG~\cite{asai2024selfrag} và SAFE (\emph{Search-Augmented Factuality Evaluator})~\cite{wei2024safe} là nền cho vòng kiểm rồi sửa của \texttt{ClaimAuditorAgent}. Khác SAFE, chúng tôi không tách bản nháp thành từng sự kiện: tầng tất định kiểm từng căn cứ đã truy hồi, còn tầng phản biện đối chiếu cả bản nháp với các căn cứ đó. Các công trình này không có cổng dẫn chiếu tất định ở đầu ra.
 
-\paragraph{An toàn tác tử.}
+\paragraph{Indirect prompt injection, AgentDojo và Instruction Hierarchy.}
 Greshake và cộng sự~\cite{greshake2023injection} chỉ ra rằng nội dung truy hồi từ nguồn ngoài là bề mặt \emph{indirect prompt injection}. AgentDojo~\cite{debenedetti2024injection} đánh giá tấn công trên tác tử dùng công cụ, còn Instruction Hierarchy~\cite{wallace2024instruction} phân tầng chỉ thị ở mức huấn luyện. Chúng tôi không huấn luyện mô hình, nên đặt kiểm soát ở tầng kiến trúc và đo bằng các ca tấn công gắn với điểm vào thật của hệ thống.
 
 %% =====================================================================
