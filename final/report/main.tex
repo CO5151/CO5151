@@ -504,8 +504,9 @@ Bảng~\ref{tab:feedback} liệt kê các góp ý đã xử lý theo biểu mẫ
 R1 & Xử lý tính không đơn điệu và bẫy luật cũ (D1) & Quan hệ \texttt{SUPERSEDES}, Auditor có tầng phản biện, cổng dẫn chiếu & §3.4, §5.3 & Một phần: chưa có câu hỏi về luật cũ \\
 R2 & Kiểm soát chi phí \emph{token} và độ trễ (D1) & Ghi \emph{token} và USD từng câu; cache VBPL 24 giờ & §5.3, Bảng~\ref{tab:main}--\ref{tab:strict} & Xong \\
 R3 & Tái lập và khách quan của đánh giá (D1) & 3 lần chạy $\times$ 4 cấu hình, raw từng câu, 20 ca tấn công & §5, §6.2, \texttt{eval/raw/} & Xong \\
-R4 & Tự rà soát D2: P@2 sai $k$, đơn vị độ trễ & Đo lại ở $k=2$, đo độ trễ tuần tự & §4.3, §5.3--5.4 & Xong \\
-D2 & \TODO{điền góp ý D2 của giảng viên, nếu có} & & & \\
+R4 & Không dùng chung mô hình cho Drafter và Auditor (D2) & \texttt{DrafterAgent} dùng \texttt{deepseek-chat}; tầng phản biện của \texttt{ClaimAuditorAgent} dùng Gemini 3.5 Flash-Lite (627 lượt gọi) & §3.4, §5.3, \texttt{claim\_auditor.py} & Xong \\
+R5 & Cho hệ thống tự tra cứu văn bản trực tuyến (D2) & Thêm \texttt{verify\_vbpl\_status} (\texttt{vbpl.vn}, cache 24 giờ) và \texttt{search\_official\_legal\_web} (danh sách tên miền cho phép, SearXNG) & §3.2, \texttt{gazette\_tool.py}, \texttt{web\_search.py} & Xong \\
+R6 & Rà soát D2: P@2 sai $k$, độ trễ, ranh giới C0--C4 & Đo lại ở $k=2$ (48,0\%), đo độ trễ tuần tự (6,63 s), cài \texttt{input\_rail} và \texttt{action\_gateway} (PR \#91) & §5.3--5.4, §6 & Xong \\
 \bottomrule
 \end{tabular}
 \end{table}
