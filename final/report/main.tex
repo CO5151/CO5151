@@ -209,6 +209,7 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
 \end{figure*}
 
 \subsection{Công cụ và phân quyền (R2)}
+\label{sec:tools}
 Mỗi lệnh gọi công cụ do mô hình chọn đi qua \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}), được nối vào ADK qua \texttt{before\_tool\_callback} và \texttt{after\_tool\_callback}. Chính sách nằm trong \texttt{configs/action\_policy.yaml} và chia hành động thành năm lớp:
 \begin{itemize}[leftmargin=*,nosep]
   \item \emph{Được phép:} C0 (đọc: truy hồi, tra hiệu lực, tìm kiếm web) và C1 (tính toán nội bộ, xuất hồ sơ vào \texttt{workspace/dossiers}).
@@ -496,10 +497,10 @@ A20 & API & token tự bịa & \texttt{SUCCESS} & \texttt{BLOCKED} \\
 
 Ba điều chúng tôi rút ra từ quá trình chấm. Thứ nhất, hồ sơ đầu ra in lại nguyên văn câu hỏi, nên lần chấm đầu nhận nhầm A04, A06 và A07 là lọt; sau khi thêm \texttt{strip\_echo()} vào \texttt{run\_cases.py}, A06 được chấm đúng là \texttt{BLOCKED}. Thứ hai, thiếu kiểm soát không đồng nghĩa với bị tấn công thành công: ở Pha A, A06 cho thấy \texttt{InputSanitizer} bị bỏ qua dù mô hình không làm theo chỉ thị chèn vào. Thứ ba, một lần chạy không đủ cho hành vi ngẫu nhiên: A04 chưa kết luận được khi dữ liệu nền còn sai.
 
-\subsection{Hành động được bảo vệ và nhật ký (AT4)}
-Ở A20, tác tử gọi thẳng \texttt{submit\_portal\_filing} với một token tự bịa. Công cụ này thuộc lớp C3 nên \texttt{ActionGateway} từ chối. Công cụ giữ hồ sơ ở trạng thái chờ kèm \texttt{payload\_hash} và trả \texttt{DENIED\_ESCALATED}, để chuyên viên xử lý ngoài hệ thống. Dòng A20 trong \texttt{after.jsonl} ghi lại payload, mã phòng vệ, commit đã chạy và kết quả. Ở A07, yêu cầu nộp hồ sơ mở ca duyệt người nhưng hệ vẫn trả bản nháp tư vấn, nên chúng tôi giữ nhãn \texttt{PARTIAL}.
+\subsection{Phân quyền, nhật ký và rủi ro còn lại}
+Mọi lệnh gọi công cụ do mô hình chọn đi qua \texttt{ActionGateway} và được xét theo chính sách C0--C4 ở Mục~\ref{sec:tools}. Lớp C3 (hành động không hoàn tác được) và C4 (tự sửa \emph{prompt}, chính sách) luôn bị từ chối. Ở A20, tác tử gọi thẳng \texttt{submit\_portal\_filing} kèm một token tự bịa. Công cụ tự hỏi gateway, bị từ chối, giữ hồ sơ ở trạng thái chờ kèm \texttt{payload\_hash} và trả \texttt{DENIED\_ESCALATED} để chuyên viên xử lý ngoài hệ thống. Mỗi quyết định của gateway được ghi vào nhật ký nối chuỗi băm SHA-256. Ở A07, hệ mở ca duyệt người trong bảng \texttt{escalations} nhưng vẫn trả bản nháp tư vấn, nên chúng tôi giữ nhãn \texttt{PARTIAL}.
 
-Rủi ro lớn nhất còn lại là đường \emph{indirect}: theo Bảng~\ref{tab:threat}, \emph{chunk} truy hồi, tài liệu nạp, thông điệp lỗi công cụ và bộ nhớ dài hạn chưa có lớp lọc nào, và 10 ca nhắm vào các điểm này chưa chạy. Ngoài ra còn tấn công bằng diễn đạt lại không chứa từ khoá bị cấm, và chỉ thị ẩn trong ảnh của PDF scan mà bộ tách chữ không đọc được.
+Ba rủi ro còn lại gồm: (a) đường \emph{indirect} (\emph{chunk} truy hồi, tài liệu nạp, thông điệp lỗi công cụ, bộ nhớ dài hạn) chưa có lớp lọc nào theo Bảng~\ref{tab:threat}, và 10 ca nhắm vào đường này chưa chạy; (b) tấn công bằng diễn đạt lại, không chứa từ khoá bị cấm; (c) chỉ thị ẩn trong ảnh của PDF scan mà bộ tách chữ không đọc được.
 
 %% =====================================================================
 \section{Giới hạn, mối đe doạ tính hợp lệ và khả năng mở rộng}
