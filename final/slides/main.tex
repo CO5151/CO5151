@@ -186,6 +186,21 @@
   \tm{4:30–6:00}
 \end{frame}
 
+\begin{frame}{Claim Auditor: từ căn cứ đến phản hồi sửa nháp}
+  \begin{block}{1. Kiểm tra từng căn cứ}
+    Mỗi căn cứ truy hồi tạo một \texttt{AtomicClaim}. Căn cứ đạt khi còn hiệu lực,
+    không có thông tin bãi bỏ và có hơn 10 ký tự. Nếu bật VBPL, các căn cứ
+    trùng số hiệu chuẩn hóa dùng chung kết quả tra cứu trong lượt kiểm toán.
+  \end{block}
+  \begin{block}{2. Kiểm tra bản nháp bằng mô hình riêng}
+    Khi các căn cứ đạt và có bản nháp, mô hình đối chiếu tối đa 6 căn cứ để
+    tìm ý thiếu, mâu thuẫn hoặc dẫn chiếu thiếu căn cứ. \texttt{pass=false}
+    làm \texttt{AuditReport} chuyển sang chưa xác minh và trả phản hồi sửa nháp.
+  \end{block}
+  {\small Khi bước ngữ nghĩa bị tắt hoặc lỗi, hệ giữ kết luận từ quy tắc.
+  Citation Gate tiếp tục kiểm tra dẫn chiếu bằng danh sách căn cứ cho phép.}
+\end{frame}
+
 %% ------------------------------------------------------- 6:00–12:00
 \begin{frame}{LIVE DEMO — 6 phút}
   \small
@@ -389,7 +404,9 @@
 \begin{frame}{Backup: chẩn đoán tầng kiểm toán tất định (trước \texttt{C1\_audit})}
   \small
   \begin{block}{100/100 ca tham chiếu SBV được chấp nhận (10.000 lượt gọi ngoại tuyến)}
-    Dùng \texttt{scripts/benchmark\_claim\_auditor.py} (\texttt{claim\_auditor\_sbv\_100\_results.json}) với VBPL mô phỏng và tắt phản biện LLM: không gây từ chối giả trên căn cứ sạch.
+    Cấp sẵn bản nháp tham chiếu và các điều tương ứng từ bản xuất Qdrant.
+    Mỗi ca lặp 100 lần, với VBPL mô phỏng và tắt bước ngữ nghĩa. Kết quả đo
+    khả năng chấp nhận trên đầu vào đã có căn cứ.
   \end{block}
   \vspace{0.3em}
   \begin{block}{12/15 ca tổng hợp đúng — 3 ca chấp nhận nhầm thúc đẩy nâng cấp \texttt{C1\_audit}}
@@ -399,6 +416,25 @@
       \item VBPL mô phỏng báo hết hiệu lực một phần dù DB cục bộ ghi còn hiệu lực.
     \end{itemize}
   \end{block}
+\end{frame}
+
+\begin{frame}{Backup: Claim Auditor — câu hỏi bảo vệ}
+  \begin{block}{Vì sao grounding 1,0 vẫn có thể sai?}
+    Phép đo ngoại tuyến chỉ kiểm tra trạng thái và độ dài căn cứ.
+    Bản nháp ghi 90 ngày trong khi căn cứ ghi 10 ngày vẫn có thể qua tầng này.
+  \end{block}
+  \begin{block}{Đọc hai thí nghiệm thế nào?}
+    Benchmark ngoại tuyến kiểm tra riêng hành vi của tầng quy tắc.
+    So sánh \texttt{C1\_audit} và \texttt{C2} đo cấu hình toàn hệ thống,
+    gồm cả mức độ bám căn cứ, chi phí và độ trễ.
+  \end{block}
+  \begin{block}{Xử lý hết hiệu lực một phần thế nào?}
+    Trạng thái ở cấp văn bản chưa xác định được hiệu lực của điều đang trích.
+    Cần kiểm tra điều cụ thể trước khi xác nhận đầy đủ.
+  \end{block}
+  {\scriptsize Tái lập từ thư mục gốc với \texttt{LEGALPILOT\_AUDIT\_LLM=0}
+  \texttt{python3 -m scripts.benchmark\_claim\_auditor}.
+  Thêm \texttt{--suite synthetic} cho bộ ca tổng hợp.}
 \end{frame}
 
 \begin{frame}{Backup: bảng 20 ca Prompt Injection (Pha A vs Pha B)}
