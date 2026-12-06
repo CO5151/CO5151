@@ -1,4 +1,4 @@
-.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app demo tables demo eval-main tables
+.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app demo eval-main tables tables-e2e
 
 PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 
@@ -16,7 +16,7 @@ help:
 	@echo "  make docker-down   Stop containers"
 	@echo "  make run-app       Start Streamlit Web UI"
 	@echo "  make demo          Run interactive demo (Streamlit Web UI)"
-	@echo "  make tables        Regenerate evaluation tables from eval/raw/ JSONL"
+	@echo "  make tables-e2e    Regenerate end-to-end evaluation tables from eval/raw/ JSONL"
 	@echo "  make clean         Remove cache and temporary files"
 
 install:
@@ -56,7 +56,7 @@ run-app:
 
 demo: run-app
 
-tables:
+tables-e2e:
 	python3 scripts/aggregate_runs.py
 	python3 scripts/judge_runs.py --aggregate
 	python3 scripts/judge_runs.py --aggregate --strict

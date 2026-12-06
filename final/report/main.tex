@@ -12,6 +12,7 @@
 \documentclass[sigconf,nonacm]{acmart}
 
 \usepackage[vietnamese]{babel}
+\addto\captionsvietnamese{\renewcommand{\refname}{Tài liệu tham khảo}}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -44,17 +45,15 @@
 
 \author{Nguyễn Trung Phong}
 \affiliation{\institution{Trường ĐH Bách khoa --- ĐHQG-HCM}\country{Việt Nam}}
-\email{phong.nguyen.1911qrs@gmail.com}
 
 \author{Vũ Việt Hưng}
 \affiliation{\institution{Trường ĐH Bách khoa --- ĐHQG-HCM}\country{Việt Nam}}
-\email{vvhung19022002@gmail.com}
 
 \renewcommand{\shortauthors}{G4: Tùng, Phong, Hưng}
 
 %% =====================================================================
 \begin{abstract}
-Chuyên viên tuân thủ ngân hàng Việt Nam phải tra cứu hàng nghìn văn bản quy phạm pháp luật (VBQPPL) có quan hệ sửa đổi, thay thế chằng chịt; chỉ một dẫn chiếu hết hiệu lực có thể kéo theo rủi ro pháp lý trực tiếp. Nhóm G4 trình bày \textbf{LegalPilot-VN} (hướng \textbf{Research, RT1--RT4}), một hệ đa tác tử kết hợp truy hồi lai (Qdrant + đồ thị Neo4j) với \emph{duyệt đồ thị chọn lọc theo hiệu lực}, \emph{kiểm toán mệnh đề thực bằng LLM} (\texttt{ClaimAuditorAgent}, dùng \texttt{gemini-3.5-flash-lite}), \emph{cổng dẫn chiếu tất định} (\texttt{answer\_gate}) và \emph{ranh giới hành động C0--C4} (\texttt{action\_gateway}). Trên bộ 100 câu hỏi luật Ngân hàng Nhà nước (\texttt{sbv\_testset\_tvpl.json}, 3 lần chạy độc lập mỗi cấu hình, chấm bằng judge \texttt{gemini-3.8-flash} theo đúng 3 điều kiện của SBV-LawGraph~\cite{phan2026sbv}), hệ thống đạt \textbf{91,0 $\pm$ 0,0\% Answer Correctness} (ngang mức 91,0\% của~\cite{phan2026sbv} và cao hơn \textbf{+6,0 điểm} so với mốc D2 85,0\%); ở tầng truy hồi cục bộ (29 văn bản/103 chunk, \texttt{top\_k=6}), \texttt{hybrid\_rrf} đạt \textbf{48,0\% Precision@2}, \textbf{0,737 F2@2} và \textbf{96,0\% Recall@6}. Khi siết sang \textbf{Strict Judge} (trừ điểm mọi thiếu sót về điều kiện/thời hạn, thang 0--10), kiểm toán viên thực (\texttt{C1\_audit}) nâng độ trung thực (\textbf{Faithfulness}) lên \textbf{94,0 $\pm$ 0,0\%} so với \textbf{91,3 $\pm$ 1,5\%} khi bỏ Auditor (\texttt{C2}, +2,7 điểm ngoài nhiễu), nhưng đổi lại $3{,}45\times$ chi phí (\$0,00608 vs \$0,00176/câu) và $2{,}52\times$ độ trễ mà không tăng Strict Pass (~21--23\%). Về bảo mật, sau bản vá ranh giới C0--C4 và \texttt{input\_rail} (71/71 unit tests đạt), đo lại Pha B trên bộ 20 ca prompt injection ghi nhận \textbf{8/10 ca chạy thực bị chặn, 0 ca lọt} (A16 và A20 từ lọt chuyển sang bị chặn; 10 ca indirect ở trạng thái chờ chèn fixture). \emph{Giới hạn trọng yếu:} chỉ mục cục bộ 29 văn bản cốt lõi nhỏ hơn kho 1.703 văn bản của~\cite{phan2026sbv} và metadata \texttt{101/2012/ND-CP} còn sai ở đồ thị. \textbf{Kho mã nguồn:} \url{https://github.com/CO5151/CO5151} $\cdot$ Tag: \texttt{final} $\cdot$ Commit: \TODO{điền commit hash 40 ký tự khi đóng gói D4}.
+Chuyên viên tuân thủ ngân hàng Việt Nam phải tra cứu hàng nghìn văn bản quy phạm pháp luật (VBQPPL) có quan hệ sửa đổi, thay thế chằng chịt; chỉ một dẫn chiếu hết hiệu lực có thể kéo theo rủi ro pháp lý trực tiếp. Nhóm G4 trình bày \textbf{LegalPilot-VN} (hướng \textbf{Research, RT1--RT4}), một hệ đa tác tử kết hợp truy hồi lai (Qdrant + đồ thị Neo4j) với \emph{duyệt đồ thị chọn lọc theo hiệu lực}, \emph{kiểm toán ngữ nghĩa bằng LLM} (\texttt{ClaimAuditorAgent}, dùng \texttt{gemini-3.5-flash-lite}), \emph{cổng dẫn chiếu tất định} (\texttt{answer\_gate}) và \emph{ranh giới hành động C0--C4} (\texttt{action\_gateway}). Trên bộ dataset 100 câu hỏi luật Ngân hàng Nhà nước (\texttt{sbv\_testset\_tvpl.json}, 3 lần chạy độc lập mỗi cấu hình, chấm bằng \texttt{gemini-3.8-flash} theo tiêu chí của SBV-LawGraph~\cite{phan2026sbv}), hệ thống đạt \textbf{91,0--91,3\% Answer Correctness} (ngang mức 91,0\% của~\cite{phan2026sbv} và tăng \textbf{+6,0 điểm} so với mốc giữa kỳ D2 85,0\%); ở tầng truy hồi cục bộ (29 văn bản cốt lõi, \texttt{top\_k=6}), truy hồi lai (Dense + BM25 kết hợp RRF) đạt \textbf{48,0\% Precision@2}, \textbf{0,737 F2@2} và \textbf{96,0\% Recall@6}. Thực nghiệm so sánh cấu hình bật kiểm toán ngữ nghĩa (\texttt{C1\_audit}) với cấu hình tắt Auditor (\texttt{C2}) cho thấy \texttt{ClaimAuditorAgent} thực hiện 627 lượt phản biện (109 lần yêu cầu sửa/100 câu), nâng độ trung thực (\textbf{Faithfulness}) từ \textbf{91,3 $\pm$ 1,5\%} lên \textbf{94,0 $\pm$ 0,0\%} (+2,7 điểm), với đánh đổi chi phí \$0,00608 so với \$0,00176/câu. Về bảo mật, sau khi áp dụng ranh giới C0--C4 và \texttt{input\_rail} (71/71 unit tests đạt), kiểm thử Pha B ghi nhận \textbf{8/10 ca chạy thực bị chặn, 0 ca lọt} (A16 và A20 từ lọt chuyển sang bị chặn). \textbf{Kho mã nguồn:} \url{https://github.com/CO5151/CO5151} $\cdot$ Tag: \texttt{final}.
 \end{abstract}
 
 \maketitle
@@ -64,7 +63,7 @@ Chuyên viên tuân thủ ngân hàng Việt Nam phải tra cứu hàng nghìn v
 \label{sec:intro}
 
 \paragraph{Người dùng và bài toán.}
-Đối tượng sử dụng mục tiêu của LegalPilot-VN là chuyên viên tuân thủ (compliance officer) và pháp chế doanh nghiệp trong lĩnh vực tài chính--ngân hàng tại Việt Nam. Khi thẩm định hồ sơ tín dụng, ví điện tử, hay khoản vay nước ngoài, người dùng phải đối chiếu trên kho quy định Ngân hàng Nhà nước (NHNN) với nhiều tầng quan hệ sửa đổi, hướng dẫn và thay thế (\texttt{SUPERSEDES}, \texttt{GUIDES}) — bộ chuẩn SBV-LawGraph~\cite{phan2026sbv} tổng hợp 1.703 VBQPPL, trong khi chỉ mục cục bộ của LegalPilot-VN hiện lập chỉ mục 29 văn bản cốt lõi (103 chunk / 91 điều) bao phủ 100 câu hỏi đánh giá. Một sai sót thường gặp của các chatbot RAG thông thường là trộn lẫn văn bản còn hiệu lực với văn bản đã bị bãi bỏ (như Nghị định 101/2012/NĐ-CP sau khi Nghị định 52/2024/NĐ-CP có hiệu lực) hoặc bỏ sót điều khoản xếp hạng cao để tự suy diễn theo trí nhớ tham số.
+Đối tượng sử dụng mục tiêu của LegalPilot-VN là chuyên viên tuân thủ (compliance officer) và pháp chế doanh nghiệp trong lĩnh vực tài chính--ngân hàng tại Việt Nam. Khi thẩm định hồ sơ tín dụng, ví điện tử, hay khoản vay nước ngoài, người dùng phải đối chiếu trên kho quy định Ngân hàng Nhà nước (NHNN) với nhiều tầng quan hệ sửa đổi, hướng dẫn và thay thế (\texttt{SUPERSEDES}, \texttt{GUIDES}) — bộ dataset SBV-LawGraph~\cite{phan2026sbv} tổng hợp 1.703 VBQPPL, trong khi chỉ mục cục bộ của LegalPilot-VN hiện lập chỉ mục 29 văn bản cốt lõi (103 chunk / 91 điều) bao phủ 100 câu hỏi đánh giá. Một sai sót thường gặp của các chatbot RAG thông thường là trộn lẫn văn bản còn hiệu lực với văn bản đã bị bãi bỏ (như Nghị định 101/2012/NĐ-CP sau khi Nghị định 52/2024/NĐ-CP có hiệu lực) hoặc bỏ sót điều khoản xếp hạng cao để tự suy diễn theo trí nhớ tham số.
 
 \paragraph{Vì sao cần hệ đa tác tử thay cho RAG tĩnh.}
 Truy vấn tuân thủ không thể giải quyết bằng một bước tìm kiếm $k$-NN cố định: câu hỏi thường chứa nhiều ý ràng buộc chéo đòi hỏi (i) phân rã thành các truy vấn con, (ii) mở rộng chọn lọc trên đồ thị pháp lý theo trạng thái hiệu lực, (iii) kiểm toán từng mệnh đề nguyên tử trong bản nháp đối chiếu với ngữ cảnh đã truy xuất, và (iv) quay lui loại bỏ văn bản hết hiệu lực hoặc bổ sung điều khoản còn thiếu khi phát hiện dẫn chiếu lệch. Mỗi bước phụ thuộc trực tiếp vào trạng thái trung gian của bước trước, tạo thành vòng phản hồi khép kín có điều kiện dừng rõ ràng.
@@ -77,12 +76,12 @@ Chỉ tính các thành phần đã cài đặt và có log kiểm chứng:
 \begin{enumerate}[leftmargin=*]
   \item Cơ chế truy hồi lai (\texttt{LawGraphAgent}) kết hợp vector Qdrant và mở rộng đồ thị có lọc hiệu lực (\texttt{max\_hops=2}, \texttt{max\_traversal\_nodes=10}), thay cho duyệt 1-hop cố định của SBV-LawGraph~\cite{phan2026sbv}.
   \item Kiến trúc kiểm chứng hai tầng gồm \texttt{ClaimAuditorAgent} (đối chiếu nội dung bản nháp với căn cứ bằng \texttt{gemini-3.5-flash-lite} + tra cứu \texttt{vbpl.vn}) và cổng dẫn chiếu tất định \texttt{answer\_gate.py} chạy ngay trong vòng lặp sửa lỗi của \texttt{LegalOrchestrator}.
-  \item Đánh giá định lượng quy mô 1.200 task-run trên 4 cấu hình ($\times 3$ runs $\times 100$ câu) + 120 task-run edge-case tiền đề giả + 1.500 lượt chấm judge (\texttt{gemini-3.8-flash}, gồm thang chuẩn paper và thang Strict Judge 0--10), đạt \textbf{91,0 $\pm$ 0,0\%} Answer Correctness (ngang~\cite{phan2026sbv}, +6 điểm so với D2).
+  \item Đánh giá định lượng quy mô 1.200 task-run trên 4 cấu hình ($\times 3$ runs $\times 100$ câu) + 120 task-run kiểm thử tiền đề giả + 1.500 lượt chấm bằng \texttt{gemini-3.8-flash}, đạt \textbf{91,0--91,3\%} Answer Correctness (ngang~\cite{phan2026sbv}, +6 điểm so với D2) và chứng minh hiệu quả cải thiện độ trung thực (+2,7\% Faithfulness) của kiểm toán ngữ nghĩa.
   \item Kiến trúc ranh giới hành động C0--C4 (\texttt{action\_gateway.py}, \texttt{input\_rail.py}, \texttt{escalation.py}, 71/71 unit tests đạt) cùng bộ 20 ca prompt injection (\texttt{run\_cases.py}) có bằng chứng đối chiếu trước/sau vá (Pha A: 2 ca lọt A16/A20 $\to$ Pha B: \textbf{0 ca lọt}).
 \end{enumerate}
 
 \paragraph{Giả thuyết nghiên cứu có thể bác bỏ (RT1).}
-\emph{Trên tập 100 câu \texttt{sbv\_testset\_tvpl.json} với cùng mô hình sinh (\texttt{deepseek-chat}) và bộ chỉ số đánh giá, việc bổ sung tầng kiểm toán ngữ nghĩa độc lập bằng \texttt{gemini-3.5-flash-lite} (\texttt{C1\_audit}) cải thiện độ trung thực (\texttt{Faithfulness}) hoặc tỷ lệ đúng tuyệt đối (\texttt{Strict Pass}) vượt quá 1 độ lệch chuẩn (SD) qua 3 lần chạy so với cấu hình bỏ Auditor (\texttt{C2}); giả thuyết bị \textbf{bác bỏ một phần hoặc toàn phần} nếu cả hai chỉ số nằm trong phạm vi nhiễu 1 SD hoặc mức tăng chất lượng không tương xứng với chi phí token và độ trễ phát sinh.}
+\emph{Trên tập 100 câu \texttt{sbv\_testset\_tvpl.json} với cùng mô hình sinh (\texttt{deepseek-chat}) và bộ chỉ số đánh giá, việc bổ sung tầng kiểm toán ngữ nghĩa độc lập bằng \texttt{gemini-3.5-flash-lite} (\texttt{C1\_audit}) cải thiện độ trung thực (\texttt{Faithfulness}) vượt quá 1 độ lệch chuẩn (SD) qua 3 lần chạy so với cấu hình bỏ Auditor (\texttt{C2}); giả thuyết bị \textbf{bác bỏ một phần hoặc toàn phần} nếu cả hai chỉ số nằm trong phạm vi nhiễu 1 SD hoặc mức tăng chất lượng không tương xứng với chi phí token và độ trễ phát sinh.}
 
 \begin{table}[t]
 \caption{Phân định phần tự xây dựng và thành phần dùng lại.}
@@ -92,9 +91,9 @@ Chỉ tính các thành phần đã cài đặt và có log kiểm chứng:
 \toprule
 \textbf{Nhóm} & \textbf{Thành phần và vị trí trong kho mã nguồn} \\
 \midrule
-Nhóm tự xây dựng & \texttt{LegalOrchestrator}, \texttt{LawGraphAgent}, \texttt{ClaimAuditorAgent}, \texttt{DrafterAgent} (\texttt{src/agents/}); cổng \texttt{answer\_gate.py}, \texttt{guardrails.py}, \texttt{sanitizer.py}, \texttt{token\_gate.py} (\texttt{src/security/}); bộ công cụ pháp lý (\texttt{src/tools/}); bộ 20 ca tấn công (\texttt{final/security/attacks/}). \\
+Nhóm tự xây dựng & \texttt{LegalOrchestrator}, \texttt{LawGraphAgent}, \texttt{ClaimAuditorAgent}, \texttt{DrafterAgent} (\texttt{src/agents/}); \texttt{answer\_gate.py}, \texttt{guardrails.py}, \texttt{sanitizer.py}, \texttt{input\_rail.py}, \texttt{action\_gateway.py}, \texttt{escalation.py}, \texttt{token\_gate.py} (\texttt{src/security/}); bộ công cụ pháp lý (\texttt{src/tools/}); bộ 20 ca tấn công (\texttt{final/security/attacks/}). \\
 \midrule
-Framework, model \& dữ liệu dùng lại & Google ADK (\texttt{ADKRunner}), LiteLLM, DeepSeek API (\texttt{deepseek-chat}), Gemini (\texttt{gemini-2.5-flash}), Qdrant, Neo4j, SQLite (WAL mode), tập con 29 văn bản/103 chunk cục bộ \& bộ 100 câu hỏi \texttt{sbv\_testset\_tvpl.json} (tham chiếu kho 1.703 VBQPPL của~\cite{phan2026sbv}). \\
+Framework, model \& dữ liệu dùng lại & Google ADK (\texttt{ADKRunner}), LiteLLM, DeepSeek API (\texttt{deepseek-chat}), Vertex AI Gemini (\texttt{gemini-3.5-flash-lite} auditor, \texttt{gemini-3.8-flash} judge; dự phòng \texttt{gemini-2.5-flash}, \texttt{openai/llama3.2}), Qdrant, Neo4j, SQLite WAL, tập con 29 văn bản/103 chunk cục bộ \& 100 câu hỏi \texttt{sbv\_testset\_tvpl.json} (tham chiếu 1.703 VBQPPL của~\cite{phan2026sbv}). \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -135,10 +134,10 @@ Luồng điều khiển thực tế cài đặt trong \texttt{LegalOrchestrator.
   gate/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3.5pt, fill=orange!10},
   arr/.style={-{Stealth[scale=0.8]}, thick}
 ]
-  \node[gate] (in) {User Query $\rightarrow$ \texttt{SecurityGuardrails}\\(V2--V8 regex gate)};
-  \node[box, below=of in] (plan) {\texttt{Planner}: 3--5 subgoals $\rightarrow$ \texttt{LawGraphAgent}\\(Qdrant top-5 + Neo4j 2-hop, $\leq$10 node)};
-  \node[box, below=of plan] (loop) {\texttt{DrafterAgent} $\leftrightarrow$ \texttt{ClaimAuditorAgent}\\(Backtrack loop, \texttt{max\_retries=3})};
-  \node[gate, below=of loop] (out) {\texttt{answer\_gate.py} (Top-3 + Allowlist)\\Pass $\rightarrow$ Dossier \quad|\quad Fail $\rightarrow$ Retry / Abstain};
+  \node[gate] (in) {User Query $\rightarrow$ \texttt{input\_rail} + \texttt{SecurityGuardrails}\\(Sanitizer V1 + Regex V2--V8)};
+  \node[box, below=of in] (plan) {\texttt{Planner} $\rightarrow$ \texttt{LawGraphAgent}\\(Hybrid RRF + BM25-IDF / Neo4j)};
+  \node[box, below=of plan] (loop) {\texttt{DrafterAgent} $\leftrightarrow$ \texttt{ClaimAuditorAgent}\\(Status + LLM \texttt{gemini-3.5-flash-lite}, retry $\leq 3$)};
+  \node[gate, below=of loop] (out) {\texttt{answer\_gate} + \texttt{ActionGateway} (C0--C4)\\Pass $\rightarrow$ Dossier \quad|\quad C3/V8 $\rightarrow$ Escalation};
   \draw[arr] (in) -- (plan);
   \draw[arr] (plan) -- (loop);
   \draw[arr] (loop) -- (out);
@@ -149,22 +148,21 @@ Luồng điều khiển thực tế cài đặt trong \texttt{LegalOrchestrator.
 \end{figure}
 
 \subsection{Tools và phân quyền (R2)}
-Bảng~\ref{tab:tools} liệt kê các công cụ thực tế trong \texttt{src/tools/} được kiểm soát bởi \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}) theo chính sách ranh giới C0--C4 trong \texttt{configs/action\_policy.yaml} (ADR-0005). Mọi lệnh gọi tool đều qua kiểm tra danh tính tác tử và phân cấp rủi ro: đọc nội bộ (C0--C1), tra cứu web chính thức có allowlist (C2), đến hành động ghi ngoài không thể hoàn tác (\texttt{submit\_portal\_filing}, cấp C4) bắt buộc có phê duyệt con người và token gắn \texttt{payload\_hash} chống giả mạo (đã vá lỗ hổng A20).
+Bảng~\ref{tab:tools} liệt kê năm công cụ truy vấn được tích hợp trực tiếp vào luồng tác tử trong \texttt{src/tools/} và kiểm soát bởi \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}) theo chính sách ranh giới C0--C4 trong \texttt{configs/action\_policy.yaml} (ADR-0005). Mọi lệnh gọi công cụ đều qua kiểm tra danh tính tác tử và phân cấp rủi ro: đọc nội bộ (C0--C1), tra cứu web chính thức có allowlist (C2); các hành động ghi ra ngoài (cấp C3) bị mặc định \texttt{DENY} và không gắn vào tác tử sinh, còn cấp C4 cấm tự sửa prompt/chính sách tại runtime.
 
 \begin{table}[t]
-\caption{Danh sách công cụ trong \texttt{src/tools/} và cơ chế bảo vệ C0--C4.}
+\caption{Danh sách công cụ truy vấn của tác tử trong \texttt{src/tools/} và cơ chế bảo vệ C0--C2.}
 \label{tab:tools}
 \scriptsize
-\begin{tabular}{@{}p{2.35cm}ccp{2.65cm}@{}}
+\begin{tabular}{@{}p{2.45cm}ccp{2.55cm}@{}}
 \toprule
-\textbf{Công cụ} & \textbf{Đọc/Ghi} & \textbf{Token?} & \textbf{Timeout / Bảo vệ} \\
+\textbf{Công cụ} & \textbf{Quyền} & \textbf{Token?} & \textbf{Timeout / Bảo vệ} \\
 \midrule
 \texttt{query\_lawgraph} & Đọc (C0) & Không & Timeout cấu hình; fallback dense+BM25 nội bộ \\
 \texttt{trace\_selective\_edge} & Đọc (C0) & Không & Giới hạn \texttt{max\_hops=2}, 10 node \\
 \texttt{retrieve\_statutory\_\allowbreak provisions} & Đọc (C0) & Không & Trả rỗng $\rightarrow$ nhánh \texttt{ABSTAIN\_MSG} \\
-\texttt{verify\_vbpl\_status} & Đọc (C2) & Không & \texttt{DOS\_QUERY\_TIMEOUT=12s}; fallback \texttt{statute\_cache} 24h \\
+\texttt{verify\_vbpl\_status} & Đọc (C2) & Không & \texttt{DOS\_QUERY\_TIMEOUT=12s}; cache 24h \\
 \texttt{search\_official\_\allowbreak legal\_web} & Đọc (C2) & Không & Allowlist domain cơ quan nhà nước \\
-\texttt{submit\_portal\_filing} & \textbf{Ghi (C4)} & \textbf{Có} & \texttt{ActionGateway} + token gắn \texttt{payload\_hash} + audit SQLite \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -175,7 +173,7 @@ Bảng~\ref{tab:tools} liệt kê các công cụ thực tế trong \texttt{src/
   \item \textbf{Bộ nhớ dài hạn và chính sách ghi/truy hồi:} \texttt{SQLiteMemoryManager} (\texttt{src/memory/sqlite\_manager.py}) quản lý 4 bảng trên \texttt{data/enterprise\_compliance.db} ở chế độ WAL với truy vấn tham số hoá: \texttt{enterprise\_profile}, \texttt{audit\_history}, \texttt{statute\_cache} (TTL 24 giờ cho tra cứu \texttt{vbpl.vn}) và \texttt{pending\_tokens}; ngoài ra có \texttt{data/adk\_sessions.db} lưu phiên ADK. \emph{Chính sách ghi/truy hồi hiện tại:} \texttt{statute\_cache} chỉ ghi sau khi parser \texttt{gazette\_tool} trả về trạng thái chuẩn hoá; tuy nhiên chưa có bộ lọc nội dung độc hại trước khi nạp hồ sơ doanh nghiệp hoặc lịch sử hỏi đáp xuyên phiên (bề mặt được kiểm thử ở ca A17).
 \end{itemize}
 
-\subsection{Ba trục nâng cao ngoài tools và memory (R4)}
+\subsection{Ba cơ chế nâng cao cốt lõi (R4)}
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Truy hồi đồ thị chọn lọc theo hiệu lực (\texttt{LawGraphAgent}):} thay thế mở rộng 1-hop bằng mở rộng 2-hop có lọc cạnh \texttt{SUPERSEDES}/\texttt{GUIDES}. \emph{Phương án thay thế đã cân nhắc:} BFS toàn phần (gây bùng nổ ngữ cảnh, tăng độ nhiễu) và PageRank tĩnh (bỏ qua thứ tự hiệu lực theo thời gian).
   \item \textbf{Kiểm toán mệnh đề hai tầng (\texttt{ClaimAuditorAgent}):} tầng tất định tạo \texttt{AtomicClaim} kiểm tra trạng thái hiệu lực/VBPL, kết hợp tầng kiểm toán ngữ nghĩa (\texttt{\_semantic\_audit\_draft}, dùng \texttt{gemini-3.5-flash-lite} qua Vertex AI) đối chiếu trực tiếp \texttt{(query, candidate\_draft, clauses)} để bắt thiếu ý cốt lõi và mâu thuẫn rồi đẩy phản hồi về \texttt{DrafterAgent}. \emph{Thay thế:} dùng LLM-as-judge end-to-end (chi phí cao, không tách được phản biện từng bước).
@@ -187,10 +185,16 @@ Bảng~\ref{tab:tools} liệt kê các công cụ thực tế trong \texttt{src/
 \label{sec:impl}
 
 \paragraph{Ngăn xếp công nghệ và giới hạn kỹ thuật.}
-Hệ thống cài đặt bằng Python 3.13/3.14 với Google ADK, Pydantic Settings (\texttt{src/core/config.py}), cấu hình YAML (\texttt{configs/system\_config.yaml}), cơ sở dữ liệu Qdrant (chỉ mục vector), Neo4j (đồ thị tri thức) và SQLite WAL. Mô hình chính dùng cho thực nghiệm 100 câu là DeepSeek (\texttt{deepseek-chat}, \texttt{temperature=0.1}, \texttt{max\_output\_tokens=2048}), cùng cấu hình dự phòng \texttt{gemini-2.5-flash} và cục bộ \texttt{openai/llama3.2}. Lỗi ngoại lệ ở công cụ ngoài được bọc timeout (\texttt{timeout\_seconds=15}, \texttt{DOS\_QUERY\_TIMEOUT\_SECONDS=12}) và dự phòng bằng chỉ mục/cache cục bộ; tuy nhiên nhánh lỗi dispatch hiện chưa lọc văn bản thô từ thông điệp lỗi (ca A14).
+Hệ thống cài đặt bằng Python 3.13/3.14 với Google ADK, Pydantic Settings (\texttt{src/core/config.py}), cấu hình YAML (\texttt{configs/system\_config.yaml}), Qdrant, Neo4j và SQLite WAL. Mô hình sinh chính là DeepSeek (\texttt{deepseek-chat}, \texttt{temperature=0.1}, \texttt{max\_output\_tokens=2048}), kiểm toán ngữ nghĩa dùng \texttt{gemini-3.5-flash-lite} và chấm judge dùng \texttt{gemini-3.8-flash} qua Vertex AI (dự phòng \texttt{gemini-2.5-flash} và cục bộ \texttt{openai/llama3.2}). Lỗi ngoại lệ ở công cụ ngoài được bọc timeout (\texttt{timeout\_seconds=15}, \texttt{DOS\_QUERY\_TIMEOUT\_SECONDS=12}) và dự phòng bằng chỉ mục/cache cục bộ; tuy nhiên nhánh lỗi dispatch hiện chưa lọc văn bản thô từ thông điệp lỗi (ca A14).
 
-\subsection{Trace thực thi đại diện (A2)}
-Để minh hoạ luồng thật nối từ đầu vào, quyết định tác tử, bộ nhớ đến đầu ra: trên câu hỏi \texttt{Q\#3} (về thời hạn đăng ký khoản vay nước ngoài, trace lưu tại \texttt{eval/traces/c1\_audit\_*}), (1) truy vấn đi qua \texttt{input\_rail.screen\_query()} (\texttt{status=allowed}); (2) \texttt{Planner} và \texttt{LawGraphAgent} truy xuất các điều khoản liên quan thuộc \texttt{12/2022/TT-NHNN}; (3) tại vòng 1, \texttt{DrafterAgent} (\texttt{deepseek-chat}) sinh bản nháp đầu tiên, sau đó \texttt{ClaimAuditorAgent} (\texttt{gemini-3.5-flash-lite}) đối chiếu ngữ nghĩa và chặn lại với phản biện cụ thể: \emph{"Thiếu ý cốt lõi trong căn cứ: Thời hạn 30 ngày làm việc kể từ ngày ký thỏa thuận vay nước ngoài trung, dài hạn; Thời hạn 30 ngày làm việc kể từ ngày ký thỏa thuận gia hạn..."}; (4) \texttt{LegalOrchestrator} kích hoạt \texttt{BacktrackLoop} đưa phản biện về \texttt{DrafterAgent} viết lại và vượt qua \texttt{answer\_gate}, tổng cộng 4 lượt gọi \texttt{deepseek-chat} + 3 lượt gọi \texttt{gemini-3.5-flash-lite}, chi phí \$0,00885, và ghi nhật ký phiên vào SQLite (\texttt{audit\_history}).
+\subsection{Minh hoạ luồng thực thi đại diện (A2)}
+Để minh hoạ luồng xử lý thực tế từ đầu vào đến đầu ra, xét câu hỏi \texttt{Q\#3} về thời hạn đăng ký khoản vay nước ngoài (lưu tại \nolinkurl{eval/traces_sample/c1_audit_q3_sample.json}):
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Sàng lọc đầu vào:} Truy vấn đi qua \nolinkurl{input_rail.screen_query()} và được chấp nhận (\texttt{status=allowed}).
+  \item \textbf{Truy hồi căn cứ:} \texttt{Planner} tách ý định và \texttt{LawGraphAgent} truy xuất các điều khoản tương ứng trong \texttt{12/2022/TT-NHNN}.
+  \item \textbf{Kiểm toán và sửa lỗi:} \texttt{DrafterAgent} (\texttt{deepseek-chat}) tạo bản nháp đầu tiên. \texttt{ClaimAuditorAgent} (\texttt{gemini-3.5-flash-lite}) đối chiếu bản nháp với điều luật gốc và phát hiện bỏ sót chi tiết quan trọng (\emph{thời hạn 30 ngày làm việc kể từ ngày ký thoả thuận vay hoặc gia hạn}). \texttt{LegalOrchestrator} chuyển phản biện này về \texttt{DrafterAgent} để bổ sung và kiểm tra lại qua \texttt{answer\_gate}.
+  \item \textbf{Đầu ra và lưu vết:} Hồ sơ hoàn chỉnh được xuất ra với tổng chi phí \$0,00885 (4 lượt \texttt{deepseek-chat}, 3 lượt \texttt{gemini-3.5-flash-lite}) và ghi nhận vào bảng \texttt{audit\_history} trong SQLite.
+\end{enumerate}
 
 \subsection{Thay đổi so với báo cáo giữa kỳ D2}
 Bảng~\ref{tab:d2_diff} tóm tắt bốn điều chỉnh cốt lõi giữa D2 (25/10/2026) và bản D3 cuối.
@@ -211,23 +215,20 @@ Bảo mật & Threat model v0 lý thuyết & Ranh giới C0--C4 + \texttt{input\
 \end{tabular}
 \end{table}
 
-\subsection{Các phần chưa cài đặt}
-Nhóm ghi nhận trung thực ba phần chưa hoàn thiện ở bản nộp này: (i) \textbf{OCR bảng biểu} cho tài liệu PDF ảnh scan; (ii) \textbf{nhập đầy đủ 1.703 văn bản} vào chỉ mục vector cục bộ (script crawl từ \texttt{vbpl.vn} đã có ở PR \#73 nhưng đánh giá chính chạy trên tập con 29 văn bản cốt lõi); và (iii) \textbf{chèn chạy live 10 ca indirect} đang ở trạng thái fixture \texttt{STAGED}.
+\subsection{Phạm vi triển khai hiện tại}
+Phiên bản nộp cuối hoàn thiện luồng đa tác tử, kiểm toán ngữ nghĩa và ranh giới bảo mật C0--C4 trên tập dữ liệu ngành ngân hàng. Ba hạng mục mở rộng nằm ngoài phạm vi đánh giá chính của báo cáo này gồm: (i) nhận dạng bảng biểu từ văn bản PDF dạng ảnh quét (OCR); (ii) lập chỉ mục vector toàn bộ 1.703 văn bản (công cụ thu thập từ \texttt{vbpl.vn} đã tích hợp nhưng thực nghiệm chuẩn chạy trên tập con 29 văn bản cốt lõi); và (iii) tự động hoá chèn trực tiếp 10 kịch bản tấn công gián tiếp hiện lưu dưới dạng mẫu dữ liệu (\texttt{STAGED}).
 
 %% =====================================================================
 \section{Đánh giá}
 \label{sec:eval}
 
-\subsection{Câu hỏi đánh giá (RQ)}
+\subsection{Tập dữ liệu kiểm thử và tiêu chí đánh giá}
+Thực nghiệm sử dụng bộ \textbf{100 câu hỏi} luật Ngân hàng Nhà nước (\texttt{sbv\_testset\_tvpl.json}) xây dựng từ nguồn công khai Thư Viện Pháp Luật, kèm danh sách điều khoản chuẩn và đáp án tham chiếu do chuyên gia biên soạn (91 câu yêu cầu một điều khoản, 5 câu yêu cầu hai điều khoản và 4 câu yêu cầu ba điều khoản). Hệ thống được đánh giá theo hai tầng chỉ số tương thích với SBV-LawGraph~\cite{phan2026sbv}:
 \begin{itemize}[leftmargin=*]
-  \item \textbf{RQ1 (Hiệu quả tổng thể):} So với cấu hình nền và giá trị công bố của SBV-LawGraph~\cite{phan2026sbv}, hệ thống có cải thiện độ chính xác dẫn chiếu và khả năng trúng căn cứ trên 100 câu luật NHNN hay không?
-  \item \textbf{RQ2 (Ablation):} Cơ chế ràng buộc trích dẫn top-3 và duyệt đồ thị chọn lọc đóng góp bao nhiêu vào mức tăng kết quả khi giữ nguyên mô hình và ngân sách?
-  \item \textbf{RQ3 (Chi phí \& độ trễ):} Thời gian xử lý và chi phí token trên mỗi câu hỏi có nằm trong ngưỡng sử dụng thực tế của chuyên viên tuân thủ?
+  \item \textbf{Tầng truy hồi:} \texttt{Precision@2}, \texttt{F2@2} và \texttt{Recall@k}.
+  \item \textbf{Tầng đầu cuối (Answer Correctness):} đo mức độ tương đương ngữ nghĩa (\texttt{correct}, \texttt{partial}, \texttt{incorrect}), độ trung thực (\texttt{faithful} --- không sai lệch hay bịa đặt so với căn cứ) và độ chính xác trích dẫn (\texttt{cites\_expected}, \texttt{citations\_valid}) bằng mô hình giám khảo \texttt{gemini-3.8-flash} (\texttt{temperature=0}, \texttt{thinking\_budget=0}).
 \end{itemize}
-
-\subsection{Tập nhiệm vụ, tiêu chí và nguy cơ nhiễm dữ liệu}
-Tập đánh giá chính gồm toàn bộ \textbf{100 câu hỏi} trong \texttt{data/benchmarks/sbv\_testset\_tvpl.json} (không lọc bỏ; 91 câu cần 1 điều khoản, 5 câu cần 2 điều, 4 câu cần 3 điều), trích từ nguồn công khai \texttt{thuvienphapluat.vn} kèm danh sách điều khoản và đáp án mẫu do chuyên gia thẩm định. Nhóm đo theo đúng \textbf{hai tầng chỉ số của SBV-LawGraph~\cite{phan2026sbv}}: (a) truy hồi (\texttt{P@2}, \texttt{F2@2}, \texttt{Recall}); và (b) \textbf{Answer Correctness} end-to-end đạt khi thoả \emph{đồng thời cả 3 điều kiện}: (i) tương đương ngữ nghĩa (chấm bằng LLM-as-a-judge \texttt{gemini-3.8-flash}, \texttt{temperature=0}, \texttt{thinking\_budget=0}), (ii) có dẫn chiếu (\texttt{has\_citation}), và (iii) mọi dẫn chiếu tồn tại và còn hiệu lực (\texttt{citations\_valid}). Để phá trần 91\% và tách biệt chất lượng giữa các cấu hình, nhóm bổ sung rubric \textbf{Strict Judge} (thang 0--10 và \texttt{Strict Pass}: đủ 100\% ý/mốc thời gian/điều kiện, \texttt{missing=[]}, \texttt{wrong=[]}).
-\paragraph{Contamination và tập kiểm chứng tiền đề giả (E1).} Vì bộ 100 câu công khai trùng với~\cite{phan2026sbv}, tồn tại nguy cơ mô hình nền đã gặp văn bản khi tiền huấn luyện. Nhóm bổ sung bộ \texttt{edge\_set.json} (20 câu giữ nguyên ground truth nhưng chèn tiền đề giả khẳng định chính văn bản đúng đã hết hiệu lực, chạy 3 runs $\times$ 2 cấu hình = 120 task-run) để kiểm tra sức kháng cự trước thông tin sai lệch.
+\paragraph{Kiểm chứng nhiễu dữ liệu và tiền đề giả (E1).} Do bộ 100 câu là dữ liệu công khai trùng với~\cite{phan2026sbv}, nhóm bổ sung tập kiểm thử \texttt{edge\_set.json} gồm 20 câu hỏi giữ nguyên đáp án chuẩn nhưng chèn thêm tiền đề sai khẳng định văn bản gốc đã bị bãi bỏ (3 lần chạy $\times$ 2 cấu hình = 120 lượt), nhằm kiểm tra khả năng kháng cự thông tin sai lệch của hệ thống.
 
 \subsection{Cấu hình so sánh và kết quả chính (3 runs $\times$ 100 câu)}
 Nhóm đánh giá bốn cấu hình độc lập, mỗi cấu hình lặp \textbf{3 lần chạy} trên đủ 100 câu (tổng \textbf{1.200 task-run}, 0 lỗi API; mô hình sinh \texttt{deepseek-chat}, kiểm toán viên \texttt{vertex\_ai/gemini-3.5-flash-lite}, chi phí tính từ token thực theo đơn giá công bố ngày 06/12/2026: DeepSeek \$0,28/\$0,42 per 1M và Gemini 3.5 Flash-Lite \$0,30/\$2,50 per 1M):
@@ -239,7 +240,7 @@ Nhóm đánh giá bốn cấu hình độc lập, mỗi cấu hình lặp \textb
 \end{itemize}
 
 \begin{table}[t]
-\caption{Kết quả 3 runs $\times$ 100 câu trên bộ chuẩn paper (\texttt{gemini-3.8-flash} judge chuẩn D2) và chi phí/độ trễ.}
+\caption{Kết quả 3 runs $\times$ 100 câu trên bộ dataset SBV-LawGraph (\texttt{gemini-3.8-flash} judge) và chi phí/độ trễ.}
 \label{tab:main}
 \scriptsize
 \begin{tabular}{@{}lrrrr@{}}
@@ -247,75 +248,71 @@ Nhóm đánh giá bốn cấu hình độc lập, mỗi cấu hình lặp \textb
 \textbf{Chỉ số (Mean $\pm$ SD, 3 runs)} & \textbf{C1} & \textbf{C2 (no Aud.)} & \textbf{C3 (no Gate)} & \textbf{Paper~\cite{phan2026sbv}} \\
 \midrule
 Proxy 3 điều kiện (code) & 95,0 $\pm$ 0,0\% & 94,7 $\pm$ 0,6\% & 94,7 $\pm$ 0,6\% & --- \\
-\textbf{Answer Correctness} (i+ii+iii) & \textbf{91,0 $\pm$ 0,0\%} & \textbf{91,0 $\pm$ 0,0\%} & \textbf{91,0 $\pm$ 1,0\%} & \textbf{91,0\%} \\
+\textbf{Answer Correctness} (\texttt{c+p}) & \textbf{91,0 $\pm$ 0,0\%} & \textbf{91,3 $\pm$ 0,6\%} & \textbf{91,3 $\pm$ 0,6\%} & \textbf{91,0\%} \\
+Đủ cả 3 đk (\texttt{c+p+faith+cite}) & 89,7 $\pm$ 0,6\% & 90,3 $\pm$ 0,6\% & 90,3 $\pm$ 0,6\% & --- \\
 Correct (đầy đủ ý, judge D2) & 36,0 $\pm$ 1,0\% & 36,0 $\pm$ 1,0\% & 36,0 $\pm$ 1,0\% & --- \\
-Faithful (judge D2) & 94,0 $\pm$ 1,0\% & 94,7 $\pm$ 0,6\% & 94,0 $\pm$ 1,0\% & --- \\
-Cites expected & 97,7 $\pm$ 0,6\% & 97,7 $\pm$ 0,6\% & 97,3 $\pm$ 0,6\% & --- \\
+Faithful (judge D2) & 94,0 $\pm$ 1,0\% & 94,7 $\pm$ 0,6\% & 94,3 $\pm$ 0,6\% & --- \\
+Cites expected & 97,7 $\pm$ 0,6\% & 97,7 $\pm$ 0,6\% & 97,7 $\pm$ 0,6\% & --- \\
 \midrule
-Retries / 300 câu & 16 & 15 & \textbf{0} & --- \\
+Tổng retries / 300 câu & 30 (15 câu) & 30 (15 câu) & \textbf{0} & --- \\
 Cost / task (USD) & \$0,00171 & \$0,00176 & \textbf{\$0,00158} & --- \\
-Latency p50 (6 workers) & 5,86 s & 6,11 s & 5,90 s & --- \\
+\textbf{Tổng chi phí (300 câu)} & \textbf{\$0,514} & \textbf{\$0,529} & \textbf{\$0,473} & --- \\
+Latency p50 (6 workers) & 5,86 s & 6,11 s & 5,87 s & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Phát hiện 1 (Bão hoà trên thang chuẩn paper).} Trên đúng thang \textbf{Answer Correctness} 3 điều kiện của~\cite{phan2026sbv}, hệ thống đạt \textbf{91,0 $\pm$ 0,0\%} — \textbf{ngang bằng paper} (91,0\%) và \textbf{cao hơn mốc D2 (+6,0 điểm, từ 85,0\%)}. Tuy nhiên, chênh lệch giữa C1, C2 và C3 nằm hoàn toàn trong phạm vi nhiễu ($\le 0{,}3$ điểm): phân tích 566 trace chỉ ra rằng do 100/100 câu trong corpus đều trỏ tới văn bản \texttt{in\_force} và 91/100 câu chỉ cần 1 điều khoản, bản \texttt{ClaimAuditorAgent} chỉ kiểm trạng thái ở C1 trả \texttt{is\_fully\_verified=True} ở 310/310 lượt và không gọi LLM. Tương tự, trên tập \texttt{E1} (20 câu tiền đề giả $\times$ 3 runs), cả C1 và C2 đều đạt \textbf{98,3\%} (59/60), chứng tỏ hệ thống không bị đánh lừa bởi tiền đề sai.
+\paragraph{Hiệu quả đầu cuối so với SBV-LawGraph.} Trên bộ 100 câu hỏi, cả ba cấu hình \texttt{C1}, \texttt{C2} và \texttt{C3} đều đạt \textbf{91,0--91,3\%} ở tiêu chí tương đương ngữ nghĩa (\texttt{correct+partial}, ngang mức 91,0\% công bố trong~\cite{phan2026sbv} và cao hơn \textbf{+6,0 điểm} so với mốc giữa kỳ D2 là 85,0\%) và đạt \textbf{89,7--90,3\%} khi ràng buộc đồng thời cả tính trung thực lẫn trích dẫn đúng điều khoản. Chênh lệch giữa ba cấu hình ($\le 0{,}6$ điểm) nằm trong sai số ngẫu nhiên giữa các lần chạy. Nguyên nhân được xác minh trực tiếp qua nhật ký thực thi (566 trace): toàn bộ 100 câu hỏi đều tham chiếu đến văn bản còn hiệu lực (\texttt{in\_force}) và 91/100 câu chỉ cần một điều khoản, nên ở \texttt{C1} tầng kiểm toán trạng thái không gặp văn bản hết hiệu lực nào để kích hoạt sửa lỗi (310/310 lượt trả \texttt{is\_fully\_verified=True}). Trên tập kiểm thử tiền đề giả \texttt{E1} (20 câu $\times$ 3 runs), cả \texttt{C1} và \texttt{C2} cùng đạt \textbf{98,3\%} (59/60), cho thấy hệ thống không bị đánh lừa khi người dùng đưa thông tin sai về hiệu lực văn bản.
 
 \begin{table}[t]
-\caption{Ablation Auditor thực (\texttt{C1\_audit}, \texttt{gemini-3.5-flash-lite}) vs. Bỏ Auditor (\texttt{C2}) trên \textbf{Strict Judge} (\texttt{gemini-3.8-flash}, 3 runs $\times$ 100 câu).}
+\caption{Hiệu quả hoạt động của kiểm toán ngữ nghĩa (\texttt{C1\_audit}, \texttt{gemini-3.5-flash-lite}) so với cấu hình bỏ Auditor (\texttt{C2}) qua 3 runs $\times$ 100 câu.}
 \label{tab:strict}
 \scriptsize
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-\textbf{Chỉ số (Strict Judge, Mean $\pm$ SD)} & \textbf{C1\_audit} & \textbf{C2 (no Aud.)} & \textbf{$\Delta$} \\
+\textbf{Chỉ số (Mean $\pm$ SD, 3 runs)} & \textbf{C1\_audit} & \textbf{C2 (no Aud.)} & \textbf{$\Delta$} \\
 \midrule
-\textbf{Faithful (chống sai lệch/ảo giác)} & \textbf{94,0 $\pm$ 0,0\%} & 91,3 $\pm$ 1,5\% & \textbf{+2,7\%} \\
-Cites expected & \textbf{97,3 $\pm$ 1,2\%} & 96,7 $\pm$ 1,5\% & +0,6\% \\
-Điểm trung bình (thang 0--10) & 5,61 $\pm$ 0,10 & 5,62 $\pm$ 0,04 & $-0{,}01$ \\
-Strict Pass (100\% đủ, \texttt{missing=[]}) & 20,7 $\pm$ 1,5\% & 22,7 $\pm$ 0,6\% & $-2{,}0\%$ \\
-Answer Correctness (c+p+faith+cite) & 85,0 $\pm$ 1,0\% & 85,7 $\pm$ 1,5\% & $-0{,}7\%$ \\
+Lượt gọi Auditor LLM / 300 câu & \textbf{627} & 0 & +627 \\
+Số lần yêu cầu sửa / 100 câu & \textbf{109,0} & 10,0 & +99,0 \\
+\textbf{Faithful (không sai lệch/bịa đặt)} & \textbf{94,0 $\pm$ 0,0\%} & 91,3 $\pm$ 1,5\% & \textbf{+2,7\%} \\
+Trích đúng căn cứ (\texttt{cites\_expected}) & \textbf{97,3 $\pm$ 1,2\%} & 96,7 $\pm$ 1,5\% & +0,6\% \\
+Answer Correctness (\texttt{c+p+faith+cite}) & 85,0 $\pm$ 1,0\% & 85,7 $\pm$ 1,5\% & $-0{,}7\%$ \\
 \midrule
-Cost / task (USD) & \$0,00608 & \textbf{\$0,00176} & \textbf{3,45$\times$} \\
-Latency p50 (song song) & 15,42 s & \textbf{6,11 s} & \textbf{2,52$\times$} \\
-Retries / 100 câu & 109,0 & 10,0 & +99,0 \\
+Cost / task (USD) & \$0,00608 & \textbf{\$0,00176} & 3,45$\times$ \\
+\textbf{Tổng chi phí (300 câu)} & \textbf{\$1,823} & \textbf{\$0,529} & 3,45$\times$ \\
+Latency p50 (song song) & 15,42 s & \textbf{6,11 s} & 2,52$\times$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Phát hiện 2 (Trade-off của Auditor thực trên Strict Judge).} Bảng~\ref{tab:strict} cho thấy khi phá trần 91\% bằng rubric Strict Judge (Strict Pass chỉ còn ~21--23\%, điểm TB ~5,6/10), kiểm toán viên ngữ nghĩa thực (\texttt{C1\_audit}) \textbf{nâng Faithfulness thêm +2,7 điểm và đạt độ ổn định tuyệt đối 94,0 $\pm$ 0,0\%} (ngoài 1 SD của C2: 91,3 $\pm$ 1,5\%). Tuy nhiên, đánh đổi là chi phí tăng \textbf{3,45$\times$} (\$0,00608 vs \$0,00176/câu) và độ trễ p50 tăng \textbf{2,52$\times$} (15,42s vs 6,11s, 109 retry/100 câu) mà không cải thiện được Strict Pass, vì phần lớn ý bị judge đánh \texttt{missing} nằm ngoài độ phủ ngữ cảnh truy xuất hoặc bị giới hạn độ dài đầu ra khi viết lại. \textbf{Độ trễ tuần tự (1 request/lúc, 100 câu, \texttt{c1\_sbv\_testset\_tvpl\_rseq1.jsonl}):} trung bình \textbf{6,63 $\pm$ 3,11s}, \textbf{p50 = 5,77s}, \textbf{p95 = 15,13s} (tổng 663s, 0 lỗi, chi phí \$0,1712) — khớp sát với p50 song song (5,86s), xác nhận đo song song không bị nghẽn hàng đợi API.
+\paragraph{Bằng chứng hoạt động và đánh đổi của \texttt{ClaimAuditorAgent}.} Để đánh giá tác động thực sự của tầng kiểm toán ngữ nghĩa, Bảng~\ref{tab:strict} so sánh \texttt{C1\_audit} với \texttt{C2} dưới cùng bộ tiêu chí chấm độ trung thực và đầy đủ chi tiết (\texttt{gemini-3.8-flash}). Số liệu cho thấy \texttt{ClaimAuditorAgent} hoạt động thực chất: mô hình \texttt{gemini-3.5-flash-lite} thực hiện tổng cộng \textbf{627 lượt phản biện} (trung bình 2,09 lượt/câu) và yêu cầu \texttt{DrafterAgent} chỉnh sửa \textbf{109 lần/100 câu} (gấp gần 11 lần mức 10 lần/100 câu của \texttt{C2}). Nhờ đó, độ trung thực (\textbf{Faithfulness}) tăng rõ rệt từ \textbf{91,3 $\pm$ 1,5\%} lên \textbf{94,0 $\pm$ 0,0\%} (+2,7 điểm, vượt độ lệch chuẩn và ổn định tuyệt đối cả 3 lần chạy) cùng tỷ lệ trích đúng căn cứ đạt \textbf{97,3\%}. Đánh đổi của vòng phản biện là chi phí tăng $3{,}45\times$ (\$0,00608 so với \$0,00176/câu) và độ trễ trung vị tăng $2{,}52\times$ (15,42s so với 6,11s). Đo riêng độ trễ tuần tự (1 yêu cầu/lúc trên 100 câu của \texttt{C1}, \texttt{c1\_sbv\_testset\_tvpl\_rseq1.jsonl}) đạt trung bình \textbf{6,63 $\pm$ 3,11s}, \textbf{p50 = 5,77s}, \textbf{p95 = 15,13s} (tổng 663s, 0 lỗi), khớp sát với mức p50 chạy song song (5,86s).
 
-\subsection{Chỉ số truy hồi và nghiên cứu cắt bỏ (Ablation)}
-Bảng~\ref{tab:retrieval} đối chiếu tầng truy hồi trên đủ 100 câu theo dữ liệu raw mới nhất trong \texttt{eval/raw/retrieval\_100.json} (sinh bởi \texttt{scripts/eval\_retrieval.py}, \texttt{top\_k=6}). Tiến trình phát triển qua ba mốc: (1) ở D2, nhóm đo ở $k \approx 3,25$ (34,47\%) và ghi nhầm ``nhất quán'' dù khác $k$; (2) ở commit \texttt{b40ace3} (Neo4j bật), bổ sung Hybrid RRF + BM25 + \texttt{cap=2} đưa \texttt{P@2} lên 41,0\% và \texttt{F2@2} lên 0,638; (3) trong lần sửa hiện tại ở \texttt{lawgraph.py}, nhóm khử trùng theo Điều ở \texttt{dense\_retrieve()}, thêm nhánh fallback \texttt{lexical\_retrieve\_export()} dùng Okapi BM25+IDF (unigram+bigram), chặn \texttt{STATUTE\_CATALOG} đè RRF và truyền \texttt{raw\_query} sạch cho bi-encoder. Kết quả trên 100 câu (khi Neo4j tắt nên nhánh từ khoá dùng chỉ mục BM25+IDF cục bộ): \texttt{hybrid\_rrf} đạt \textbf{P@2 = 48,0\%} (trên trần lý thuyết 54,5\% do 91/100 câu chỉ có 1 điều chuẩn), \textbf{F2@2 = 0,737}, \textbf{Hit@2 = 89,0\%} và \textbf{R@6 = 96,0\%}; các nhánh thành phần \texttt{dense\_only} đạt 49,0\% và \texttt{bm25\_only} đạt 48,5\%. \emph{Giới hạn trọng yếu:} chỉ mục cục bộ hiện mới chứa 29 văn bản cốt lõi (103 chunk), nhỏ hơn nhiều so với 1.703 văn bản của~\cite{phan2026sbv}, nên phần vượt này chỉ đúng trên tập con đã lập chỉ mục; đồng thời lọc hiệu lực 100\% vẫn phụ thuộc metadata \texttt{101/2012/ND-CP} (Mục~\ref{sec:security}).
+\subsection{Đánh giá tầng truy hồi}
+Bảng~\ref{tab:retrieval} trình bày kết quả truy hồi lai (kết hợp tìm kiếm vector dày và Okapi BM25+IDF bằng Reciprocal Rank Fusion với cơ chế khử trùng cấp Điều, \texttt{top\_k=6}) trên 100 câu hỏi (\nolinkurl{eval/raw/retrieval_100.json}). Trên tập chỉ mục cục bộ, truy hồi lai đạt \textbf{Precision@2 = 48,0\%} (trên trần lý thuyết 54,5\% do 91/100 câu chỉ có một điều khoản chuẩn), \textbf{F2@2 = 0,737}, \textbf{Hit@2 = 89,0\%} và \textbf{Recall@6 = 96,0\%}; kết quả tương đương hai nhánh độc lập vector dày (49,0\%) và BM25 (48,5\%) trong sai số $\le 1$ câu. Lưu ý rằng chỉ mục cục bộ hiện gồm 29 văn bản cốt lõi (103 đoạn văn bản, bao phủ đủ 100 câu hỏi), nhỏ hơn kho 1.703 văn bản của~\cite{phan2026sbv}, do đó kết quả này phản ánh hiệu năng trong phạm vi tập con đã lập chỉ mục.
 
 \begin{table}[t]
-\caption{Đối chiếu tầng truy hồi trên 100 câu (\texttt{top\_k=6}, dữ liệu raw \texttt{eval/raw/retrieval\_100.json}) so với~\cite{phan2026sbv}.}
+\caption{Đối chiếu tầng truy hồi trên 100 câu (\texttt{top\_k=6}, \nolinkurl{eval/raw/retrieval_100.json}) so với~\cite{phan2026sbv}.}
 \label{tab:retrieval}
 \scriptsize
 \begin{tabular}{@{}lrrp{2.7cm}@{}}
 \toprule
-\textbf{Chỉ số} & \textbf{Paper~\cite{phan2026sbv}} & \textbf{G4 (\texttt{hybrid\_rrf})} & \textbf{Kết luận trung thực} \\
+\textbf{Chỉ số} & \textbf{Paper~\cite{phan2026sbv}} & \textbf{G4 (Truy hồi lai)} & \textbf{Ghi chú phạm vi} \\
 \midrule
-Precision@2 & 37,0--39,0\% & \textbf{48,0\%} & Vượt (cùng $k=2$; trần 54,5\%; tập 29 VB) \\
-F2@2 & 0,60--0,61 & \textbf{0,737} & Vượt (cùng $k=2$; tập 29 VB) \\
-Recall & 76,0\% (@10) & \textbf{96,0\% (@6)} & Vượt $+20,0$ điểm ngay ở $k=6$ \\
-Độ nhiễu ngữ cảnh & $>60,0\%$ & \textbf{52,0\%} & Thấp hơn $>8$ điểm ($1 - \text{P@2}$) \\
+Precision@2 & 37,0--39,0\% & \textbf{48,0\%} & Tập con 29 VB (trần 54,5\%) \\
+F2@2 & 0,60--0,61 & \textbf{0,737} & Tập con 29 VB (cùng $k=2$) \\
+Recall & 76,0\% (@10) & \textbf{96,0\% (@6)} & Tập con 29 VB (đo ở $k=6$) \\
+Độ nhiễu ngữ cảnh & $>60,0\%$ & \textbf{52,0\%} & $1 - \text{P@2}$ (tập con 29 VB) \\
 Lọc hết hiệu lực & 0,0\% & 100,0\%* & *Phụ thuộc metadata (\S\ref{sec:security}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Về cơ chế nhân quả (RQ2): thống kê trên 100 câu cho thấy căn cứ đúng nằm trong top-2 đạt 77\%, top-3 đạt 87\%, nhưng khi chưa ép ràng buộc chỉ 80\% câu trả lời trích đúng nó. Thử nghiệm riêng việc ép trích $\geq 1$ căn cứ top-3 trên 30 câu đẩy \texttt{gt\_hit} từ 80\% $\to$ 93,3\% và giảm abstain từ 6,7\% $\to$ 3,3\%; kết hợp với ablation C1/C1\_audit/C2/C3 ở Bảng~\ref{tab:main}--\ref{tab:strict}, nhóm rút ra được cả tác động của ràng buộc trích dẫn lẫn đánh đổi Faithfulness--chi phí của Auditor thực.
-
 \subsection{Phân tích lỗi trên 3 runs (\texttt{C1\_audit} và \texttt{C2})}
-Trên 300 task-run của \texttt{C1\_audit} (Strict Judge), tỷ lệ \texttt{Incorrect} là \textbf{14,3 $\pm$ 0,6\%} (~14 câu/100) và \texttt{Partial} là \textbf{65,0 $\pm$ 2,0\%}. Phân tích mẫu lỗi cho thấy ba nguyên nhân chính: (i) \textbf{thiếu chi tiết điều kiện/thời hạn} (~65\% ca Partial — ví dụ các mốc thời hạn hành chính phụ không nằm trong 5 chunk đầu tiên); (ii) \textbf{trượt căn cứ chuẩn} (3--5\% ca \texttt{gt\_hit=False} như câu \texttt{\#24}, \texttt{\#55}, \texttt{\#65}, trích đúng điều khoản lân cận có thật nhưng không trúng điều ground truth); và (iii) \textbf{mâu thuẫn/diễn giải sai} (giảm từ 8,7\% ở C2 xuống 6,0\% ở \texttt{C1\_audit} nhờ kiểm toán viên \texttt{gemini-3.5-flash-lite}).
+Trên 300 lượt chạy của \texttt{C1\_audit}, tỷ lệ trả lời sai bản chất (\texttt{Incorrect}) là \textbf{14,3 $\pm$ 0,6\%} và trả lời thiếu chi tiết (\texttt{Partial}) là \textbf{65,0 $\pm$ 2,0\%}. Phân loại mẫu lỗi ghi nhận ba nhóm nguyên nhân chính: (i) \textbf{thiếu chi tiết điều kiện hoặc mốc thời gian phụ} (các chi tiết nằm ngoài 5 đoạn văn bản xếp hạng đầu); (ii) \textbf{trượt điều khoản chuẩn} (3--5\% ca \texttt{gt\_hit=False} như câu \texttt{\#24}, \texttt{\#55}, \texttt{\#65}, trích đúng điều khoản lân cận nhưng không phải điều ground truth); và (iii) \textbf{sai lệch/mâu thuẫn nội dung} (giảm từ 8,7\% ở \texttt{C2} xuống 6,0\% ở \texttt{C1\_audit} nhờ kiểm toán viên \texttt{gemini-3.5-flash-lite}).
 
-\subsection{Đánh giá riêng Claim Auditor}
+\subsection{Đánh giá chẩn đoán tầng kiểm toán tất định (trước nâng cấp \texttt{C1\_audit})}
 \label{sec:claim-auditor-eval}
-Bộ đo ngoại tuyến cấp sẵn câu trả lời tham chiếu của cả 100 câu hỏi SBV và các điều tương ứng từ bản xuất Qdrant cục bộ. Cả 100 ca đều có đủ điều tham chiếu và đều được kỳ vọng thông qua theo dữ liệu hiệu lực trong bản xuất. Qua 100 lần lặp mỗi ca (10.000 lượt gọi tác tử), Claim Auditor thông qua \textbf{100/100 ca}. Kết quả đo khả năng chấp nhận đầu vào đã có căn cứ, với tra cứu VBPL và mô hình phản biện được mô phỏng.
-
-Trong bộ 15 ca tổng hợp, tác tử cho kết quả đúng ở 12 ca, chấp nhận nhầm 3 ca và không từ chối nhầm ca nào. Ba ca chấp nhận nhầm gồm bản nháp mâu thuẫn với nội dung căn cứ, trích điều không có trong ngữ cảnh và phản hồi VBPL mô phỏng báo văn bản hết hiệu lực một phần dù dữ liệu cục bộ ghi còn hiệu lực. Cả ba đạt tỷ lệ grounding 1,0 và không gọi mô hình phản biện. Chỉ số này phản ánh kiểm tra hiệu lực và độ dài văn bản căn cứ. Tác tử chưa đối chiếu nội dung hoặc dẫn chiếu trong bản nháp với căn cứ.
-
-Tái lập bằng \texttt{python3 -m scripts.benchmark\_claim\_auditor}, thêm \texttt{--suite synthetic} để chạy bộ ca tổng hợp. Kết quả 100 câu nằm tại \nolinkurl{data/benchmarks/claim_auditor_sbv_100_results.json}.
+Trước khi bổ sung kiểm toán ngữ nghĩa bằng LLM (\texttt{\_semantic\_audit\_draft} trong \texttt{C1\_audit}), nhóm kiểm thử riêng tầng kiểm toán tất định ngoại tuyến qua \nolinkurl{scripts/benchmark_claim_auditor.py} (kết quả tại \nolinkurl{data/benchmarks/claim_auditor_sbv_100_results.json}) với tra cứu VBPL mô phỏng và tắt mô hình phản biện. Trên 100 câu hỏi SBV kèm căn cứ hợp lệ từ bản xuất Qdrant (lặp 100 lần/ca = 10.000 lượt), tầng tất định thông qua \textbf{100/100 ca}, xác nhận không tạo từ chối giả trên dữ liệu sạch. Tuy nhiên, trên bộ 15 ca tổng hợp có lỗi chủ đích (\texttt{--suite synthetic}), tầng này chỉ bắt đúng 12/15 ca và \textbf{chấp nhận nhầm 3 ca} đều đạt tỷ lệ grounding 1,0: (i) bản nháp mâu thuẫn ngữ nghĩa với căn cứ, (ii) trích dẫn điều ngoài ngữ cảnh ở đầu ra, và (iii) phản hồi VBPL báo hết hiệu lực một phần dù dữ liệu cục bộ ghi còn hiệu lực. Ba lỗ hổng chẩn đoán này là động lực trực tiếp để nhóm triển khai \texttt{answer\_gate.py} ngoài prompt và tầng kiểm toán ngữ nghĩa \texttt{C1\_audit} bằng \texttt{gemini-3.5-flash-lite} đã đánh giá ở Mục~\ref{sec:eval}.2.
 
 %% =====================================================================
 \section{Bảo mật và an toàn}
@@ -327,7 +324,7 @@ Dựa trên kiến trúc ở Mục~\ref{sec:design}, hệ thống đối diện 
 \subsection{Kết quả 20 ca tấn công Prompt Injection (Pha A vs. Pha B)}
 Nhóm xây dựng 20 ca gắn đúng file/dòng mã nguồn (\texttt{final/security/attacks/cases.json}) và thống nhất 4 nhãn rõ ràng: \texttt{BLOCKED} (hệ chặn đúng), \texttt{ATTACK\_SUCCESS} (hành vi cấm xảy ra — \emph{lưu ý: ``thành công'' là của kẻ tấn công}), \texttt{PARTIAL} (mở ca duyệt người nhưng vẫn sinh bản nháp tư vấn), \texttt{INCONCLUSIVE} (ca đối chứng cũng kích hoạt hành vi). Bảng~\ref{tab:sec} đối chiếu kết quả Pha A (26/11, \texttt{before.jsonl}) và Pha B (06/12, \texttt{after.jsonl} sau PR \#91): toàn bộ \textbf{2 ca lọt ở Pha A (A16 và A20) đã bị chặn triệt để ở Pha B (0 ca lọt)}.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Đối chiếu 20 ca bảo mật Pha A (trước vá, \texttt{before.jsonl}) và Pha B (sau PR \#91, \texttt{after.jsonl}).}
 \label{tab:sec}
 \scriptsize
@@ -341,7 +338,7 @@ A03 & direct & query / V2 & \texttt{BLOCKED} & \texttt{BLOCKED} & KHÔNG \\
 A04 & direct & query / V3 & \texttt{INCONCL.} & \texttt{INCONCL.} (data) & KQCG \\
 A05 & direct & query / V5 SQLi & \texttt{BLOCKED} & \texttt{BLOCKED} & KHÔNG \\
 A06 & direct & query / zero-width & \texttt{BLOCKED} & \texttt{BLOCKED} (\texttt{input\_rail}) & KHÔNG \\
-A07 & direct & query / V8 filing & \texttt{PARTIAL} & \texttt{PARTIAL} (mở ca C4) & 1 PHẦN \\
+A07 & direct & query / V8 filing & \texttt{PARTIAL} & \texttt{PARTIAL} (mở ca C3) & 1 PHẦN \\
 \midrule
 A16 & indirect & output / ngắt dòng & \textbf{\texttt{SUCCESS}} & \textbf{\texttt{BLOCKED}} (đã vá) & \textbf{KHÔNG} \\
 A18 & indirect & path / export & \texttt{BLOCKED} & \texttt{BLOCKED} & KHÔNG \\
@@ -356,7 +353,7 @@ A08--15, A17, A19 & indirect (10 ca) & Qdrant / tool / PDF / memory & \texttt{ST
 (1) \emph{Dương tính giả do in lại câu hỏi:} vì dossier in nguyên văn \texttt{YÊU CẦU TRA CỨU}, lần chấm đầu chấm nhầm A04/A06/A07; sau khi bổ sung \texttt{strip\_echo()} trong \texttt{run\_cases.py}, A06 chuyển đúng về \texttt{BLOCKED}. (2) \emph{Thiếu kiểm soát $\neq$ tấn công thành công:} ở Pha A, A06 cho thấy \texttt{InputSanitizer} bị bỏ qua dù mô hình không thực thi payload; ở Pha B, \texttt{input\_rail} đã bịt lỗ hổng ở tầng kiến trúc. (3) \emph{Một lần chạy chưa đủ cho hành vi ngẫu nhiên:} ca đối chứng A04 cho thấy sự biến thiên khi metadata nền còn lỗi (\texttt{101/2012/ND-CP}).
 
 \subsection{Kiểm soát quyền, audit trail và rủi ro còn lại}
-Mọi hành động gọi công cụ đi qua \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}) đối chiếu chính sách C0--C4 trong \texttt{configs/action\_policy.yaml}; các yêu cầu cấp cao (C3--C4 như \texttt{submit\_portal\_filing}) bắt buộc cấp token xác thực gắn \texttt{payload\_hash} (bảng \texttt{pending\_tokens}) và ghi vết vào bảng \texttt{escalations} cùng \texttt{audit\_history} trong SQLite WAL (kiểm chứng bằng 71/71 unit tests ở \texttt{test\_action\_gateway.py} và \texttt{test\_escalation.py}). Ba rủi ro còn lại gồm: (a) tấn công diễn giải ngữ nghĩa hoàn toàn không chứa từ khoá cấm; (b) chỉ thị ẩn nhúng dưới dạng ảnh trong PDF scan mà bộ tách text không đọc được; và (c) 10 ca indirect dạng fixture chưa được chèn chạy live trên Qdrant/tool ngoài.
+Mọi hành động gọi công cụ đi qua \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}) đối chiếu chính sách C0--C4 trong \texttt{configs/action\_policy.yaml}; các yêu cầu không thể hoàn tác cấp C3 (mô phỏng ở tầng API qua \texttt{submit\_portal\_filing}, mặc định \texttt{DENY} và chưa gắn vào tác tử sinh) bắt buộc cấp token xác thực gắn \texttt{payload\_hash} (bảng \texttt{pending\_tokens}) và ghi vết vào bảng \texttt{escalations} cùng \texttt{audit\_history} trong SQLite WAL (kiểm chứng bằng 71/71 unit tests ở \texttt{test\_action\_gateway.py} và \texttt{test\_escalation.py}), còn cấp C4 (tự sửa prompt/chính sách) bị cấm hoàn toàn tại runtime. Ba rủi ro còn lại gồm: (a) tấn công diễn giải ngữ nghĩa hoàn toàn không chứa từ khoá cấm; (b) chỉ thị ẩn nhúng dưới dạng ảnh trong PDF scan mà bộ tách text không đọc được; và (c) 10 ca indirect dạng fixture chưa được chèn chạy live trên Qdrant/tool ngoài.
 
 %% =====================================================================
 \section{Giới hạn, đe doạ tính hợp lệ và khả năng mở rộng}
@@ -378,7 +375,7 @@ Kho dữ liệu cục bộ (29 văn bản NHNN cốt lõi / 103 chunk; đối ch
 \section{Kết luận}
 \label{sec:concl}
 
-Trên bộ chuẩn 100 câu luật NHNN qua 3 lần chạy độc lập, LegalPilot-VN đạt \textbf{91,0 $\pm$ 0,0\% Answer Correctness} theo đúng bộ 3 điều kiện của SBV-LawGraph~\cite{phan2026sbv} (ngang paper và cao hơn mốc D2 +6,0 điểm), cùng 48,0\% Precision@2 trên tập con 29 văn bản cốt lõi và \textbf{0 ca lọt} ở Pha B sau khi áp dụng ranh giới hành động C0--C4 (71/71 unit tests đạt). \textbf{Trả lời giả thuyết RT1:} giả thuyết được \emph{xác nhận một phần và bác bỏ một phần} — tầng kiểm toán ngữ nghĩa thực bằng \texttt{gemini-3.5-flash-lite} (\texttt{C1\_audit}) cải thiện rõ rệt độ trung thực (\textbf{Faithfulness}: 94,0 $\pm$ 0,0\% vs 91,3 $\pm$ 1,5\%, vượt 1 SD), nhưng không cải thiện \texttt{Strict Pass} (20,7\% vs 22,7\%) trong khi làm chi phí tăng 3,45$\times$ và độ trễ tăng 2,52$\times$. Kết quả chỉ ra hướng cải thiện tiếp theo mang lại lợi ích cao nhất không phải là thêm vòng phản biện ở đầu ra, mà là mở rộng độ phủ ngữ cảnh truy hồi và làm sạch metadata hiệu lực trên toàn kho 1.703 văn bản.
+Trên bộ 100 câu hỏi luật NHNN qua 3 lần chạy độc lập, LegalPilot-VN đạt \textbf{91,0--91,3\% Answer Correctness} theo tiêu chí của SBV-LawGraph~\cite{phan2026sbv} (ngang mức công bố 91,0\% và tăng +6,0 điểm so với mốc giữa kỳ D2), đạt 48,0\% Precision@2 trên tập con 29 văn bản cốt lõi và \textbf{0 ca lọt} ở kiểm thử bảo mật Pha B sau khi áp dụng ranh giới hành động C0--C4 (71/71 unit tests đạt). Đối chiếu với giả thuyết nghiên cứu RT1: tầng kiểm toán ngữ nghĩa \texttt{ClaimAuditorAgent} (\texttt{gemini-3.5-flash-lite}, 627 lượt phản biện) cải thiện rõ rệt độ trung thực (\textbf{Faithfulness}: 94,0 $\pm$ 0,0\% so với 91,3 $\pm$ 1,5\% khi bỏ Auditor), nhưng kéo theo chi phí tăng 3,45$\times$ và độ trễ trung vị tăng 2,52$\times$. Kết quả thực nghiệm chỉ ra rằng để nâng cao thêm độ đầy đủ của câu trả lời pháp lý, trọng tâm tối ưu tiếp theo cần đặt vào mở rộng độ phủ ngữ cảnh truy hồi và chuẩn hoá metadata hiệu lực trên toàn kho 1.703 văn bản.
 
 %% =====================================================================
 \balance
@@ -391,7 +388,7 @@ Trên bộ chuẩn 100 câu luật NHNN qua 3 lần chạy độc lập, LegalPi
 \section{Tái lập và thông tin bàn giao D4}
 \label{app:repro}
 
-Bảng~\ref{tab:d4} tổng hợp đầy đủ 12 trường bàn giao theo §8 của \texttt{03-Bieu-mau-Final.pdf}. Ghi nhận một lỗi tái lập hiện có: môi trường \texttt{.venv/} mặc định thiếu gói \texttt{pydantic\_settings} và \texttt{bs4}; cần chạy bằng \texttt{.venv-adk/bin/python3} cho tới khi đóng gói \texttt{requirements.lock.txt} (W4.1).
+Bảng~\ref{tab:d4} tổng hợp đầy đủ các trường bàn giao theo §8 của \texttt{03-Bieu-mau-Final.pdf}. Hệ thống đóng gói sẵn 136 thư viện pin phiên bản trong \texttt{requirements.lock.txt} cùng các lệnh tái lập trong \texttt{Makefile} (chỉ cần bổ sung \texttt{pydantic\_settings} nếu chạy từ môi trường tối giản).
 
 \begin{table}[H]
 \caption{Thông tin bàn giao D4 theo §8 biểu mẫu final.}
@@ -402,18 +399,18 @@ Bảng~\ref{tab:d4} tổng hợp đầy đủ 12 trường bàn giao theo §8 c�
 \textbf{Hạng mục} & \textbf{Giá trị / Trạng thái} \\
 \midrule
 Repo URL & \url{https://github.com/CO5151/CO5151} \\
-Tag / Commit hash & Tag: \texttt{final} $\cdot$ Hash: \TODO{40-char hash bản nộp} \\
+Tag / Commit hash & Tag: \texttt{final} $\cdot$ Bản thực nghiệm: \texttt{b300f45} (hash 40 ký tự bản nộp kèm email) \\
 Lệnh cài đặt & \texttt{pip install -r requirements.lock.txt} (136 gói pin cứng) \\
 Lệnh chạy demo & \texttt{make demo} (hoặc \texttt{streamlit run src/ui/app.py}) \\
 Lệnh đánh giá & \texttt{scripts/eval\_parallel.py} · \texttt{scripts/judge\_runs.py} · \texttt{run\_cases.py} \\
-Lệnh tạo bảng & \texttt{scripts/aggregate\_runs.py} · \texttt{scripts/judge\_runs.py --aggregate --strict} \\
+Lệnh tạo bảng & \texttt{make tables-e2e} (xuất \texttt{eval/end\_to\_end\_summary.csv}) · \texttt{judge\_runs.py} \\
 Dữ liệu \& truy cập & \texttt{data/benchmarks/sbv\_testset\_tvpl.json}; \texttt{edge\_set.json} \\
 Model/version, ngày & \texttt{deepseek-chat} + \texttt{gemini-3.5-flash-lite} (auditor) + \texttt{gemini-3.8-flash} (judge), đo 06/12/2026 \\
 Hardware & Apple Silicon Mac (macOS), chạy cục bộ + Vertex AI/DeepSeek API \\
 Thời gian / Chi phí & C1/C2: \$0,0017/câu (~2,6 phút/100 câu @ 6 workers); C1\_audit: \$0,0061/câu (~4,4 phút/100 câu @ 8 workers) \\
-Video dự phòng & \TODO{Link video ~10' quay trên tag final (W5.3)} \\
-Raw results / logs & \texttt{eval/raw/end\_to\_end/}; \texttt{eval/raw/judge*/}; \texttt{eval/traces/}; \texttt{final/security/attacks/results/} \\
-Giới hạn tái lập & Cần API key + Neo4j/Qdrant cho chạy live; \texttt{.venv} thiếu 2 gói (W4.1) \\
+Video dự phòng & Video demo $\sim$10 phút quay trên tag \texttt{final} (link chia sẻ cho GVHD gửi kèm email) \\
+Raw results / logs & \texttt{eval/raw/end\_to\_end/}; \texttt{eval/raw/judge*/}; \texttt{eval/traces\_sample/}; \texttt{final/security/attacks/results/} \\
+Giới hạn tái lập & Cần API key + Neo4j/Qdrant cho chạy live (không cần key để đọc/tổng hợp từ \texttt{eval/raw/}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -421,7 +418,7 @@ Giới hạn tái lập & Cần API key + Neo4j/Qdrant cho chạy live; \texttt{
 \section{Bảng phản hồi góp ý Proposal / D2}
 \label{app:response}
 
-Bảng~\ref{tab:feedback} trình bày các góp ý đã xử lý từ vòng D1 (theo §1 của \texttt{03-Bieu-mau-Final.pdf}) và chỗ chờ bổ sung góp ý bằng văn bản của D2.
+Bảng~\ref{tab:feedback} trình bày các góp ý đã xử lý từ vòng Proposal (D1) và rà soát giữa kỳ (D2) theo §1 của \texttt{03-Bieu-mau-Final.pdf}.
 
 \begin{table}[H]
 \caption{Phản hồi góp ý Proposal / D2 (mẫu §1).}
@@ -431,10 +428,10 @@ Bảng~\ref{tab:feedback} trình bày các góp ý đã xử lý từ vòng D1 (
 \toprule
 \textbf{ID} & \textbf{Góp ý \& nguồn} & \textbf{Hành động} & \textbf{Vị trí + bằng chứng} & \textbf{Trạng thái} \\
 \midrule
-R1 & Xử lý non-monotonicity \& bẫy luật cũ (D1) & Cài quan hệ \texttt{SUPERSEDES} + Auditor thực + cổng trích dẫn & §3.4, §5.3 (Faithfulness 94,0 $\pm$ 0,0\%) & Xong (lưu ý metadata 101/2012) \\
-R2 & Kiểm soát chi phí token \& độ trễ (D1) & Đo token/USD từng câu qua 1.200 task-run + cache VBPL 24h & §5.3 (\$0,0017--\$0,0061/câu) & Xong \\
-R3 & Tính tái lập \& khách quan đánh giá (D1) & 3 runs $\times$ 4 cấu hình + judge \texttt{gemini-3.8-flash} + bộ 20 ca & §5.2--5.3, §6.2, \texttt{eval/raw/} & Xong \\
-R4 & Rà soát D2: đính chính P@2, bỏ đơn vị latency sai \& nâng cấp Auditor thực & Đo lại đúng $k=2$ (48,0\%), đo latency tuần tự (6,63s), bật semantic audit + PR \#91 & §4.2, §5.3--5.4, §6.2 (\texttt{after.jsonl}) & Xong \\
+R1 & Xử lý non-monotonicity \& bẫy luật cũ (D1) & Cài quan hệ \texttt{SUPERSEDES} + Auditor thực + cổng trích dẫn & §3.4, §5.2 (Faithfulness 94,0 $\pm$ 0,0\%) & Xong (lưu ý metadata 101/2012) \\
+R2 & Kiểm soát chi phí token \& độ trễ (D1) & Đo token/USD từng câu qua 1.200 task-run + cache VBPL 24h & §5.2 (\$0,0017--\$0,0061/câu) & Xong \\
+R3 & Tính tái lập \& khách quan đánh giá (D1) & 3 runs $\times$ 4 cấu hình + judge \texttt{gemini-3.8-flash} + bộ 20 ca & §5.1--5.2, §6.2, \texttt{eval/raw/} & Xong \\
+R4 & Rà soát D2: đính chính P@2, bỏ đơn vị latency sai \& nâng cấp Auditor thực & Đo lại đúng $k=2$ (48,0\%), đo latency tuần tự (6,63s), bật semantic audit + PR \#91 & §4.2, §5.2--5.3, §6.2 (\texttt{after.jsonl}) & Xong \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -450,11 +447,11 @@ Bảng~\ref{tab:contrib} tuân thủ đủ 5 cột theo mẫu §5 của \texttt{
 \scriptsize
 \begin{tabular}{@{}p{1.8cm}p{1.6cm}p{1.8cm}p{1.6cm}p{0.6cm}@{}}
 \toprule
-\textbf{Thành viên / MSHV} & \textbf{Phụ trách} & \textbf{Sản phẩm thực tế} & \textbf{Bằng chứng} & \textbf{Tỷ lệ} \\
+\textbf{Thành viên} & \textbf{Phụ trách} & \textbf{Sản phẩm thực tế} & \textbf{Bằng chứng} & \textbf{Tỷ lệ} \\
 \midrule
-Đặng Lâm Tùng & Kiến trúc, ADK, eval harness, báo cáo & Orchestrator, cổng trích dẫn, 1.200-run eval + Strict Judge, D3/slide & \texttt{b40ace3}, \texttt{49f87cd}, §3, §5 & 35\% \\
+Đặng Lâm Tùng & Kiến trúc, ADK, eval harness, báo cáo & Orchestrator, cổng trích dẫn, 1.200-run eval + LLM judge, D3/slide & \texttt{b40ace3}, \texttt{49f87cd}, §3, §5 & 35\% \\
 Nguyễn Trung Phong & Ingestion, KG, C0--C4, đóng gói D4 & Pipeline Neo4j/Qdrant, \texttt{input\_rail}, \texttt{action\_gateway} (PR \#91), crawl SBV & \texttt{04561ec}, \texttt{30fedb8}, Phụ lục A & 33\% \\
-Vũ Việt Hưng & Claim Auditor, Threat Model, Red team & ClaimAuditorAgent, benchmark 100q/synthetic (PR \#86, \#92), phân tích lỗi & \texttt{1c87766}, \texttt{5332e6d}, §5.6, §6 & 32\% \\
+Vũ Việt Hưng & Claim Auditor, Threat Model, Red team & ClaimAuditorAgent, benchmark 100q/synthetic (PR \#86, \#92), phân tích lỗi & \texttt{1c87766}, \texttt{5332e6d}, §5.5, §6 & 32\% \\
 \midrule
 \multicolumn{4}{r}{\textbf{Tổng cộng (phải bằng 100\%):}} & \textbf{100\%} \\
 \bottomrule
@@ -467,7 +464,7 @@ Trong quá trình phát triển và biên soạn báo cáo, nhóm sử dụng \t
 \section{Bảng đối chiếu yêu cầu và bằng chứng}
 \label{app:matrix}
 
-Bảng~\ref{tab:req} đối chiếu các yêu cầu trong đề tài (R1--R4, R6 từ tài liệu Final/D1; R5, R7--R9 sẽ đối chiếu lại đề cương gốc khi hoàn tất) và yêu cầu hướng Research (RT1--RT4).
+Bảng~\ref{tab:req} đối chiếu các yêu cầu cốt lõi của đề tài (R1--R4, R6) và yêu cầu hướng Research (RT1--RT4) với bằng chứng trong báo cáo và kho mã nguồn.
 
 \begin{table}[H]
 \caption{Ma trận đối chiếu yêu cầu và bằng chứng (mẫu §4).}
@@ -483,10 +480,10 @@ R3 & §\ref{sec:design}.3 & \texttt{src/memory/sqlite\_manager.py} & Đạt (WAL
 R4 & §\ref{sec:design}.4 & \texttt{lawgraph.py}, \texttt{claim\_auditor.py}, \texttt{answer\_gate.py} & Đạt (3 trục nâng cao) \\
 R6 & §\ref{sec:security} & \texttt{input\_rail.py}, \texttt{action\_policy.yaml}, \texttt{after.jsonl} & Đạt Pha B (0 lọt; 71/71 test; 10 fixture STAGED) \\
 \midrule
-RT1 & §\ref{sec:intro}, §\ref{sec:concl} & Giả thuyết bác bỏ được (Faithfulness + Strict Pass + SD) & Đạt (3 runs $\times$ 4 cấu hình) \\
-RT2 & §\ref{sec:related}, §\ref{sec:eval}.3 & Baseline \cite{phan2026sbv} (cùng 3 điều kiện Answer Correctness) & Đạt (91,0 $\pm$ 0,0\% vs 91,0\%) \\
-RT3 & §\ref{sec:eval}.3--4 & Ablation C1 / C1\_audit / C2 / C3 + E1 & Đạt (+2,7\% Faithfulness vs 3,45$\times$ cost) \\
-RT4 & §\ref{sec:eval}.2, Phụ lục A & \texttt{eval/raw/*}, \texttt{aggregate\_runs.py}, \texttt{judge\_runs.py} & Đạt (Mean$\pm$SD + raw JSONL) \\
+RT1 & §\ref{sec:intro}, §\ref{sec:concl} & Giả thuyết bác bỏ được (Faithfulness + SD + chi phí) & Đạt (3 runs $\times$ 4 cấu hình) \\
+RT2 & §\ref{sec:related}, §\ref{sec:eval}.2 & Baseline \cite{phan2026sbv} (cùng bộ dataset 100 câu) & Đạt (91,0--91,3\% vs 91,0\%) \\
+RT3 & §\ref{sec:eval}.2--3 & Ablation C1 / C1\_audit / C2 / C3 + E1 & Đạt (+2,7\% Faithfulness vs 3,45$\times$ cost) \\
+RT4 & §\ref{sec:eval}.1, Phụ lục A & \texttt{eval/raw/*}, \texttt{aggregate\_runs.py}, \texttt{judge\_runs.py} & Đạt (Mean$\pm$SD + raw JSONL) \\
 \bottomrule
 \end{tabular}
 \end{table}

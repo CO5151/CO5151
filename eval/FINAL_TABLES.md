@@ -6,9 +6,9 @@ Sinh ngày 06/12/2026. Nguồn: `eval/raw/end_to_end/*.jsonl` (raw từng câu),
 
 | Cấu hình | Success (proxy 3 điều kiện) | **Judge: teacher-correct** | Judge: correct | Cost/task | Latency p50 | Retries |
 |---|---:|---:|---:|---:|---:|---:|
-| **C1** đầy đủ (auditor + gate + top-3) | 95,0 ± 0,0% | **91,0 ± 0,0%** | 36,0 ± 1,0% | $0,00171 | 5,86 s | 16/300 |
-| **C2** bỏ Claim Auditor | 94,7 ± 0,6% | **91,3 ± 0,6%** | 36,0 ± 1,0% | $0,00176 | 6,11 s | 15/300 |
-| **C3** tắt cổng dẫn chiếu + top-3 | 94,7 ± 0,6% | **91,3 ± 0,6%** | 36,0 ± 1,0% | **$0,00158** | 5,90 s | **0/300** |
+| **C1** đầy đủ (auditor + gate + top-3) | 95,0 ± 0,0% | **91,0 ± 0,0%** | 36,0 ± 1,0% | $0,00171 | 5,86 s | 30/300 (15 câu) |
+| **C2** bỏ Claim Auditor | 94,7 ± 0,6% | **91,3 ± 0,6%** | 36,0 ± 1,0% | $0,00176 | 6,11 s | 30/300 (15 câu) |
+| **C3** tắt cổng dẫn chiếu + top-3 | 94,7 ± 0,6% | **91,3 ± 0,6%** | 36,0 ± 1,0% | **$0,00158** | 5,87 s | **0/300** |
 
 Mốc so sánh: **paper SBV-LawGraph = 91,0%** · **D2 (cùng judge) = 85,0%**
 

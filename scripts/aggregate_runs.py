@@ -4,8 +4,8 @@
     python scripts/aggregate_runs.py
 
 Xuất:
-  eval/summary.csv          — từng run
-  eval/summary.md           — bảng cho báo cáo (copy thẳng vào LaTeX)
+  eval/end_to_end_summary.csv          — từng run
+  eval/end_to_end_summary.md           — bảng cho báo cáo (copy thẳng vào LaTeX)
 """
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def main() -> int:
                    f"{s['citation_presence']:.1f},{s['citation_validity']:.1f},{s['gt_hit']:.1f},"
                    f"{s['cost_usd']:.6f},{s['cost_per_task']:.8f},{s['latency_p50']:.2f},"
                    f"{s['latency_mean']:.2f},{s['errors']}")
-    (ROOT / "eval" / "summary.csv").write_text("\n".join(csv) + "\n", encoding="utf-8")
+    (ROOT / "eval" / "end_to_end_summary.csv").write_text("\n".join(csv) + "\n", encoding="utf-8")
 
     # Bảng markdown: mean ± SD qua các run
     def agg(cfg: str, key: str) -> tuple[float, float]:
@@ -101,7 +101,7 @@ def main() -> int:
     header = (f"<!-- sinh bởi scripts/aggregate_runs.py · C1: {n1} run · C2: {n2} run · "
               f"100 câu/run · 6 worker song song (chất lượng); latency p50 lấy từ các run này -->\n")
     body = header + "\n".join(lines) + "\n"
-    (ROOT / "eval" / "summary.md").write_text(body, encoding="utf-8")
+    (ROOT / "eval" / "end_to_end_summary.md").write_text(body, encoding="utf-8")
     print(body)
 
     # kiểm tra chênh lệch có ngoài 1 SD không
