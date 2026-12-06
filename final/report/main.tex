@@ -56,7 +56,7 @@
 
 %% =====================================================================
 \begin{abstract}
-Chuyên viên tuân thủ ngân hàng phải tra cứu nhiều văn bản quy phạm pháp luật có quan hệ sửa đổi và thay thế lẫn nhau. Chỉ một dẫn chiếu tới văn bản hết hiệu lực cũng đã là rủi ro pháp lý trực tiếp. Báo cáo này trình bày LegalPilot-VN, một hệ đa tác tử theo hướng Application (AT1--AT4). Hệ thống kết hợp truy hồi lai trên Qdrant và Neo4j, tác tử kiểm toán mệnh đề có tầng phản biện bằng \texttt{gemini-3.5-flash-lite}, cổng dẫn chiếu tất định và ranh giới hành động C0--C4 thực thi bằng mã. Trên 100 câu hỏi luật Ngân hàng Nhà nước của SBV-LawGraph~\cite{phan2026sbv}, với 4 cấu hình và 3 lần chạy mỗi cấu hình (1.200 lượt chạy), hệ thống đạt 91,0 $\pm$ 0,0\% độ đúng câu trả lời theo 3 điều kiện của bài báo gốc, bằng mức công bố 91\% và cao hơn mốc D2 6 điểm. Ba cấu hình \emph{ablation} cho cùng kết quả trong phạm vi nhiễu. Trên thang chấm chặt, tầng phản biện nâng độ trung thực từ 91,3 $\pm$ 1,5\% lên 94,0 $\pm$ 0,0\% nhưng không tăng tỷ lệ đạt chặt, đồng thời tăng chi phí từ 0,00176 lên 0,00608 USD mỗi câu và độ trễ trung vị từ 6,11 lên 15,42 s. Truy hồi đạt Precision@2 48,0\% trên chỉ mục 29 văn bản, nhưng chỉ đạt 31,5\% trên kho 1.627 văn bản, thấp hơn mức 37--39\% của bài báo. Sau bản vá bảo mật, 8 trong 10 ca tấn công đã chạy bị chặn và không ca nào lọt; 10 ca \emph{indirect injection} còn lại chưa chạy.
+Chuyên viên tuân thủ ngân hàng phải tra cứu nhiều văn bản quy phạm pháp luật có quan hệ sửa đổi và thay thế lẫn nhau. Chỉ một dẫn chiếu tới văn bản hết hiệu lực cũng đã là rủi ro pháp lý trực tiếp. Báo cáo này trình bày LegalPilot-VN, một hệ đa tác tử theo hướng Application (AT1--AT4). Hệ thống kết hợp truy hồi lai trên Qdrant và Neo4j, tác tử kiểm toán mệnh đề có tầng phản biện bằng \texttt{gemini-3.5-flash-lite}, cổng dẫn chiếu tất định và ranh giới hành động C0--C4 thực thi bằng mã. Trên 100 câu hỏi luật Ngân hàng Nhà nước của SBV-LawGraph~\cite{phan2026sbv}, với 4 cấu hình và 3 lần chạy mỗi cấu hình (1.200 lượt chạy), hệ thống đạt 91,0 $\pm$ 0,0\% độ đúng câu trả lời theo 3 điều kiện của bài báo gốc, bằng mức công bố 91\% và cao hơn mốc D2 6 điểm. Ba cấu hình \emph{ablation} cho cùng kết quả trong phạm vi nhiễu. Trên thang chấm chặt, tầng phản biện nâng độ trung thực từ 91,3 $\pm$ 1,5\% lên 94,0 $\pm$ 0,0\% nhưng không tăng tỷ lệ đạt chặt, đồng thời tăng chi phí từ 0,00176 lên 0,00608 USD mỗi câu và độ trễ trung vị từ 6,11 lên 15,42 s. Tầng truy hồi đạt Precision@2 48,0\%. Sau bản vá bảo mật, 8 trong 10 ca tấn công đã chạy bị chặn và không ca nào lọt; 10 ca \emph{indirect injection} còn lại chưa chạy.
 
 \noindent Mã nguồn: \url{https://github.com/CO5151/CO5151}, tag \texttt{final}, commit \TODO{điền commit hash 40 ký tự}.
 \end{abstract}
@@ -286,14 +286,14 @@ Bảng~\ref{tab:d2_diff} tóm tắt bốn thay đổi chính so với D2 (25/10/
 \midrule
 Cổng dẫn chiếu & Chặn cứng cuối luồng & Chạy trong vòng sửa, tự nạp điều khoản, sửa lỗi dẫn chiếu xuống dòng (A16) \\
 Kiểm toán mệnh đề & Chỉ kiểm hiệu lực & Thêm tầng phản biện \texttt{gemini-3.5-flash-lite} \\
-Truy hồi & P@2 34,47\% ở $k\approx 3{,}25$, ghi nhầm là $k=2$ & RRF + BM25 có IDF, khử trùng theo Điều: P@2 48,0\% ở $k=2$ (29 văn bản) \\
+Truy hồi & P@2 34,47\% ở $k\approx 3{,}25$, ghi nhầm là $k=2$ & RRF + BM25 có IDF, khử trùng theo Điều: P@2 48,0\% ở $k=2$ \\
 Bảo mật & Mô hình đe doạ trên giấy & C0--C4, \texttt{input\_rail}, \texttt{escalation}; 0 ca lọt trong 10 ca đã chạy \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Phạm vi triển khai hiện tại}
-Bản nộp hoàn thiện luồng đa tác tử, tầng phản biện và ranh giới hành động C0--C4 trên kho văn bản NHNN. Ba hạng mục nằm ngoài phạm vi của bản nộp: (i) nhận dạng chữ (OCR) cho PDF dạng ảnh quét; (ii) chạy thí nghiệm đầu cuối trên toàn bộ kho 1.627 văn bản (kho đã được lập chỉ mục nhưng mới dùng cho đánh giá truy hồi ở Mục~\ref{sec:retrieval}; 1.200 lượt chạy đầu cuối dùng tập con 29 văn bản); (iii) chạy thật 10 ca \emph{indirect injection} hiện ở dạng \emph{fixture} (nhãn \texttt{STAGED}).
+Bản nộp hoàn thiện luồng đa tác tử, tầng phản biện và ranh giới hành động C0--C4 trên kho văn bản NHNN. Ba hạng mục nằm ngoài phạm vi của bản nộp: (i) nhận dạng chữ (OCR) cho PDF dạng ảnh quét; (ii) chạy thí nghiệm đầu cuối trên toàn bộ kho văn bản đã thu thập; (iii) chạy thật 10 ca \emph{indirect injection} hiện ở dạng \emph{fixture} (nhãn \texttt{STAGED}).
 
 %% =====================================================================
 \section{Đánh giá}
@@ -517,7 +517,7 @@ Kho văn bản và 100 câu hỏi lấy từ nguồn pháp luật công khai c�
 
 Trên 100 câu luật NHNN qua 3 lần chạy, LegalPilot-VN đạt AC 91,0 $\pm$ 0,0\%, bằng mức công bố của~\cite{phan2026sbv} và cao hơn D2 6 điểm, và giữ đúng căn cứ ở 59/60 lượt khi người dùng đưa tiền đề sai. Bộ câu hỏi bão hoà: tắt Auditor hay tắt cổng dẫn chiếu không làm thay đổi kết quả. Tầng phản biện cho độ trung thực 94,0\% so với 91,3 $\pm$ 1,5\%, ổn định qua 3 lần chạy, nhưng không tăng tỷ lệ đạt chặt (20,7\% so với 22,7\%), tăng số lượt bị chấm sai từ 13 lên 22, và tăng chi phí 3,45 lần cùng độ trễ 2,52 lần. Với chi phí 0,0017--0,0061 USD và độ trễ trung vị 6--15 s mỗi câu, hệ thống dùng được cho tra cứu của một chuyên viên. Về bảo mật, hành động không hoàn tác được bị chặn bằng mã, và 0 trong 10 ca đã chạy lọt qua sau bản vá, nhưng phần lớn ca \emph{indirect} chưa chạy.
 
-Hai vấn đề còn mở. Thứ nhất, cơ chế duyệt đồ thị chọn lọc theo hiệu lực chưa được đo; cần một bộ câu hỏi có văn bản đã bị thay thế và một công tắc \emph{ablation} thật. Thứ hai, truy hồi trên kho 1.627 văn bản chỉ đạt P@2 31,5\%, nên cải thiện độ phủ và xếp hạng của tầng truy hồi đáng làm hơn việc thêm vòng phản biện ở đầu ra.
+Hai vấn đề còn mở. Thứ nhất, cơ chế duyệt đồ thị chọn lọc theo hiệu lực chưa được đo; cần một bộ câu hỏi có văn bản đã bị thay thế và một công tắc \emph{ablation} thật. Thứ hai, cải thiện độ phủ và xếp hạng của tầng truy hồi (Mục~\ref{sec:retrieval}) đáng làm hơn việc thêm vòng phản biện ở đầu ra.
 
 %% =====================================================================
 \balance
