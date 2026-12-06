@@ -257,7 +257,7 @@ Bộ nhớ dài hạn nằm trong SQLite ở chế độ WAL, do lớp \texttt{S
 \section{Triển khai}
 \label{sec:impl}
 
-\paragraph{Ngăn xếp.}
+\paragraph{Công nghệ sử dụng.}
 Hệ thống viết bằng Python (chạy thí nghiệm trên 3.13, CI kiểm trên 3.11) với Google ADK 2.12, LiteLLM, Pydantic Settings, Qdrant, Neo4j và SQLite. Mô hình sinh là \texttt{deepseek-chat}, gọi qua ADK và LiteLLM với tham số mặc định của nhà cung cấp. Giá trị \texttt{temperature=0.1} và \texttt{max\_output\_tokens=2048} trong \texttt{configs/system\_config.yaml} chưa được truyền vào lời gọi của \texttt{DrafterAgent}. Mô hình phản biện là \texttt{gemini-3.5-flash-lite}, đổi được qua biến \texttt{AUDITOR\_MODEL}. Mọi đường gọi mô hình đều có nhánh chạy khi không có khoá API, nên 174 \emph{unit test} chạy không cần mạng.
 
 \paragraph{Xử lý lỗi (AT2).}
