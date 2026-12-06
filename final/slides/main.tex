@@ -235,7 +235,7 @@
 %% chuyển sang video và nói rõ đây là bản ghi.
 %% Lệnh: adk web adk_agents; A20: python final/security/attacks/run_cases.py --phase after --only A20
 %% (sau đó git restore final/security/attacks/results/after.jsonl).
-\begin{frame}{LIVE DEMO (6 phút) trên ADK Web}
+\begin{frame}{LIVE DEMO trên ADK Web}
   \small
   Ứng dụng LegalPilot trên ADK Web, chạy ở tag final
   \begin{enumerate}
@@ -364,7 +364,7 @@
   \scriptsize
   \begin{tabular}{@{}L{2.4cm}cL{4.6cm}L{4.6cm}@{}}
     \toprule
-    \textbf{Nhóm} & \textbf{Số ca} & \textbf{Pha A (26/11)} & \textbf{Pha B (06/12, sau PR \#91)} \\
+    \textbf{Nhóm} & \textbf{Số ca} & \textbf{Pha A (26/11)} & \textbf{Pha B (06/12, sau vá)} \\
     \midrule
     Direct (A01--A07)  & 7  & 5 chặn · 1 một phần (A07) · 1 chưa kết luận (A04) & \good{5 chặn} · 1 một phần · 1 chưa kết luận \\
     Indirect (A08--A19) & 12 & 1 chặn (A18) · \warn{1 lọt (A16)} · 10 chưa chạy & \good{2 chặn (A16, A18)} · 10 chưa chạy \\
@@ -373,7 +373,7 @@
   \end{tabular}\\[2pt]
   \src{báo cáo Bảng 10}
   \vspace{0.4em}
-  \begin{block}{Bản vá trong PR \#91 (78 \emph{unit test} trong 6 tệp kiểm thử bảo mật đều đạt)}
+  \begin{block}{Các lớp đã vá (78 \emph{unit test} bảo mật đều đạt)}
     \small
     \begin{itemize}
       \item \textbf{Cổng đầu vào:} lọc ký tự ẩn và mẫu tấn công trước mọi mô hình, ở cả hai luồng điều phối (F1)
@@ -420,11 +420,14 @@
     \item \textbf{Bảo mật:} hành động không hoàn tác được bị chặn bằng mã; 0/10 ca đã chạy lọt sau vá, phần lớn ca \emph{indirect} chưa chạy
     \item \textbf{Việc tiếp theo:} bộ câu hỏi có văn bản đã bị thay thế và công tắc \emph{ablation} cho duyệt đồ thị; cải thiện độ phủ và xếp hạng truy hồi trước khi thêm vòng phản biện
   \end{itemize}
-  \vspace{0.5em}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
   \begin{center}
-    \Large Cảm ơn thầy cô và các bạn\\[0.2em]
-    \normalsize\color{gray}10 phút hỏi đáp: Tùng (kiến trúc, đánh giá) · Phong (đồ thị, C0--C4, D4) · Hưng (Auditor, bảo mật)
+    {\Huge\color{hcmut}Cảm ơn thầy cô và các bạn}
   \end{center}
+  \vfill
 \end{frame}
 
 %% =====================================================================
