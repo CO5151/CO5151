@@ -290,7 +290,10 @@ class LegalOrchestrator(ADKAgent):
                     audit_res.data
                     if audit_res.success and audit_res.data
                     else AuditReport(
-                        total_claims=0, grounded_claims=0, grounding_rate=0.0, is_fully_verified=False
+                        total_claims=0,
+                        grounded_claims=0,
+                        grounding_rate=0.0,
+                        is_fully_verified=False,
                     )
                 )
             else:
