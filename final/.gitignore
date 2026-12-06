@@ -8,3 +8,6 @@
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Thư mục build thử của tectonic (cd final/report && tectonic -X compile main.tex --outdir build)
+build/
