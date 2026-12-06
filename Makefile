@@ -1,4 +1,6 @@
-.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app demo tables
+.PHONY: help install install-dev install-embeddings lint format typecheck test test-cov docker-up docker-down clean run-app demo tables demo eval-main tables
+
+PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 
 help:
 	@echo "LegalPilot-VN - Available Makefile Commands:"

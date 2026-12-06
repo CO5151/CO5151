@@ -53,12 +53,27 @@ __all__ = [
 ]
 
 
+def export_provider_keys() -> None:
+    """Copy provider keys loaded from `.env` into os.environ.
+
+    LiteLLM and google-genai read keys from the process environment only, while
+    `settings` reads `.env` without exporting it. Existing env vars win.
+    """
+    exports = {
+        "DEEPSEEK_API_KEY": settings.DEEPSEEK_API_KEY,
+        "GEMINI_API_KEY": settings.GEMINI_API_KEY,
+        # Bare "gemini-*" model names go through ADK's native client, which reads this.
+        "GOOGLE_API_KEY": settings.GEMINI_API_KEY,
+    }
+    for name, value in exports.items():
+        if value and name not in os.environ:
+            os.environ[name] = value
+
+
 def get_default_model() -> str:
-    """Returns the configured model string for Google ADK / LiteLLM."""
-    # Ensure DEEPSEEK_API_KEY is available in os.environ for LiteLLM
-    if settings.DEEPSEEK_API_KEY and "DEEPSEEK_API_KEY" not in os.environ:
-        os.environ["DEEPSEEK_API_KEY"] = settings.DEEPSEEK_API_KEY
-    return "deepseek/deepseek-chat"
+    """Returns the model string for Google ADK / LiteLLM (`ADK_MODEL`, default DeepSeek)."""
+    export_provider_keys()
+    return settings.ADK_MODEL or "deepseek/deepseek-chat"
 
 
 def invoke_adk_agent(

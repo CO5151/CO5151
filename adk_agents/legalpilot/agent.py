@@ -9,6 +9,7 @@ from typing import Any
 
 from google.adk import Agent
 
+from src.agents.base import get_default_model
 from src.agents.orchestrator import LegalOrchestrator
 from src.memory.state_models import EnterpriseProfile
 from src.security.action_gateway import make_adk_tool_callbacks
@@ -79,7 +80,7 @@ _before_tool, _after_tool = make_adk_tool_callbacks("legalpilot")
 
 root_agent = Agent(
     name="legalpilot",
-    model="deepseek/deepseek-chat",
+    model=get_default_model(),
     description="Hệ thống đa tác tử tư vấn tuân thủ pháp luật Việt Nam (Google ADK Multi-Agent Compliance System).",
     instruction=(
         "Bạn là Trợ lý Pháp lý Cao cấp LegalPilot-VN (Theme 9). "

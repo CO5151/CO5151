@@ -54,6 +54,7 @@ def offline_services(
     monkeypatch.setenv(
         "VBPL_SEARCH_URL", f"http://127.0.0.1:{_UNREACHABLE_PORT}/?Keyword={{keyword}}"
     )
+    monkeypatch.setenv("SEARXNG_URL", f"http://127.0.0.1:{_UNREACHABLE_PORT}")
 
     # Per-process caches in LawGraphAgent: start empty, and never load the
     # embedding model (dense search falls back to keyword/catalog retrieval).

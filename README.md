@@ -250,6 +250,21 @@ For the entire evaluation suite (**1,180 total runs**, **~8.37M input tokens**, 
 
 ## 7. How to Run the Project
 
+### Quick Reproduction (5 Commands) / Tái lập trong 5 lệnh
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.lock.txt
+cp .env.example .env
+make test && make demo
+make eval-main && make tables
+```
+
+- `make demo` runs the offline-safe CLI compliance pipeline (`python -m src.agents.orchestrator`).
+- `make eval-main` evaluates retrieval on the 100-question SBV benchmark (`eval/raw/retrieval_100.json`).
+- `make tables` builds `eval/summary.csv` and prints the Markdown summary table from `eval/raw/*.json`.
+- For live Neo4j/Qdrant + bi-encoder dense retrieval, also run `docker compose up -d neo4j qdrant` and `pip install -r requirements-embeddings.txt`.
+
 ### A. Environment Setup & Creating `.env`
 
 1. **Ensure Python 3.10+ (tested on Python 3.13) is active**:

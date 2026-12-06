@@ -259,12 +259,20 @@ class ClaimAuditorAgent(ADKAgent):
                 sem_fb = str(sem.get("feedback") or "").strip()
                 parts = []
                 if contradictions:
-                    parts.append("Mâu thuẫn/sai lệch: " + "; ".join(str(x) for x in contradictions[:3]))
+                    parts.append(
+                        "Mâu thuẫn/sai lệch: " + "; ".join(str(x) for x in contradictions[:3])
+                    )
                 if missing_pts:
-                    parts.append("Thiếu ý cốt lõi trong căn cứ: " + "; ".join(str(x) for x in missing_pts[:3]))
+                    parts.append(
+                        "Thiếu ý cốt lõi trong căn cứ: "
+                        + "; ".join(str(x) for x in missing_pts[:3])
+                    )
                 if sem_fb:
                     parts.append("Hướng sửa: " + sem_fb)
-                detail = " | ".join(parts) or "Bản nháp chưa bao phủ đủ ý hoặc có sai lệch so với căn cứ."
+                detail = (
+                    " | ".join(parts)
+                    or "Bản nháp chưa bao phủ đủ ý hoặc có sai lệch so với căn cứ."
+                )
 
                 draft_claim = AtomicClaim(
                     claim_id=f"claim_draft_{len(claims) + 1:03d}",

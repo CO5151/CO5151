@@ -40,7 +40,6 @@ os.environ.setdefault("BENCH_RETRIEVER", "dense")
 
 from src.agents.adk_pipeline import (  # noqa: E402
     DEFAULT_MODEL,
-    WEB_DRAFTER_INSTRUCTION,
     build_legal_pipeline,
 )
 from src.agents.claim_auditor import ClaimAuditorAgent  # noqa: E402
@@ -61,4 +60,4 @@ root_agent = build_legal_pipeline(
     drafter_instruction=None,
 )
 
-__all__ = ["root_agent", "DEFAULT_MODEL"]
+__all__ = ["DEFAULT_MODEL", "root_agent"]
