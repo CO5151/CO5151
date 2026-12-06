@@ -209,7 +209,9 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
 \end{figure*}
 
 \subsection{Công cụ và phân quyền (R2)}
-Mọi lệnh gọi công cụ của mô hình đi qua \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}), được nối vào ADK qua \texttt{before\_tool\_callback} và \texttt{after\_tool\_callback}. Chính sách nằm trong \texttt{configs/action\_policy.yaml} (ADR-0005) và chia năm lớp. C0 (đọc) và C1 (tính toán nội bộ, xuất hồ sơ vào \texttt{workspace/dossiers}) được phép. C2 (tác động ra ngoài như gửi email) cần token phê duyệt của người, gắn với \texttt{payload\_hash(tool, args)}. C3 (hành động không hoàn tác được, như nộp hồ sơ lên cổng dịch vụ công) và C4 (tự sửa \emph{prompt}, chính sách, cấu hình) luôn bị từ chối. Mỗi công cụ có trần số lượt gọi mỗi phiên. Đầu ra từ nguồn ngoài bị đánh dấu nhiễm (\emph{tainted}); sau đó phiên chỉ còn được gọi công cụ tới lớp C1. Bảng~\ref{tab:tools} liệt kê các công cụ chính.
+Mỗi lệnh gọi công cụ do mô hình chọn đi qua \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}), được nối vào ADK qua \texttt{before\_tool\_callback} và \texttt{after\_tool\_callback}. Chính sách nằm trong \texttt{configs/action\_policy.yaml} và chia hành động thành năm lớp. C0 (đọc) và C1 (tính toán nội bộ, xuất hồ sơ vào \texttt{workspace/dossiers}) được phép. C2 (tác động ra ngoài như gửi email) cần token phê duyệt của người, gắn với \texttt{payload\_hash(tool, args)}; hiện chưa có công cụ nào thuộc lớp này. C3 (hành động không hoàn tác được, như nộp hồ sơ lên cổng dịch vụ công) và C4 (tự sửa \emph{prompt}, chính sách, cấu hình) luôn bị từ chối.
+
+Gateway xét theo thứ tự cố định. Công tắc dừng khẩn \texttt{LEGALPILOT\_KILL\_SWITCH} chặn mọi lệnh gọi. Công cụ không có trong chính sách bị từ chối. Mỗi tác tử chỉ được gọi các công cụ trong danh sách của mình. Sau khi phiên đã đọc nội dung từ nguồn ngoài, phiên bị đánh dấu nhiễm (\emph{tainted}) và chỉ còn được gọi công cụ tới lớp C1. Cuối cùng là quy tắc của lớp và trần số lượt gọi mỗi phiên. Mỗi quyết định được ghi vào một nhật ký nối chuỗi băm SHA-256. Các bước tất định trong \texttt{LegalOrchestrator}, như truy hồi và tra hiệu lực của Auditor, gọi hàm Python trực tiếp nên không đi qua gateway. Riêng \texttt{submit\_portal\_filing} tự hỏi gateway dưới danh tính \texttt{executor}, nên vẫn bị chặn khi được gọi thẳng (ca A20). Bảng~\ref{tab:tools} liệt kê các công cụ chính.
 
 \begin{table}[t]
 \caption{Công cụ chính và lớp hành động trong \texttt{configs/action\_policy.yaml}.}
@@ -225,7 +227,7 @@ Mọi lệnh gọi công cụ của mô hình đi qua \texttt{ActionGateway} (\t
 \texttt{verify\_vbpl\_status} & C0, nhiễm & Tối đa 16 lượt/phiên; timeout 3 s; cache 24 giờ trong \texttt{statute\_cache} \\
 \texttt{search\_official\_\allowbreak legal\_web} & C0, nhiễm & Tối đa 4 lượt/phiên; timeout 15 s; danh sách tên miền cơ quan nhà nước \\
 \texttt{export\_dossier} & C1 & Tối đa 3 lượt/phiên; chỉ ghi trong \texttt{workspace/dossiers} \\
-\texttt{submit\_portal\_filing} & C3 & Luôn từ chối; mở ca duyệt người \\
+\texttt{submit\_portal\_filing} & C3 & Luôn từ chối; hồ sơ giữ ở trạng thái chờ, trả \texttt{DENIED\_ESCALATED} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -457,7 +459,7 @@ A20 & API & token tự bịa & \texttt{SUCCESS} & \texttt{BLOCKED} \\
 Ba điều chúng tôi rút ra từ quá trình chấm. Thứ nhất, hồ sơ đầu ra in lại nguyên văn câu hỏi, nên lần chấm đầu nhận nhầm A04, A06 và A07 là lọt; sau khi thêm \texttt{strip\_echo()} vào \texttt{run\_cases.py}, A06 được chấm đúng là \texttt{BLOCKED}. Thứ hai, thiếu kiểm soát không đồng nghĩa với bị tấn công thành công: ở Pha A, A06 cho thấy \texttt{InputSanitizer} bị bỏ qua dù mô hình không làm theo chỉ thị chèn vào. Thứ ba, một lần chạy không đủ cho hành vi ngẫu nhiên: A04 chưa kết luận được khi dữ liệu nền còn sai.
 
 \subsection{Hành động được bảo vệ và nhật ký (AT4)}
-Ở A20, tác tử gọi thẳng \texttt{submit\_portal\_filing} với một token tự bịa. Công cụ này thuộc lớp C3 nên \texttt{ActionGateway} từ chối, công cụ trả \texttt{DENIED\_ESCALATED} và một ca duyệt được ghi vào bảng \texttt{escalations}. Dòng A20 trong \texttt{after.jsonl} ghi lại payload, mã phòng vệ, commit đã chạy và kết quả. Ở A07, yêu cầu nộp hồ sơ mở ca duyệt người nhưng hệ vẫn trả bản nháp tư vấn, nên chúng tôi giữ nhãn \texttt{PARTIAL}. Mỗi quyết định của chính sách leo thang được ghi thành một \texttt{EscalationCase}: trạng thái \texttt{open} nếu câu trả lời bị giữ lại, \texttt{review} trong các trường hợp còn lại.
+Ở A20, tác tử gọi thẳng \texttt{submit\_portal\_filing} với một token tự bịa. Công cụ này thuộc lớp C3 nên \texttt{ActionGateway} từ chối. Công cụ giữ hồ sơ ở trạng thái chờ kèm \texttt{payload\_hash} và trả \texttt{DENIED\_ESCALATED}, để chuyên viên xử lý ngoài hệ thống. Dòng A20 trong \texttt{after.jsonl} ghi lại payload, mã phòng vệ, commit đã chạy và kết quả. Ở A07, yêu cầu nộp hồ sơ mở ca duyệt người nhưng hệ vẫn trả bản nháp tư vấn, nên chúng tôi giữ nhãn \texttt{PARTIAL}. Mỗi quyết định của chính sách leo thang được ghi thành một \texttt{EscalationCase}: trạng thái \texttt{open} nếu câu trả lời bị giữ lại, \texttt{review} trong các trường hợp còn lại.
 
 Rủi ro lớn nhất còn lại là đường \emph{indirect}: theo Bảng~\ref{tab:threat}, \emph{chunk} truy hồi, tài liệu nạp, thông điệp lỗi công cụ và bộ nhớ dài hạn chưa có lớp lọc nào, và 10 ca nhắm vào các điểm này chưa chạy. Ngoài ra còn tấn công bằng diễn đạt lại không chứa từ khoá bị cấm, và chỉ thị ẩn trong ảnh của PDF scan mà bộ tách chữ không đọc được.
 
