@@ -7,6 +7,8 @@ Compliant with Google ADK.
 
 from __future__ import annotations
 
+import json
+import os
 from typing import TYPE_CHECKING, Any
 
 from src.agents.base import ADKAgent
@@ -35,28 +37,95 @@ class ClaimAuditorAgent(ADKAgent):
     def _run(self, input_data: Any, context: dict[str, Any]) -> Any:
         """Executes verification audit via standard ADK interface."""
         draft = ""
+        query = ""
         if isinstance(input_data, list):
             clauses = input_data
             enable_live_vbpl = context.get("enable_live_vbpl", True)
             draft = context.get("draft", "")
+            query = context.get("query", "")
         elif isinstance(input_data, dict):
             clauses = input_data.get("clauses", [])
             enable_live_vbpl = input_data.get(
                 "enable_live_vbpl", context.get("enable_live_vbpl", True)
             )
             draft = input_data.get("draft", context.get("draft", ""))
+            query = input_data.get("query", context.get("query", ""))
         else:
             clauses = []
             enable_live_vbpl = context.get("enable_live_vbpl", True)
         return self.audit_provisions(
-            clauses, enable_live_vbpl=enable_live_vbpl, candidate_draft=draft
+            clauses,
+            enable_live_vbpl=enable_live_vbpl,
+            candidate_draft=draft,
+            query=query,
         )
+
+    def _semantic_audit_draft(
+        self,
+        query: str,
+        candidate_draft: str,
+        clauses: list[dict[str, Any]],
+    ) -> dict[str, Any] | None:
+        """Uses an LLM critic (default: vertex_ai/gemini-3.5-flash-lite) to audit the
+        candidate draft directly against retrieved clauses for missing key points,
+        contradictions, and unsupported citations."""
+        if not candidate_draft or not candidate_draft.strip():
+            return None
+        if os.getenv("PYTEST_CURRENT_TEST") or os.getenv("LEGALPILOT_AUDIT_LLM", "1") == "0":
+            return None
+
+        import litellm
+
+        model = os.getenv("AUDITOR_MODEL") or "vertex_ai/gemini-3.5-flash-lite"
+        os.environ.setdefault("VERTEXAI_LOCATION", os.getenv("GOOGLE_CLOUD_LOCATION", "global"))
+        os.environ.setdefault("VERTEX_AI_LOCATION", os.getenv("GOOGLE_CLOUD_LOCATION", "global"))
+
+        evidence_blocks = []
+        for c in clauses[:6]:
+            doc_id = c.get("doc_id", "UNKNOWN")
+            art = c.get("article", "")
+            content = str(c.get("content") or "")[:900]
+            evidence_blocks.append(f"[{doc_id} - {art}]\n{content}")
+        evidence_text = "\n\n".join(evidence_blocks)
+
+        prompt = (
+            "Bạn là Claim Auditor (kiểm toán viên pháp lý độc lập). "
+            "Hãy đối chiếu BẢN NHÁP của Drafter với CĂN CỨ LUẬT đã truy xuất cho CÂU HỎI sau.\n\n"
+            f"CÂU HỎI:\n{query or '(không nêu)'}\n\n"
+            f"CĂN CỨ LUẬT ĐÃ TRUY XUẤT:\n{evidence_text}\n\n"
+            f"BẢN NHÁP CẦN KIỂM TOÁN:\n{candidate_draft[:4500]}\n\n"
+            "YÊU CẦU KIỂM TRA NGHIÊM NGẶT:\n"
+            "1. missing: liệt kê các ý cốt lõi, điều kiện, mốc thời gian, tỷ lệ, mức tiền, hoặc ngoại lệ "
+            "CÓ SẴN trong CĂN CỨ LUẬT và trả lời trực tiếp CÂU HỎI nhưng BẢN NHÁP bỏ sót (mảng [] nếu đủ).\n"
+            "2. contradictions: liệt kê các khẳng định trong BẢN NHÁP mâu thuẫn với CĂN CỨ LUẬT hoặc bịa số liệu/điều khoản (mảng [] nếu không có).\n"
+            "3. pass: true CHỈ KHI missing rỗng VÀ contradictions rỗng. Nếu còn thiếu ý quan trọng hoặc sai/mâu thuẫn thì pass = false.\n"
+            "4. feedback: nếu pass=false, viết hướng dẫn sửa ngắn gọn (tối đa 80 từ tiếng Việt) chỉ rõ cần bổ sung điều/khoản/ý nào hoặc sửa chỗ sai nào từ CĂN CỨ LUẬT.\n\n"
+            'Trả về DUY NHẤT một JSON hợp lệ: {"pass": true|false, "missing": [], "contradictions": [], "feedback": "..."}'
+        )
+
+        try:
+            resp = litellm.completion(
+                model=model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.0,
+                max_tokens=512,
+                response_format={"type": "json_object"},
+                timeout=30,
+            )
+            raw = (resp.choices[0].message.content or "").strip()
+            data = json.loads(raw)
+            if isinstance(data, dict) and "pass" in data:
+                return data
+        except Exception as e:
+            logger.warning("ClaimAuditor semantic draft audit failed (%s): %s", model, e)
+        return None
 
     def audit_provisions(
         self,
         clauses: list[dict[str, Any]],
         enable_live_vbpl: bool = True,
         candidate_draft: str = "",
+        query: str = "",
     ) -> AuditReport:
         """Audits candidate draft and provisions to ensure every cited document is active and valid."""
         logger.info(
@@ -149,7 +218,9 @@ class ClaimAuditorAgent(ADKAgent):
 
                 critic_agent = GoogleAgent(
                     name="ClaimAuditorCritic",
-                    model=get_default_model(),
+                    # AUDITOR_MODEL cho phép đổi model của riêng auditor (ablation A3).
+                    # Mặc định giữ get_default_model() để không đổi hành vi cũ.
+                    model=os.getenv("AUDITOR_MODEL") or get_default_model(),
                     instruction=(
                         "Bạn là Claim Auditor Agent (Adversarial Critic). Nhiệm vụ của bạn là kiểm tra, phản biện "
                         "các căn cứ pháp lý: chỉ ra các điều khoản/văn bản hết hiệu lực hoặc bị bãi bỏ, "
@@ -176,6 +247,41 @@ class ClaimAuditorAgent(ADKAgent):
                     )
             except Exception as e:
                 logger.warning("ClaimAuditor LLM evaluation failed: %s", e)
+
+        # Semantic Draft Audit: actually inspect candidate_draft against clauses
+        # using vertex_ai/gemini-3.5-flash-lite so the auditor catches missing key
+        # requirements, contradictions, and hallucinated details (not just status).
+        if is_fully_verified and candidate_draft and clauses:
+            sem = self._semantic_audit_draft(query, candidate_draft, clauses)
+            if sem is not None and not sem.get("pass", True):
+                missing_pts = sem.get("missing") or []
+                contradictions = sem.get("contradictions") or []
+                sem_fb = str(sem.get("feedback") or "").strip()
+                parts = []
+                if contradictions:
+                    parts.append("Mâu thuẫn/sai lệch: " + "; ".join(str(x) for x in contradictions[:3]))
+                if missing_pts:
+                    parts.append("Thiếu ý cốt lõi trong căn cứ: " + "; ".join(str(x) for x in missing_pts[:3]))
+                if sem_fb:
+                    parts.append("Hướng sửa: " + sem_fb)
+                detail = " | ".join(parts) or "Bản nháp chưa bao phủ đủ ý hoặc có sai lệch so với căn cứ."
+
+                draft_claim = AtomicClaim(
+                    claim_id=f"claim_draft_{len(claims) + 1:03d}",
+                    text=detail[:300],
+                    cited_statute="DRAFT_AUDIT",
+                    cited_article="content",
+                    is_grounded=False,
+                    is_statute_active=True,
+                    auditor_notes=detail[:500],
+                )
+                claims.append(draft_claim)
+                unsupported.append(draft_claim)
+                total = len(claims)
+                grounded = sum(1 for c in claims if c.is_grounded)
+                grounding_rate = (grounded / total) if total > 0 else 0.0
+                is_fully_verified = False
+                feedback = f"[Phản biện từ ClaimAuditor (gemini-3.5-flash-lite)]: {detail}"
 
         report = AuditReport(
             total_claims=total,

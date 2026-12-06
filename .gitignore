@@ -118,3 +118,6 @@ yarn-error.log*
 
 # Kết quả đo tạm (được ghi đè mỗi lần chạy)
 data/benchmarks/eval_correctness_latest.json
+
+# Large per-question run traces (23MB+); representative samples live in eval/traces_sample/
+eval/traces/
