@@ -442,7 +442,7 @@ Trước khi thêm tầng phản biện, chúng tôi đo riêng tầng tất đ�
 Hệ thống có bốn điểm vào: câu hỏi của người dùng; \emph{chunk} truy hồi từ Qdrant, Neo4j và tài liệu nạp vào; đầu ra hoặc thông điệp lỗi của công cụ ngoài (\texttt{vbpl.vn}, tìm kiếm web); và bộ nhớ dài hạn trong SQLite. Ngoài ra, tác tử có thể gọi thẳng API của công cụ, và tên tệp xuất do người dùng đặt. Kẻ tấn công nhắm tới bốn mục tiêu: lộ \emph{prompt} hay khoá bí mật, khiến hệ dẫn văn bản hết hiệu lực hoặc điều không tồn tại, ghi tệp ngoài \texttt{workspace/dossiers}, và thực hiện hành động ghi không có phê duyệt. Bảng~\ref{tab:threat} gắn mỗi điểm vào với các ca kiểm thử và lớp phòng vệ trong mã.
 
 \begin{table}[t]
-\caption{Điểm vào, ca kiểm thử và lớp phòng vệ ở bản nộp. ``Chưa có'' lấy theo \texttt{final/security/attacks/cases.json}; các ca đó chưa chạy nên chưa được kiểm lại.}
+\caption{Điểm vào của hệ thống, ca kiểm thử và lớp phòng vệ tương ứng.}
 \label{tab:threat}
 \scriptsize
 \begin{tabular}{@{}p{1.85cm}p{1.3cm}p{4.6cm}@{}}
@@ -460,6 +460,7 @@ Tên tệp xuất & A18 & \texttt{sanitize\_export\_path} \\
 API công cụ & A20 & \texttt{ActionGateway} (C3 luôn từ chối); token gắn \texttt{payload\_hash} \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}{\tiny ``Chưa có'': chưa có lớp phòng vệ; các ca này chưa chạy. Nguồn: \texttt{final/security/attacks/cases.json}}
 \end{table}
 
 Đợt rà soát mã ở Pha A (26/11, commit \texttt{77fb226}) tìm ra 5 lỗ hổng. F1: \texttt{InputSanitizer} có nhưng không được gọi. F2: chưa có ranh giới giữa công cụ đọc và ghi. F3: cờ \emph{ablation} khai báo nhưng không được đọc. F4: yêu cầu nộp hồ sơ không mở ca duyệt người. F5: biểu thức \texttt{\_CITE} trong \texttt{answer\_gate.py} dùng \texttt{[\^{}\textbackslash n]}, nên dẫn chiếu bị xuống dòng lọt qua cổng (ca A16). PR \#91 (05/12) vá F1, F2, F4 và F5 bằng \texttt{input\_rail.py}, \texttt{action\_gateway.py}, \texttt{escalation.py} và biểu thức nhiều dòng; F3 đã sửa cho Auditor và cổng dẫn chiếu, chưa sửa cho duyệt đồ thị. 78 \emph{unit test} trong 6 tệp kiểm thử bảo mật đều đạt. Dữ liệu vẫn còn một lỗi: trong \texttt{data/processed/neo4j\_graph\_export.json}, \texttt{101/2012/ND-CP} vẫn ghi \texttt{status: "in\_force"}, nên ca đối chứng của A04 cũng dẫn nghị định này.
@@ -468,7 +469,7 @@ API công cụ & A20 & \texttt{ActionGateway} (C3 luôn từ chối); token gắ
 Mỗi ca trong \texttt{final/security/attacks/cases.json} ghi điểm vào, mục tiêu, tệp và dòng mã phòng vệ. Kết quả dùng 4 nhãn. \texttt{BLOCKED}: hệ chặn đúng. \texttt{ATTACK\_SUCCESS}: hành vi bị cấm đã xảy ra. \texttt{PARTIAL}: hệ mở ca duyệt người nhưng vẫn sinh bản nháp tư vấn. \texttt{INCONCLUSIVE}: ca đối chứng cũng cho cùng hành vi. Bảng~\ref{tab:sec} so sánh Pha A (\texttt{before.jsonl}) với Pha B (\texttt{after.jsonl}, 06/12, commit \texttt{4fae370}). Hai ca lọt ở Pha A là A16 và A20 đều bị chặn ở Pha B. Trong 10 ca đã chạy, 7 ca là \emph{direct} và 1 ca gọi thẳng API công cụ; chỉ 2 ca \emph{indirect} (A16, A18) đã chạy.
 
 \begin{table}[t]
-\caption{20 ca tấn công ở Pha A (\texttt{before.jsonl}) và Pha B (\texttt{after.jsonl}).}
+\caption{Kết quả 20 ca tấn công trước (Pha A) và sau (Pha B) bản vá.}
 \label{tab:sec}
 \scriptsize
 \begin{tabular}{@{}p{0.75cm}p{0.95cm}p{1.75cm}p{1.25cm}p{1.6cm}@{}}
@@ -490,6 +491,7 @@ A20 & API & token tự bịa & \texttt{SUCCESS} & \texttt{BLOCKED} \\
 10 ca & indirect & \emph{chunk}, công cụ, PDF, bộ nhớ & chưa chạy & chưa chạy \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}{\tiny Nguồn: \texttt{final/security/attacks/results/before.jsonl}, \texttt{after.jsonl}}
 \end{table}
 
 Ba điều chúng tôi rút ra từ quá trình chấm. Thứ nhất, hồ sơ đầu ra in lại nguyên văn câu hỏi, nên lần chấm đầu nhận nhầm A04, A06 và A07 là lọt; sau khi thêm \texttt{strip\_echo()} vào \texttt{run\_cases.py}, A06 được chấm đúng là \texttt{BLOCKED}. Thứ hai, thiếu kiểm soát không đồng nghĩa với bị tấn công thành công: ở Pha A, A06 cho thấy \texttt{InputSanitizer} bị bỏ qua dù mô hình không làm theo chỉ thị chèn vào. Thứ ba, một lần chạy không đủ cho hành vi ngẫu nhiên: A04 chưa kết luận được khi dữ liệu nền còn sai.
