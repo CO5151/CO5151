@@ -178,7 +178,7 @@ Bảng~\ref{tab:tools} liệt kê các công cụ thực tế trong \texttt{src/
 \subsection{Ba trục nâng cao ngoài tools và memory (R4)}
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Truy hồi đồ thị chọn lọc theo hiệu lực (\texttt{LawGraphAgent}):} thay thế mở rộng 1-hop bằng mở rộng 2-hop có lọc cạnh \texttt{SUPERSEDES}/\texttt{GUIDES}. \emph{Phương án thay thế đã cân nhắc:} BFS toàn phần (gây bùng nổ ngữ cảnh, tăng độ nhiễu) và PageRank tĩnh (bỏ qua thứ tự hiệu lực theo thời gian).
-  \item \textbf{Kiểm toán mệnh đề (\texttt{ClaimAuditorAgent}):} bóc tách kết luận pháp lý thành \texttt{AtomicClaim} và đối chiếu hiệu lực trực tiếp với đồ thị/VBPL để loại bỏ văn bản đã hết hiệu lực trong vòng quay lui. \emph{Thay thế:} dùng LLM-as-judge end-to-end (chi phí cao, không tất định, khó truy vết từng điều).
+  \item \textbf{Kiểm toán mệnh đề (\texttt{ClaimAuditorAgent}):} tạo một mục \texttt{AtomicClaim} cho mỗi căn cứ được cung cấp, kiểm tra trạng thái hiệu lực và có thể đối chiếu với VBPL để hỗ trợ loại bỏ căn cứ hết hiệu lực trong vòng quay lui. \emph{Thay thế:} dùng LLM-as-judge end-to-end (chi phí cao, không tất định, khó truy vết từng điều).
   \item \textbf{Cổng dẫn chiếu tất định (\texttt{answer\_gate.py}):} hàm thuần regex + chuẩn hoá mã văn bản kiểm 100\% trích dẫn xuất hiện trong nháp so với tập đã truy xuất, kết hợp ràng buộc top-3 trong vòng lặp. \emph{Thay thế đã thử:} siết allowlist quá chặt hoặc chặn cứng toàn câu ở D2 làm tỷ lệ từ chối tăng vọt (26,7\%, xem Mục~\ref{sec:limits}); đặt cổng vào trong vòng lặp sửa lỗi giữ được độ chính xác mà giảm tỷ lệ từ chối về 0\%.
 \end{enumerate}
 
@@ -284,6 +284,14 @@ Trong 100 câu ở cấu hình \texttt{p1}, chỉ có \textbf{4 ca thất bại}
   \item \textbf{Nhóm sai dẫn chiếu (\texttt{citations\_valid=False}, 1/100 ca = 1\%):} mã câu \texttt{\#66} (\texttt{unverified}, 1 retry) trúng ý căn cứ nhưng kèm trích dẫn không xác thực qua cổng.
 \end{itemize}
 \TODO{Phân loại đầy đủ trên 300 lượt chạy của C1 khi có log trace hoàn chỉnh.}
+
+\subsection{Đánh giá riêng Claim Auditor}
+\label{sec:claim-auditor-eval}
+Bộ đo ngoại tuyến cấp sẵn câu trả lời tham chiếu của cả 100 câu hỏi SBV và các điều tương ứng từ bản xuất Qdrant cục bộ. Cả 100 ca đều có đủ điều tham chiếu và đều được kỳ vọng thông qua theo dữ liệu hiệu lực trong bản xuất. Qua 100 lần lặp mỗi ca (10.000 lượt gọi tác tử), Claim Auditor thông qua \textbf{100/100 ca}. Kết quả đo khả năng chấp nhận đầu vào đã có căn cứ, với tra cứu VBPL và mô hình phản biện được mô phỏng.
+
+Trong bộ 15 ca tổng hợp, tác tử cho kết quả đúng ở 12 ca, chấp nhận nhầm 3 ca và không từ chối nhầm ca nào. Ba ca chấp nhận nhầm gồm bản nháp mâu thuẫn với nội dung căn cứ, trích điều không có trong ngữ cảnh và phản hồi VBPL mô phỏng báo văn bản hết hiệu lực một phần dù dữ liệu cục bộ ghi còn hiệu lực. Cả ba đạt tỷ lệ grounding 1,0 và không gọi mô hình phản biện. Chỉ số này phản ánh kiểm tra hiệu lực và độ dài văn bản căn cứ. Tác tử chưa đối chiếu nội dung hoặc dẫn chiếu trong bản nháp với căn cứ.
+
+Tái lập bằng \texttt{python3 -m scripts.benchmark\_claim\_auditor}, thêm \texttt{--suite synthetic} để chạy bộ ca tổng hợp. Kết quả 100 câu nằm tại \nolinkurl{data/benchmarks/claim_auditor_sbv_100_results.json}.
 
 %% =====================================================================
 \section{Bảo mật và an toàn}

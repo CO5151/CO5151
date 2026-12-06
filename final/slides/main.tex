@@ -1,3 +1,4 @@
+% !LW recipe = latexmk (xelatex)
 %% =====================================================================
 %%  CO5151 · G4 · SLIDE FINAL — KHUNG (SKELETON)
 %%  Tổng 20 phút. Phân bổ theo gợi ý của đề:
@@ -9,7 +10,7 @@
 %%    - Số trên slide PHẢI khớp báo cáo. Không có số riêng cho slide.
 %%    - Frame backup (sau \appendix) KHÔNG tính vào 20 phút.
 %%
-%%  BIÊN DỊCH:  tectonic main.tex   → main.pdf   (16:9)
+%%  BIÊN DỊCH:  latexmk -outdir=build main.tex   → build/main.pdf   (16:9)
 %% =====================================================================
 \documentclass[aspectratio=169,10pt]{beamer}
 
@@ -77,7 +78,7 @@
 \begin{frame}{Đóng góp thực tế — chỉ cái đã cài và đã đo}
   \begin{enumerate}
     \item \textbf{Selective Temporal Traversal} — thay 1-hop cố định của [1]
-    \item \textbf{Claim Auditor} — kiểm từng mệnh đề nguyên tử với context
+    \item \textbf{Claim Auditor} — kiểm hiệu lực căn cứ (100/100 ca tham chiếu SBV)
     \item \textbf{Citation Gate tất định} — nháp phải trích $\geq1$ căn cứ top-3
     \item \textbf{Bộ đánh giá} 100 câu $\times$ 3 run $\times$ 2 cấu hình, có cost/latency
     \item \textbf{20 ca injection} direct + indirect + API, có log trước/sau
@@ -146,8 +147,8 @@
     Selective & duyệt theo mục tiêu & BFS toàn phần (nổ context) \\
     Traversal & thay 1-hop & PageRank tĩnh (bỏ yếu tố thời gian) \\
     \midrule
-    Claim & kiểm từng mệnh đề & LLM judge end-to-end (đắt, không truy được) \\
-    Auditor & với context & \\
+    Claim & kiểm hiệu lực và & LLM judge end-to-end (đắt, không truy được) \\
+    Auditor & độ dài văn bản căn cứ & \\
     \midrule
     Citation & ràng buộc top-3 & siết allowlist (abstain 10\%) $\cdot$ \\
     Gate & kiểm bằng code & chặn cứng (tệ hơn — xem slide hạn chế) \\
@@ -324,6 +325,21 @@
 
 \begin{frame}{Backup: kiến trúc tham chiếu đầy đủ}
   \TODO{Hình 1 bản lớn, có tên từng agent + file code tương ứng}
+\end{frame}
+
+\begin{frame}{Backup: đánh giá riêng Claim Auditor}
+  \begin{block}{100/100 ca tham chiếu SBV được chấp nhận}
+    Bản nháp tham chiếu và căn cứ tương ứng được cấp sẵn. Mỗi ca lặp 100 lần.
+  \end{block}
+  \begin{block}{12/15 ca tổng hợp đúng, 3 ca chấp nhận nhầm}
+    \begin{itemize}
+      \item Bản nháp mâu thuẫn với căn cứ.
+      \item Bản nháp trích điều vắng trong ngữ cảnh.
+      \item VBPL mô phỏng báo văn bản hết hiệu lực một phần.
+    \end{itemize}
+  \end{block}
+  {\small Cả ba ca chấp nhận nhầm đạt grounding 1,0. Chỉ số dựa trên hiệu lực
+  và độ dài văn bản căn cứ. Benchmark mô phỏng VBPL và mô hình phản biện.}
 \end{frame}
 
 \begin{frame}{Backup: bảng 20 ca injection chi tiết}
