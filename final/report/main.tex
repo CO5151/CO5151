@@ -272,7 +272,6 @@ Tệp \texttt{eval/traces\_sample/c1\_audit\_q3\_sample.json} ghi câu 3 (thời
   \item \textbf{Đầu ra.} Cả 8 căn cứ đạt ở tầng tất định; Auditor thêm mệnh đề thứ 9 không đạt, nên tỷ lệ có căn cứ là 8/9 và câu trả lời được trả với trạng thái \texttt{unverified}. Phiên được ghi vào bảng \texttt{audit\_history}.
   \item \textbf{Chi phí.} 7 lượt gọi mô hình (4 lượt \texttt{deepseek-chat}, 3 lượt \texttt{gemini-3.5-flash-lite}), 19.020 \emph{token} vào, 4.600 \emph{token} ra, 0,00849 USD và 59,9 s (dòng tương ứng trong \texttt{eval/raw/end\_to\_end/c1\_audit\_sbv\_testset\_tvpl\_r1.jsonl}).
 \end{enumerate}
-\emph{Trace} mẫu chưa tách riêng từng lệnh gọi công cụ và từng lần ghi bộ nhớ. Các \emph{trace} đầy đủ của 1.200 lượt chạy nằm trong \texttt{eval/traces/}, thư mục này chưa được đưa vào repo.
 
 \subsection{Thay đổi so với D2}
 Bảng~\ref{tab:d2_diff} tóm tắt bốn thay đổi chính so với D2 (25/10/2026). Ở bản cuối, chúng tôi cũng chuyển từ hướng Research sang hướng Application, vì giá trị chính của hệ thống nằm ở độ vững và kiểm soát hành động hơn là ở một giả thuyết về chất lượng đã được bộ đánh giá xác nhận.
