@@ -292,8 +292,8 @@ Bảo mật & Mô hình đe doạ trên giấy & C0--C4, \texttt{input\_rail}, \
 \end{tabular}
 \end{table}
 
-\subsection{Phần chưa cài đặt}
-Năm phần chưa có trong bản nộp: OCR cho PDF dạng ảnh; lập chỉ mục vector đầy đủ cho thí nghiệm đầu cuối (trình thu thập đã dựng kho 1.627 văn bản, nhưng thí nghiệm đầu cuối chạy trên 29 văn bản); công tắc \texttt{enable\_selective\_traversal} để tắt nhánh duyệt đồ thị khi làm \emph{ablation}; ghi nhánh truy hồi đã dùng vào raw log của từng lượt chạy; và chạy thật 10 ca \emph{indirect injection} đang ở dạng \emph{fixture}.
+\subsection{Phạm vi triển khai hiện tại}
+Bản nộp hoàn thiện luồng đa tác tử, tầng phản biện và ranh giới hành động C0--C4 trên kho văn bản NHNN. Ba hạng mục nằm ngoài phạm vi của bản nộp: (i) nhận dạng chữ (OCR) cho PDF dạng ảnh quét; (ii) chạy thí nghiệm đầu cuối trên toàn bộ kho 1.627 văn bản (kho đã được lập chỉ mục nhưng mới dùng cho đánh giá truy hồi ở Mục~\ref{sec:retrieval}; 1.200 lượt chạy đầu cuối dùng tập con 29 văn bản); (iii) chạy thật 10 ca \emph{indirect injection} hiện ở dạng \emph{fixture} (nhãn \texttt{STAGED}).
 
 %% =====================================================================
 \section{Đánh giá}
@@ -369,6 +369,7 @@ Tổng chi phí 300 câu (USD) & 1,823 & 0,529 & 3,45$\times$ \\
 \paragraph{Biên vận hành (EQ3, AT3).} Chạy \texttt{C1} lần lượt từng câu (\texttt{c1\_sbv\_testset\_tvpl\_rseq1.jsonl}) cho độ trễ trung bình 6,63 $\pm$ 3,11 s, trung vị 5,77 s và phân vị 95 là 15,13 s, tổng 663 s và 0,1712 USD cho 100 câu. Trung vị này gần với trung vị khi chạy song song (5,86 s), nên 6 luồng song song chưa làm nghẽn hàng đợi API. Các số trên đã đo. Từ đó chúng tôi ước lượng, chưa đo, rằng 1.000 câu hỏi mỗi ngày tốn khoảng 1,7 USD không có phản biện và 6,1 USD có phản biện. Với một chuyên viên tra cứu, độ trễ 6--15 s chấp nhận được. Tuy vậy, 5 trong 100 câu ở lần chạy tuần tự vượt 15 s, và độ trễ tối đa ở \texttt{C1\_audit} là 73,4 s (câu 2, lần chạy 3). Chúng tôi chưa đo dưới tải lớn hơn 8 luồng đồng thời hay khi API bị giới hạn tần suất.
 
 \subsection{Truy hồi}
+\label{sec:retrieval}
 Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai điều kiện, cùng \texttt{scripts/eval\_retrieval.py} với \texttt{top\_k=6}. Trên chỉ mục cục bộ 29 văn bản (103 \emph{chunk}, Neo4j tắt), truy hồi lai (vector và BM25 có IDF, gộp bằng \emph{Reciprocal Rank Fusion}, khử trùng theo Điều) đạt P@2 48,0\%, F2@2 0,737 và Recall@6 96,0\%. Vì 91 câu chỉ có 1 điều chuẩn, P@2 tối đa là 54,5\%. Trên kho 1.627 văn bản do chúng tôi thu thập từ \texttt{vbpl.vn} (Neo4j và Qdrant bật), P@2 giảm còn 31,5\%, F2@2 còn 0,497 và Recall@6 còn 80,8\%. Ở kho này, nhánh từ khoá Cypher gần như không trúng (P@2 0,5\%), nên truy hồi lai cho kết quả trùng với tìm kiếm vector. Như vậy, mức vượt bài báo chỉ đúng trên tập con 29 văn bản. Trên kho có quy mô gần với kho của bài báo, truy hồi của chúng tôi kém hơn.
 
 \begin{table}[t]
