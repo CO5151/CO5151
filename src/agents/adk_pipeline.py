@@ -30,6 +30,7 @@ from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import ToolContext  # noqa: TC002 (ADK injects tool_context by annotation)
 from google.genai import types
 
+from src.agents.base import get_default_model
 from src.core.logger import logger
 from src.prompts import (
     AUDIT_CRITIQUE_PROMPT,
@@ -47,7 +48,8 @@ if TYPE_CHECKING:
     from src.memory.state_models import EscalationCase, EscalationTrigger
 
 APP_NAME = "legalpilot_adk"
-DEFAULT_MODEL = os.getenv("ADK_MODEL", "deepseek/deepseek-chat")
+# ADK_MODEL from the environment or `.env` (pydantic-settings), default DeepSeek.
+DEFAULT_MODEL = get_default_model()
 SESSION_DB = os.getenv("ADK_SESSION_DB", "data/adk_sessions.db")
 
 

@@ -89,6 +89,9 @@ class Settings(BaseSettings):
     DEEPSEEK_API_KEY: str | None = None
     DEEPSEEK_API_BASE: str = "https://api.deepseek.com"
     DEEPSEEK_MODEL: str = "deepseek-chat"
+    # Provider-prefixed model string for Google ADK / LiteLLM, e.g.
+    # "deepseek/deepseek-chat" or "gemini/gemini-2.5-flash" (free tier, GEMINI_API_KEY).
+    ADK_MODEL: str = "deepseek/deepseek-chat"
 
     GEMINI_API_KEY: str | None = None
     GOOGLE_CLOUD_PROJECT: str | None = None
