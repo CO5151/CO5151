@@ -168,19 +168,19 @@
 
 %% ------------------------------------------------------- 4:30–6:00
 \begin{frame}{Ba trục nâng cao ngoài tools và memory (R4)}
-  \small
-  \begin{tabular}{@{}p{2.7cm}p{4.3cm}p{5.5cm}@{}}
+  \footnotesize
+  \begin{tabular}{@{}p{2.5cm}p{4.6cm}p{5.2cm}@{}}
     \toprule
     Trục nâng cao & Vai trò trong vòng điều khiển & Phương án thay thế đã cân nhắc \\
     \midrule
-    \textbf{1. Duyệt đồ thị chọn lọc theo hiệu lực} & Đi 4 cạnh (\texttt{AMENDS/GUIDES/REFERS\_TO/SUPERSEDES}) lọc theo ngày hiệu lực (chỉ chạy khi nhánh trước rỗng; chưa ablation) & BFS nhiều bước (phình ngữ cảnh); PageRank tĩnh (bỏ qua hiệu lực) \\
+    \textbf{1. Duyệt đồ thị chọn lọc} & Đi 4 cạnh (\texttt{AMENDS/\allowbreak GUIDES/\allowbreak REFERS\_TO/\allowbreak SUPERSEDES}) lọc theo ngày hiệu lực (chạy khi nhánh trước rỗng; chưa ablation) & BFS nhiều bước (phình ngữ cảnh); PageRank tĩnh (bỏ qua hiệu lực) \\
     \midrule
     \textbf{2. Kiểm toán mệnh đề 2 tầng} & Tầng tất định kiểm hiệu lực/độ dài căn cứ + phản biện \texttt{gemini-3.5-flash-lite} đối chiếu bản nháp & Chấm một lần cuối luồng (không cho phản hồi để sửa trong vòng lặp) \\
     \midrule
     \textbf{3. Cổng dẫn chiếu tất định} & Regex + chuẩn hoá ID + ràng buộc $\geq 1$ căn cứ top-3 trong vòng lặp & Chặn cứng cuối pipeline ở D2 (abstain \warn{26,7\%}); siết allowlist một chiều (abstain 10\%) \\
     \bottomrule
   \end{tabular}
-  \vspace{0.5em}
+  \vspace{0.25em}
   \begin{block}{Phối hợp ba trục}
     Tập trung đúng 3 trục cốt lõi: Truy hồi chọn lọc cung cấp căn cứ sạch $\rightarrow$ Auditor bắt thiếu ý/mâu thuẫn $\rightarrow$ Citation Gate ép trung thực đầu ra trước \texttt{ActionGateway}.
   \end{block}
@@ -282,10 +282,11 @@
 %% ------------------------------------------------------ 15:00–16:00
 \begin{frame}{Hiệu quả Auditor (\texttt{C1\_audit}), Truy hồi \& Chi phí}
   \begin{columns}[T]
-    \begin{column}{0.51\textwidth}
-      \textbf{Auditor ngữ nghĩa: \texttt{C1\_audit} vs \texttt{C2} (3 runs $\times$ 100q)}
+    \begin{column}{0.52\textwidth}
+      \textbf{Auditor ngữ nghĩa: \texttt{C1\_audit} vs \texttt{C2} (3 runs)}
       \vspace{0.3em}\\
       \scriptsize
+      \setlength{\tabcolsep}{3pt}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         Chỉ số & \texttt{C1\_audit} & \texttt{C2} & $\Delta$ \\
@@ -293,7 +294,7 @@
         \textbf{Trung thực} & \good{\textbf{94,0 $\pm$ 0,0\%}} & 91,3 $\pm$ 1,5\% & \good{\textbf{+2,7\%}} \\
         Điểm TB (0--10) & 5,61 $\pm$ 0,10 & 5,62 $\pm$ 0,04 & $-0,01$ \\
         Đạt chặt (\%) & 20,7 $\pm$ 1,5 & 22,7 $\pm$ 0,6 & \warn{$-2,0$} \\
-        Lượt gọi / sửa (100q) & 627 / 109,0 & 0 / 10,0 & +627 / +99 \\
+        Gọi / sửa (100q) & 627 / 109 & 0 / 10 & +627 / +99 \\
         Cost / task & \$0,00608 & \$0,00176 & \warn{3,45$\times$} \\
         Latency p50 & 15,42 s & 6,11 s & \warn{2,52$\times$} \\
         \bottomrule
@@ -301,10 +302,11 @@
       \vspace{0.25em}\\
       {\scriptsize Tuần tự (\texttt{rseq1}): p50 = \textbf{5,77s}, p95 = 15,13s; ước lượng 1.000q/ngày: \$1,7--\$6,1 (max 73,4s).}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.45\textwidth}
       \textbf{Truy hồi (29 VB vs 1.627 VB) \& Lỗi chặt}
       \vspace{0.2em}\\
       \scriptsize
+      \setlength{\tabcolsep}{3pt}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         Chỉ số ($k=6$) & Paper & 29 VB & 1.627 VB \\
