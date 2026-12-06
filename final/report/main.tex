@@ -21,7 +21,7 @@
 \usepackage{balance}
 \usepackage{float}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,calc}
 
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 % Cho phép xuống dòng sau dấu gạch dưới trong tên biến/tệp dài trong \texttt.
@@ -149,26 +149,54 @@ Luồng điều khiển nằm trong \texttt{LegalOrchestrator.run()} (\texttt{sr
 
 \textbf{Giai đoạn 4, xuất kết quả.} Nếu hết lượt sửa mà cổng vẫn chặn, \texttt{strip\_citations()} bỏ các dẫn chiếu chưa xác thực, hoặc hệ từ chối khi không còn căn cứ. Trạng thái cuối được lưu trong \texttt{LegalAgentState}.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=0.45cm and 0.45cm,
-  box/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3.5pt, fill=blue!4},
-  gate/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3.5pt, fill=orange!10},
-  arr/.style={-{Stealth[scale=0.8]}, thick}
+  >=Stealth, thick,
+  base/.style = {rectangle, rounded corners=3pt, align=center, font=\scriptsize, inner sep=3pt, minimum height=0.95cm},
+  box/.style = {base, draw=black!70, fill=black!3, text width=2.3cm},
+  gate/.style = {base, draw=red!80!black, fill=red!8, line width=0.9pt, text width=2.8cm},
+  orch/.style = {base, draw=blue!80!black, fill=blue!10, line width=1.0pt, text width=3.4cm},
+  agent/.style = {base, draw=blue!70!black, fill=blue!5, line width=0.8pt},
+  mem/.style = {base, draw=orange!80!black, fill=orange!8, text width=4.5cm, align=left, font=\tiny},
+  tools/.style = {base, draw=green!60!black, fill=green!6, text width=4.5cm, align=left, font=\tiny},
+  output/.style = {base, draw=blue!80!black, fill=blue!8, line width=0.9pt, text width=2.3cm},
+  lbl/.style = {font=\tiny, align=center, inner sep=1.5pt}
 ]
-  \node[gate] (in) {Câu hỏi $\rightarrow$ \texttt{input\_rail}\\(\texttt{InputSanitizer} + \texttt{SecurityGuardrails})};
-  \node[box, below=of in] (plan) {\texttt{plan\_subgoals}: mục tiêu con, từ khoá $\rightarrow$ \texttt{LawGraphAgent}\\(Qdrant dense $\rightarrow$ dự phòng Neo4j, BM25, duyệt đồ thị)};
-  \node[box, below=of plan] (loop) {\texttt{DrafterAgent} $\leftrightarrow$ \texttt{ClaimAuditorAgent}\\(hiệu lực + phản biện \texttt{gemini-3.5-flash-lite}, \texttt{max\_retries=2})};
-  \node[gate, below=of loop] (out) {\texttt{answer\_gate} (top-3 + tập cho phép), \texttt{ActionGateway}\\Đạt $\rightarrow$ hồ sơ \quad|\quad Chặn $\rightarrow$ sửa / từ chối / duyệt người};
-  \draw[arr] (in) -- (plan);
-  \draw[arr] (plan) -- (loop);
-  \draw[arr] (loop) -- (out);
-  \draw[arr] (out.east) -- ++(0.3,0) |- node[pos=0.25, right, font=\tiny, align=left]{Sửa\\$\leq 2$} (loop.east);
+  \def\cA{1.2} \def\cB{4.95} \def\cC{9.35} \def\cD{14.65}
+  % Hàng 1
+  \node[box]  (user) at (\cA,0) {\textbf{Người dùng}\\chuyên viên tuân thủ};
+  \node[gate] (rail) at (\cB,0) {\textbf{\texttt{input\_rail}}\\\tiny \texttt{InputSanitizer}, \texttt{SecurityGuardrails}};
+  \node[orch] (orch) at (\cC,0) {\textbf{ORCHESTRATOR}\\\texttt{LegalOrchestrator.run()}\\\tiny \texttt{plan\_subgoals}: mục tiêu con, từ khoá};
+  \node[mem]  (mem)  at (\cD,0) {\textbf{BỘ NHỚ}\\$\bullet$ Trong phiên: \texttt{LegalAgentState}, \texttt{active\_clauses}, số lượt sửa\\$\bullet$ Dài hạn (SQLite, WAL): \texttt{enterprise\_profile}, \texttt{audit\_history}, \texttt{statute\_cache}, \texttt{pending\_tokens}, \texttt{escalations}};
+  % Hàng 2
+  \node[agent, text width=2.3cm] (law)   at (\cA,-2.3) {\textbf{\texttt{LawGraphAgent}}\\\tiny Qdrant, Neo4j, BM25 + vector (RRF), duyệt đồ thị};
+  \node[agent, text width=2.8cm] (draft) at (\cB,-2.3) {\textbf{\texttt{DrafterAgent}}\\\tiny \texttt{deepseek-chat}; chỉ dẫn điều trong tập cho phép};
+  \node[agent, text width=3.4cm] (aud)   at (\cC,-2.3) {\textbf{\texttt{ClaimAuditorAgent}}\\\tiny tầng tất định (hiệu lực từng căn cứ)\\+ phản biện \texttt{gemini-3.5-flash-lite}};
+  \node[tools] (tools) at (\cD,-2.3) {\textbf{TẦNG CÔNG CỤ qua \texttt{ActionGateway}}\\$\bullet$ C0: \texttt{query\_lawgraph}, \texttt{verify\_vbpl\_status}, \texttt{search\_official\_legal\_web} (đầu ra nhiễm)\\$\bullet$ C1: \texttt{export\_dossier} (\texttt{workspace/dossiers})\\$\bullet$ C3: \texttt{submit\_portal\_filing}, luôn từ chối};
+  \draw[dashed, blue!60!black, rounded corners=5pt] ($(law.north west)+(-0.2,0.4)$) rectangle ($(aud.south east)+(0.2,-0.2)$);
+  \node[font=\tiny\bfseries, color=blue!70!black, anchor=north east] at ($(aud.north east)+(0.15,0.38)$) {TÁC TỬ CHUYÊN TRÁCH};
+  % Hàng 3
+  \node[output] (out)  at (\cA,-4.5) {\textbf{Hồ sơ tư vấn}\\\tiny trạng thái \texttt{ok} hoặc \texttt{unverified}};
+  \node[gate]   (gate) at (\cB,-4.5) {\textbf{\texttt{answer\_gate}}\\\tiny dẫn chiếu thuộc tập đã truy hồi; có căn cứ top-3};
+  \node[gate, text width=3.4cm] (esc) at (\cC,-4.5) {\textbf{\texttt{escalation}}\\\tiny ca duyệt người trong bảng \texttt{escalations}; từ chối khi không đủ căn cứ};
+  % Cạnh
+  \draw[->] (user) -- (rail);
+  \draw[->] (rail) -- node[above, lbl] {câu hỏi\\đã lọc} (orch);
+  \draw[<->, dashed, orange!80!black] (orch) -- (mem);
+  \draw[->] (orch.south) -- ++(0,-0.45) -| node[pos=0.25, above, lbl] {mục tiêu con, từ khoá} (law.north);
+  \draw[->] (law) -- node[above, lbl] {điều\\khoản} (draft);
+  \draw[<->, dashed, red!80!black, line width=0.9pt] (draft) -- node[above, lbl] {phản biện} node[below, lbl] {sửa $\leq 2$} (aud);
+  \draw[->, dotted, green!60!black, line width=1.0pt] (aud) -- node[above, lbl] {gọi\\công cụ} (tools);
+  \draw[->] ($(draft.south)+(0.35,0)$) -- node[right, lbl] {bản nháp} ($(gate.north)+(0.35,0)$);
+  \draw[->, dashed, red!80!black] ($(gate.north)+(-0.35,0)$) -- node[left, lbl] {chặn: sửa} ($(draft.south)+(-0.35,0)$);
+  \draw[->] (gate) -- node[above, lbl] {đạt} (out);
+  \draw[->] (gate) -- node[above, lbl] {hết lượt\\sửa} (esc);
+  \draw[->, dashed, red!80!black] (tools.south) |- node[pos=0.75, above, lbl] {C3 bị từ chối} (esc.east);
 \end{tikzpicture}
-\caption{Luồng điều khiển trong \texttt{src/agents/orchestrator.py}.}
+\caption{Kiến trúc LegalPilot-VN ở bản final, phát triển từ hình kiến trúc của D2. Luồng điều khiển nằm trong \texttt{src/agents/orchestrator.py}.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 \subsection{Công cụ và phân quyền (R2)}
 Mọi lệnh gọi công cụ của mô hình đi qua \texttt{ActionGateway} (\texttt{src/security/action\_gateway.py}), được nối vào ADK qua \texttt{before\_tool\_callback} và \texttt{after\_tool\_callback}. Chính sách nằm trong \texttt{configs/action\_policy.yaml} (ADR-0005) và chia năm lớp. C0 (đọc) và C1 (tính toán nội bộ, xuất hồ sơ vào \texttt{workspace/dossiers}) được phép. C2 (tác động ra ngoài như gửi email) cần token phê duyệt của người, gắn với \texttt{payload\_hash(tool, args)}. C3 (hành động không hoàn tác được, như nộp hồ sơ lên cổng dịch vụ công) và C4 (tự sửa \emph{prompt}, chính sách, cấu hình) luôn bị từ chối. Mỗi công cụ có trần số lượt gọi mỗi phiên. Đầu ra từ nguồn ngoài bị đánh dấu nhiễm (\emph{tainted}); sau đó phiên chỉ còn được gọi công cụ tới lớp C1. Bảng~\ref{tab:tools} liệt kê các công cụ chính.
