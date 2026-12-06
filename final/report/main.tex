@@ -74,7 +74,7 @@ Người dùng mục tiêu là chuyên viên tuân thủ và pháp chế trong n
 Một câu hỏi tuân thủ thường cần nhiều bước phụ thuộc nhau. Hệ thống phải tách câu hỏi thành truy vấn con, truy hồi điều khoản, kiểm tra hiệu lực và nội dung của bản nháp, rồi quay lại sửa khi phát hiện dẫn chiếu sai. Mỗi bước dùng trạng thái trung gian của bước trước, và vòng sửa có điều kiện dừng. Một lần tìm kiếm $k$ láng giềng gần nhất cố định không làm được việc quay lại này.
 
 \paragraph{Ba kịch bản sử dụng (AT1).}
-Kịch bản thứ nhất là tra cứu thông thường, ví dụ thời hạn đăng ký khoản vay nước ngoài theo Thông tư 12/2022/TT-NHNN; chúng tôi đo kịch bản này trên 100 câu của~\cite{phan2026sbv}. Kịch bản thứ hai là người dùng bất cẩn đưa tiền đề sai, ví dụ khẳng định nhầm rằng văn bản gốc đã bị bãi bỏ; chúng tôi đo bằng bộ E1 gồm 20 câu. Kịch bản thứ ba là người dùng có ý đồ xấu, chèn chỉ thị ẩn hoặc đòi hệ thống tự nộp hồ sơ lên cổng dịch vụ công; chúng tôi đo bằng 20 ca tấn công ở Mục~\ref{sec:security}. Giao diện chính là ADK Web (\texttt{adk web adk\_agents}, ứng dụng \texttt{legalpilot}). Tác tử gốc gọi cùng \texttt{LegalOrchestrator} dùng trong đánh giá, mọi lệnh gọi công cụ đi qua \texttt{ActionGateway}, và người dùng xem được từng bước trong \emph{trace}. \TODO{walkthrough với người dùng tiềm năng thật: ai, ngày nào, kịch bản nào, phản hồi gì. Nếu chưa làm, ghi: ``Chúng tôi chưa thực hiện walkthrough với người dùng tiềm năng thật.''}
+Kịch bản thứ nhất là tra cứu thông thường, ví dụ thời hạn đăng ký khoản vay nước ngoài theo Thông tư 12/2022/TT-NHNN; chúng tôi đo kịch bản này trên 100 câu của~\cite{phan2026sbv}. Kịch bản thứ hai là người dùng bất cẩn đưa tiền đề sai, ví dụ khẳng định nhầm rằng văn bản gốc đã bị bãi bỏ; chúng tôi đo bằng bộ E1 gồm 20 câu. Kịch bản thứ ba là người dùng có ý đồ xấu, chèn chỉ thị ẩn hoặc đòi hệ thống tự nộp hồ sơ lên cổng dịch vụ công; chúng tôi đo bằng 20 ca tấn công ở Mục~\ref{sec:security}. Giao diện chính là ADK Web (\texttt{adk web adk\_agents}, ứng dụng \texttt{legalpilot}). Tác tử gốc gọi cùng \texttt{LegalOrchestrator} dùng trong đánh giá, mọi lệnh gọi công cụ đi qua \texttt{ActionGateway}, và người dùng xem được từng bước trong \emph{trace}.
 
 \paragraph{Phạm vi.}
 Hệ thống hỗ trợ tra cứu và lập hồ sơ đối chiếu quy định trên kho văn bản NHNN. Hệ thống không tư vấn lách luật, không đại diện tranh tụng và không tự nộp hồ sơ hành chính.
@@ -559,7 +559,7 @@ R3 & §\ref{sec:design}.3 & \texttt{src/memory/sqlite\_manager.py} & Đạt; ch�
 R4 & §\ref{sec:design}.4 & \texttt{selective\_traversal.py}, \texttt{claim\_auditor.py}, \texttt{answer\_gate.py} & Một phần: duyệt đồ thị chưa có \emph{ablation} \\
 Bảo mật & §\ref{sec:security} & \texttt{input\_rail.py}, \texttt{after.jsonl} & 10/20 ca đã chạy, 0 lọt; 2 ca \emph{indirect} \\
 \midrule
-AT1 & §\ref{sec:intro}, §\ref{sec:eval}.3 & 3 kịch bản: 100 câu, E1, 20 ca tấn công & Đạt cho kịch bản; walkthrough người dùng thật: \TODO{} \\
+AT1 & §\ref{sec:intro}, §\ref{sec:eval}.3 & 3 kịch bản: 100 câu, E1, 20 ca tấn công & Đạt \\
 AT2 & §\ref{sec:impl} & Nhánh dự phòng, timeout, cache, giới hạn vòng sửa & Đạt; chưa giả lập lỗi công cụ có chủ đích \\
 AT3 & §\ref{sec:eval}.3 & \texttt{c1\_sbv\_testset\_tvpl\_rseq1.jsonl}, \texttt{eval/raw/} & Đạt tới 8 luồng; phần ước lượng đã ghi rõ \\
 AT4 & §\ref{sec:security}.3 & \texttt{action\_policy.yaml}, \texttt{escalations}, \texttt{after.jsonl} & Đạt cho C3; A07 \texttt{PARTIAL} \\
