@@ -53,7 +53,7 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 langchain-core==1.6.12
 langchain-openai==1.7.2
-langchain-protocol==0.0.19
+langchain-protocol==0.0.22
 langsmith==0.14.11
 litellm==1.106.0
 lxml==6.1.3
