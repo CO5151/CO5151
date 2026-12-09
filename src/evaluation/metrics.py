@@ -45,6 +45,9 @@ def normalize_article_id(art_id: str) -> str:
     s = s.replace("điều ", "").replace("dieu ", "").replace(":", "_").replace(" ", "")
     # Remove leading dots or underscores
     s = s.strip("._-")
+    # Chuẩn hoá dấu tiếng Việt SAU khi đã tách "điều": ground truth dùng
+    # '52/2024/nđ-cp_18' còn truy hồi trả '52/2024/ND-CP:Điều 18'.
+    s = s.replace("đ", "d").replace("Đ", "d")
     return s
 
 

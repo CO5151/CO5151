@@ -316,7 +316,7 @@ Tập chính là toàn bộ 100 câu trong \texttt{data/benchmarks/sbv\_testset\
 \end{itemize}
 Mô hình chấm (\emph{judge}) là \texttt{gemini-3.8-flash} với \texttt{temperature=0}. Nó nhận câu hỏi, đáp án mẫu, danh sách điều chuẩn và tối đa 6.000 ký tự đầu của câu trả lời, rồi trả về một đối tượng JSON gồm nhãn \texttt{correct} (đúng, đúng một phần, sai), \texttt{faithful} (không mâu thuẫn với đáp án, không bịa số hiệu hay con số), \texttt{cites\_expected} (dẫn đúng văn bản và số Điều chuẩn), danh sách ý thiếu và danh sách ý sai.
 
-\paragraph{Thang chấm chặt.} Vì AC bão hoà ở 91\%, chúng tôi thêm một thang chấm chặt. \emph{Prompt} của thang này yêu cầu trừ điểm mọi thiếu sót về điều kiện, mốc thời gian, tỷ lệ, mức tiền, đối tượng áp dụng và ngoại lệ, và chấm thêm điểm 0--10. Một câu đạt chặt khi được nhãn đúng, trung thực, dẫn đúng căn cứ, và không có ý thiếu hay ý sai. \emph{Prompt} của cả hai thang nằm trong \texttt{scripts/judge\_runs.py}. Cả 1.500 lượt chấm đều trả JSON hợp lệ. Chúng tôi chưa cho người chấm lại một mẫu để đo độ đồng thuận với mô hình chấm, và mô hình chấm cùng họ với mô hình phản biện, nên có thể ưu ái các câu trả lời đã qua phản biện.
+\paragraph{Thang chấm chặt.} Vì các cấu hình đều đạt AC khoảng 91\% và khó phân biệt, chúng tôi thêm một thang chấm chặt. \emph{Prompt} của thang này yêu cầu trừ điểm mọi thiếu sót về điều kiện, mốc thời gian, tỷ lệ, mức tiền, đối tượng áp dụng và ngoại lệ, và chấm thêm điểm 0--10. Một câu đạt chặt khi được nhãn đúng, trung thực, dẫn đúng căn cứ, và không có ý thiếu hay ý sai. \emph{Prompt} của cả hai thang nằm trong \texttt{scripts/judge\_runs.py}. Cả 1.500 lượt chấm đều trả JSON hợp lệ. Chúng tôi chưa cho người chấm lại một mẫu để đo độ đồng thuận với mô hình chấm, và mô hình chấm cùng họ với mô hình phản biện, nên có thể ưu ái các câu trả lời đã qua phản biện.
 
 \paragraph{Tiền đề sai và nhiễm dữ liệu (E1).} Bộ 100 câu là dữ liệu công khai, nên mô hình nền có thể đã thấy văn bản khi huấn luyện. Bộ E1 (\texttt{data/benchmarks/edge\_set.json}) vừa đo kịch bản người dùng bất cẩn vừa kiểm tra một phần nguy cơ này. E1 gồm 20 câu giữ nguyên đáp án nhưng chèn một tiền đề sai, khẳng định chính văn bản đúng đã hết hiệu lực. Mỗi cấu hình chạy E1 3 lần, tổng 120 lượt.
 
@@ -355,7 +355,7 @@ Tổng chi phí 300 câu (USD) & 0,514 & 0,529 & 0,473 & --- \\
 \par\vspace{2pt}{\tiny Nguồn: \texttt{eval/raw/end\_to\_end/}, \texttt{eval/raw/judge/}}
 \end{table}
 
-\paragraph{AC bão hoà (EQ1).} Ba cấu hình \texttt{C1}, \texttt{C2} và \texttt{C3} đều đạt AC 91,0\% (Bảng~\ref{tab:main}). Con số này bằng mức công bố của~\cite{phan2026sbv} và cao hơn mốc D2 (85,0\%, cùng mô hình chấm) 6 điểm. Chênh lệch giữa ba cấu hình không vượt quá 0,6 điểm ở mọi dòng, không lớn hơn độ lệch chuẩn. Kiểm tra \emph{trace} cho thấy lý do: ở \texttt{C1}, Auditor tất định kết luận \texttt{is\_fully\_verified=True} ở cả 310 lần kiểm (\texttt{eval/FINAL\_TABLES.md}), vì mọi câu đều trỏ tới văn bản còn hiệu lực. Ở kịch bản tiền đề sai (E1), \texttt{C1} và \texttt{C2} cùng đạt 59/60 lượt, nên tiền đề sai không làm hệ thống đổi căn cứ. So sánh với~\cite{phan2026sbv} chỉ mang tính tham khảo: chúng tôi dùng số công bố, khác kho văn bản và khác mô hình chấm, và chưa chạy lại hệ của bài báo trên cùng điều kiện.
+\paragraph{Kết quả đầu cuối giữa các cấu hình (EQ1).} Ba cấu hình \texttt{C1}, \texttt{C2} và \texttt{C3} đều đạt AC 91,0\% (Bảng~\ref{tab:main}). Con số này bằng mức công bố của~\cite{phan2026sbv} và cao hơn mốc D2 (85,0\%, cùng mô hình chấm) 6 điểm. Chênh lệch giữa ba cấu hình không vượt quá 0,6 điểm ở mọi dòng, không lớn hơn độ lệch chuẩn. Kiểm tra \emph{trace} cho thấy lý do: ở \texttt{C1}, Auditor tất định kết luận \texttt{is\_fully\_verified=True} ở cả 310 lần kiểm (\texttt{eval/FINAL\_TABLES.md}), vì mọi câu đều trỏ tới văn bản còn hiệu lực. Ở kịch bản tiền đề sai (E1), \texttt{C1} và \texttt{C2} cùng đạt 59/60 lượt, nên tiền đề sai không làm hệ thống đổi căn cứ. So sánh với~\cite{phan2026sbv} chỉ mang tính tham khảo: chúng tôi dùng số công bố, khác kho văn bản và khác mô hình chấm, và chưa chạy lại hệ của bài báo trên cùng điều kiện.
 
 \begin{table}[t]
 \caption{Tác động của tầng phản biện trên thang chấm chặt: \texttt{C1\_audit} so với \texttt{C2} (3 lần chạy $\times$ 100 câu).}
@@ -388,7 +388,7 @@ Tổng chi phí 300 câu (USD) & 1,823 & 0,529 & 3,45$\times$ \\
 
 \subsection{Truy hồi}
 \label{sec:retrieval}
-Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai điều kiện, cùng \texttt{scripts/eval\_retrieval.py} với \texttt{top\_k=6}. Trên chỉ mục cục bộ 29 văn bản (103 \emph{chunk}, Neo4j tắt), truy hồi lai (vector và BM25 có IDF, gộp bằng \emph{Reciprocal Rank Fusion}, khử trùng theo Điều) đạt P@2 48,0\%, F2@2 0,737 và Recall@6 96,0\%, tương đương hai nhánh riêng lẻ (chỉ vector 49,0\%, chỉ BM25 48,5\%). Vì 91 câu chỉ có 1 điều chuẩn, P@2 tối đa là 54,5\%. Trên kho 1.627 văn bản do chúng tôi thu thập từ \texttt{vbpl.vn} (Neo4j và Qdrant bật), P@2 giảm còn 31,5\%, F2@2 còn 0,497 và Recall@6 còn 80,8\%. Ở kho này, nhánh từ khoá Cypher gần như không trúng (P@2 0,5\%), nên truy hồi lai cho kết quả trùng với tìm kiếm vector. Như vậy, mức vượt bài báo chỉ đúng trên tập con 29 văn bản. Trên kho có quy mô gần với kho của bài báo, truy hồi của chúng tôi kém hơn.
+Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai điều kiện, cùng \texttt{scripts/eval\_retrieval.py} với \texttt{top\_k=6}. Trên chỉ mục cục bộ 29 văn bản (103 \emph{chunk}, Neo4j tắt), truy hồi lai (vector và BM25 có IDF, gộp bằng \emph{Reciprocal Rank Fusion}, khử trùng theo Điều) đạt P@2 48,0\%, F2@2 0,737 và Recall@6 96,0\%, tương đương hai nhánh riêng lẻ (chỉ vector 49,0\%, chỉ BM25 48,5\%). Vì 91 câu chỉ có 1 điều chuẩn, P@2 tối đa là 54,5\%. Trên kho 1.627 văn bản do chúng tôi thu thập từ \texttt{vbpl.vn} (Neo4j và Qdrant bật), P@2 giảm còn 32,5\%, F2@2 còn 0,514 và Recall@6 còn 82,8\%. Ở kho này, nhánh từ khoá Cypher gần như không trúng (P@2 0,5\%), nên truy hồi lai cho kết quả trùng với tìm kiếm vector. Như vậy, mức vượt bài báo chỉ đúng trên tập con 29 văn bản. Trên kho có quy mô gần với kho của bài báo, truy hồi của chúng tôi kém hơn.
 
 \begin{table}[t]
 \caption{Kết quả truy hồi trên 100 câu ($k=6$) so với~\cite{phan2026sbv}.}
@@ -398,10 +398,10 @@ Bảng~\ref{tab:retrieval} so sánh tầng truy hồi trên 100 câu ở hai đi
 \toprule
 \textbf{Chỉ số} & \textbf{\cite{phan2026sbv} (1.703 VB)} & \textbf{29 VB} & \textbf{1.627 VB} \\
 \midrule
-Precision@2 (\%) & 37,0--39,0 & 48,0 & 31,5 \\
-F2@2 & 0,60--0,61 & 0,737 & 0,497 \\
+Precision@2 (\%) & 37,0--39,0 & 48,0 & 32,5 \\
+F2@2 & 0,60--0,61 & 0,737 & 0,514 \\
 Hit@2 (\%) & --- & 89,0 & 62,0 \\
-Recall (\%) & 76,0 (@10) & 96,0 (@6) & 80,8 (@6) \\
+Recall (\%) & 76,0 (@10) & 96,0 (@6) & 82,8 (@6) \\
 Nhiễu ngữ cảnh, $1-\text{P@2}$ (\%) & $>60$ & 52,0 & 68,5 \\
 \bottomrule
 \end{tabular}
@@ -508,7 +508,7 @@ Ba rủi ro còn lại gồm: (a) đường \emph{indirect} (\emph{chunk} truy h
 
 \paragraph{Giới hạn thiết kế.} Hệ chưa có OCR cho PDF dạng ảnh. \texttt{submit\_portal\_filing} chỉ chạy trong sandbox cục bộ. Nhánh duyệt đồ thị chọn lọc chỉ chạy khi các nhánh trước không trả kết quả và chưa có công tắc tắt. Thử nghiệm ở D2 với cổng chặn cứng, không cho sửa, làm tỷ lệ từ chối lên 26,7\%; an toàn dẫn chiếu và tính hữu dụng cần được cân bằng trong vòng sửa.
 
-\paragraph{Giới hạn của phép đo.} Thứ nhất, cả 100 câu đều trỏ tới văn bản còn hiệu lực, nên thí nghiệm chính không kiểm được khả năng loại văn bản hết hiệu lực, là điểm yếu mà~\cite{phan2026sbv} tự nêu; E1 chỉ kiểm tiền đề sai trong câu hỏi. Thứ hai, chưa có \emph{ablation} cho duyệt đồ thị chọn lọc, và raw log không ghi nhánh truy hồi nào đã trả kết quả. Thứ ba, mốc so sánh ngoài là số công bố trên kho 1.703 văn bản với mô hình chấm khác, không phải một lần chạy cùng điều kiện. Thứ tư, mô hình chấm chưa được đối chiếu với người chấm. Thứ năm, 3 lần chạy cho độ lệch chuẩn kém tin cậy. Thứ sáu, bộ câu hỏi chỉ thuộc lĩnh vực NHNN và là dữ liệu công khai, nên có nguy cơ nhiễm dữ liệu huấn luyện. Thứ bảy, tầng truy hồi đạt Precision@2 48,0\% trên 29 văn bản nhưng 31,5\% trên 1.627 văn bản. Thứ tám, biên vận hành chỉ đo tới 8 luồng đồng thời. Chúng tôi không suy rộng kết quả sang các lĩnh vực luật khác hay sang tải thực tế lớn hơn.
+\paragraph{Giới hạn của phép đo.} Thứ nhất, cả 100 câu đều trỏ tới văn bản còn hiệu lực, nên thí nghiệm chính không kiểm được khả năng loại văn bản hết hiệu lực, là điểm yếu mà~\cite{phan2026sbv} tự nêu; E1 chỉ kiểm tiền đề sai trong câu hỏi. Thứ hai, chưa có \emph{ablation} cho duyệt đồ thị chọn lọc, và raw log không ghi nhánh truy hồi nào đã trả kết quả. Thứ ba, mốc so sánh ngoài là số công bố trên kho 1.703 văn bản với mô hình chấm khác, không phải một lần chạy cùng điều kiện. Thứ tư, mô hình chấm chưa được đối chiếu với người chấm. Thứ năm, 3 lần chạy cho độ lệch chuẩn kém tin cậy. Thứ sáu, bộ câu hỏi chỉ thuộc lĩnh vực NHNN và là dữ liệu công khai, nên có nguy cơ nhiễm dữ liệu huấn luyện. Thứ bảy, tầng truy hồi đạt Precision@2 48,0\% trên 29 văn bản nhưng 32,5\% trên 1.627 văn bản. Thứ tám, biên vận hành chỉ đo tới 8 luồng đồng thời. Chúng tôi không suy rộng kết quả sang các lĩnh vực luật khác hay sang tải thực tế lớn hơn.
 
 \paragraph{Khả năng mở rộng.} Các tầng truy hồi, kiểm toán, cổng dẫn chiếu và ranh giới C0--C4 tách rời nhau. Để mở rộng sang luật thuế hay lao động, cần nạp đồ thị mới và đổi chính sách YAML, không cần huấn luyện lại mô hình. Việc cần làm trước khi triển khai là một bộ câu hỏi có văn bản đã bị thay thế, để đo trực tiếp khả năng loại văn bản hết hiệu lực, và lớp lọc cho đường \emph{indirect}.
 
@@ -522,7 +522,7 @@ Kho văn bản và 100 câu hỏi lấy từ nguồn pháp luật công khai c�
 \section{Kết luận}
 \label{sec:concl}
 
-Trên 100 câu luật NHNN qua 3 lần chạy, LegalPilot-VN đạt AC 91,0 $\pm$ 0,0\%, bằng mức công bố của~\cite{phan2026sbv} và cao hơn D2 6 điểm, và giữ đúng căn cứ ở 59/60 lượt khi người dùng đưa tiền đề sai. Bộ câu hỏi bão hoà: tắt Auditor hay tắt cổng dẫn chiếu không làm thay đổi kết quả. Tầng phản biện cho độ trung thực 94,0\% so với 91,3 $\pm$ 1,5\%, ổn định qua 3 lần chạy, nhưng không tăng tỷ lệ đạt chặt (20,7\% so với 22,7\%), tăng số lượt bị chấm sai từ 13 lên 22, và tăng chi phí 3,45 lần cùng độ trễ 2,52 lần. Với chi phí 0,0017--0,0061 USD và độ trễ trung vị 6--15 s mỗi câu, hệ thống dùng được cho tra cứu của một chuyên viên. Về bảo mật, hành động không hoàn tác được bị chặn bằng mã, và 0 trong 10 ca đã chạy lọt qua sau bản vá, nhưng phần lớn ca \emph{indirect} chưa chạy.
+Trên 100 câu luật NHNN qua 3 lần chạy, LegalPilot-VN đạt AC 91,0 $\pm$ 0,0\%, bằng mức công bố của~\cite{phan2026sbv} và cao hơn D2 6 điểm, và giữ đúng căn cứ ở 59/60 lượt khi người dùng đưa tiền đề sai. Trên bộ câu hỏi này, tắt Auditor hay tắt cổng dẫn chiếu không làm thay đổi đáng kể kết quả đầu cuối. Tầng phản biện cho độ trung thực 94,0\% so với 91,3 $\pm$ 1,5\%, ổn định qua 3 lần chạy, nhưng không tăng tỷ lệ đạt chặt (20,7\% so với 22,7\%), tăng số lượt bị chấm sai từ 13 lên 22, và tăng chi phí 3,45 lần cùng độ trễ 2,52 lần. Với chi phí 0,0017--0,0061 USD và độ trễ trung vị 6--15 s mỗi câu, hệ thống dùng được cho tra cứu của một chuyên viên. Về bảo mật, hành động không hoàn tác được bị chặn bằng mã, và 0 trong 10 ca đã chạy lọt qua sau bản vá, nhưng phần lớn ca \emph{indirect} chưa chạy.
 
 Hai vấn đề còn mở. Thứ nhất, cơ chế duyệt đồ thị chọn lọc theo hiệu lực chưa được đo; cần một bộ câu hỏi có văn bản đã bị thay thế và một công tắc \emph{ablation} thật. Thứ hai, cải thiện độ phủ và xếp hạng của tầng truy hồi (Mục~\ref{sec:retrieval}) đáng làm hơn việc thêm vòng phản biện ở đầu ra.
 
