@@ -182,8 +182,9 @@
         Nộp hồ sơ lên cổng dịch vụ công & \warn{C3} & Luôn từ chối, chuyển người duyệt \\
         \bottomrule
       \end{tabular}
-      \vspace{0.3em}\\
-      {\scriptsize\color{gray}C2 cần token phê duyệt gắn với nội dung lệnh gọi, hiện chưa có công cụ nào. C4 (tự sửa \emph{prompt}, chính sách) luôn từ chối. Phiên đã đọc nguồn ngoài bị đánh dấu nhiễm, chỉ còn được gọi tới C1.}
+      \vspace{0.25em}\\
+      {\scriptsize\color{gray}%
+      \textbf{C0} --- đọc, có 5 công cụ (bảng trên). \textbf{C1} --- chỉ \texttt{execute\_compliance\_audit\_pipeline} (2 lượt/phiên) và \texttt{export\_dossier} (3 lượt); ghi trong thư mục hồ sơ. \textbf{C2} --- cơ chế sẵn (token một lần gắn \texttt{payload\_hash}), nhưng \warn{chưa bind công cụ nào}. \textbf{C3} --- \texttt{submit\_portal\_filing}: luôn từ chối, mở ca duyệt người. \textbf{C4} --- tự sửa \emph{prompt}/chính sách: luôn từ chối. Phiên đọc nguồn ngoài bị đánh dấu nhiễm, chỉ còn gọi được tới C1.}
     \end{column}
     \begin{column}{0.41\textwidth}
       \textbf{Bộ nhớ}
@@ -192,6 +193,7 @@
         \item \textbf{Trong phiên:} trạng thái phiên giữ danh sách điều khoản đang dùng; phản biện nhận 6 điều $\times$ 900 ký tự và 4.500 ký tự bản nháp
         \item \textbf{Dài hạn (SQLite, WAL):} 5 bảng, truy vấn tham số hoá: hồ sơ doanh nghiệp, lịch sử phiên, cache hiệu lực, token phê duyệt, ca duyệt người
         \item \textbf{Chính sách ghi:} cache hiệu lực hết hạn sau 24 giờ, chỉ ghi trạng thái đã chuẩn hoá; hồ sơ và lịch sử chưa lọc nội dung độc hại (ca A17, chưa chạy)
+        \item \warn{\textbf{Chưa có cập nhật luật tự động:}} \texttt{LegalLawUpdateAgent} chỉ tra \texttt{vbpl.vn} để \emph{kiểm} hiệu lực (cache 24 giờ), \textbf{không ghi} văn bản mới vào Qdrant/Neo4j. Muốn thêm luật phải chạy lại \texttt{crawl\_sbv\_corpus.py} rồi nạp lại chỉ mục
       \end{itemize}
     \end{column}
   \end{columns}
