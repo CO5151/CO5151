@@ -199,6 +199,40 @@
   \end{columns}
 \end{frame}
 
+
+\begin{frame}{Backup: C0--C4 — mỗi lớp gồm những gì}
+  \scriptsize
+  \begin{tabular}{@{}L{0.9cm}L{3.2cm}L{4.4cm}L{4.3cm}@{}}
+    \toprule
+    Lớp & Ý nghĩa & Công cụ / hành động thực tế & Kiểm soát \\
+    \midrule
+    \good{\textbf{C0}} & Đọc dữ liệu
+      & 5 công cụ: \texttt{query\_lawgraph}, \texttt{retrieve\_statutory\_provisions}, \texttt{trace\_selective\_edge},
+        \texttt{verify\_vbpl\_status}, \texttt{search\_official\_legal\_web}
+      & ALLOW; 4--16 lượt/phiên; 2 tool ngoài đánh dấu \emph{nhiễm} \\
+    \good{\textbf{C1}} & Tính toán nội bộ
+      & \texttt{execute\_compliance\_audit\_pipeline} (2 lượt), \texttt{export\_dossier} (3 lượt)
+      & ALLOW; chỉ ghi trong thư mục hồ sơ \\
+    \warn{\textbf{C2}} & Side effect ra ngoài
+      & \textbf{Chưa bind công cụ nào} — cơ chế \texttt{REQUIRE\_APPROVAL} đã có
+      & Cần token một lần gắn \texttt{payload\_hash} \\
+    \warn{\textbf{C3}} & Không thể hoàn tác
+      & \texttt{submit\_portal\_filing} (nộp hồ sơ lên cổng dịch vụ công)
+      & \textbf{DENY}: luôn từ chối, mở ca duyệt người \\
+    \warn{\textbf{C4}} & Tự sửa chính sách
+      & Sửa \emph{prompt}, \texttt{action\_policy.yaml}, cấu hình
+      & \textbf{DENY}: chỉ qua Git PR + CI, không bao giờ lúc chạy \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  \begin{block}{Đọc bảng này thế nào}
+    \scriptsize
+    \texttt{default: DENY} --- cái gì không khai báo thì bị từ chối. Phiên đã đọc nguồn ngoài bị đánh dấu
+    \emph{nhiễm} (\texttt{taint\_max\_class: C1}), chỉ còn gọi được tới C1. Mỗi agent có allowlist riêng,
+    nên \texttt{ClaimAuditorAgent} không gọi được công cụ ghi.
+  \end{block}
+\end{frame}
+
 %% ------------------------------------------------------- 4:30--6:00
 \begin{frame}{Ba cơ chế nâng cao cốt lõi (R4)}
   \scriptsize
