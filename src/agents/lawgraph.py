@@ -979,18 +979,13 @@ class LawGraphAgent(ADKAgent):
         # chạy mà KHÔNG ứng viên nào đạt ngưỡng tương đồng thì câu hỏi nằm ngoài
         # phạm vi kho văn bản. Trả rỗng để orchestrator nói "không đủ căn cứ",
         # thay vì ghép bừa bằng BM25/catalog những điều khoản không liên quan.
-        if (
-            forced == ""
-            and use_vector
-            and self._last_dense_max_sim is not None
-            and self._last_dense_max_sim < _MIN_DENSE_SIM
-        ):
-            logger.info(
-                "LawGraphAgent: từ chối trả lời (dense max %.3f < ngưỡng %.2f) — ngoài phạm vi kho.",
-                self._last_dense_max_sim,
-                _MIN_DENSE_SIM,
-            )
-            return []
+        if forced == "" and use_vector and self._last_dense_max_sim is not None:
+            from src.security.scope_guard import in_scope
+
+            ok, reason = in_scope(self._last_dense_max_sim, raw_query)
+            if not ok:
+                logger.info("LawGraphAgent: từ chối trả lời — %s.", reason)
+                return []
 
         logger.info(f"LawGraphAgent: Found {len(results)} candidate provisions.")
         return results
