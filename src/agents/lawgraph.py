@@ -855,7 +855,11 @@ class LawGraphAgent(ADKAgent):
         if use_vector:
             dense_text = query or " ".join(subgoals)
             ranked.append(self.qdrant_retrieve(dense_text, top_k=dense_top_k * 2))
-        if use_lexical and forced in ("", "neo4j", "hybrid"):
+        # Sản phẩm mặc định: dense là chính, lexical chỉ chạy khi dense rỗng hoặc
+        # khi benchmark ghim chế độ (BENCH_RETRIEVER=dense|neo4j|hybrid). Nhờ vậy
+        # muốn đo hybrid thật thì benchmark phải ghim "hybrid", không âm thầm
+        # biến hybrid thành dense-only.
+        if use_lexical and (forced in ("neo4j", "hybrid") or not any(ranked)):
             ranked.append(self.neo4j_retrieve(retrieval_texts, keywords, top_k=dense_top_k))
         for item in _fuse_ranked([r for r in ranked if r], dense_top_k):
             seen_keys.add(_item_key(item))

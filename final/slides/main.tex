@@ -85,7 +85,7 @@
 \begin{frame}{Đóng góp: chỉ tính phần đã cài và có log}
   \small
   \begin{enumerate}
-    \item \textbf{Truy hồi (LawGraphAgent):} tìm vector trên Qdrant, dự phòng BM25 + RRF, nhánh duyệt đồ thị lọc hiệu lực. P@2 \textbf{48,0\%} trên chỉ mục 29 văn bản, 32,5\% trên kho 1.627 văn bản
+    \item \textbf{Truy hồi (LawGraphAgent):} tìm vector trên Qdrant, dự phòng BM25 + RRF, nhánh duyệt đồ thị lọc hiệu lực. P@2 \textbf{48,5\%} trên chỉ mục 29 văn bản, 32,5\% trên kho 1.627 văn bản
     \item \textbf{Kiểm chứng hai tầng:} ClaimAuditorAgent kiểm hiệu lực và gọi mô hình phản biện gemini-3.5-flash-lite; cổng dẫn chiếu chạy trong vòng sửa
     \item \textbf{1.200 lượt chạy} (4 cấu hình $\times$ 3 lần $\times$ 100 câu) + 120 lượt E1 tiền đề sai: AC \textbf{91,0\%}; trung thực \good{94,0\%} khi bật phản biện
     \item \textbf{Ranh giới C0--C4 và 20 ca tấn công:} ActionGateway, cổng đầu vào (78 \emph{unit test} bảo mật trong 174 test); sau vá \good{0/10 ca đã chạy lọt} (vá A16, A20)
@@ -346,8 +346,8 @@
         \toprule
         Chỉ số & [1] & 29 VB & 1.627 VB \\
         \midrule
-        P@2 (\%) & 37--39 & 48,0 & 32,5 \\
-        F2@2 & 0,60--0,61 & 0,737 & 0,514 \\
+        P@2 (\%) & 37--39 & 48,5 & 32,5 \\
+        F2@2 & 0,60--0,61 & 0,745 & 0,514 \\
         Hit@2 (\%) & --- & 89,0 & 62,0 \\
         Recall (\%) & 76 (@10) & 96,0 (@6) & 82,8 (@6) \\
         \bottomrule
@@ -426,7 +426,7 @@
         \item \textbf{Góp ý D2, tách mô hình:} DrafterAgent dùng deepseek-chat, tầng phản biện dùng gemini-3.5-flash-lite (627 lượt gọi)
         \item \textbf{Góp ý D2, tự tra cứu:} thêm công cụ tra hiệu lực trên vbpl.vn (cache 24 giờ) và tìm kiếm web chính thống (tên miền nhà nước, SearXNG)
         \item Cổng dẫn chiếu vào vòng sửa: từ chối 26,7\% (D2, 30 câu) $\rightarrow$ 0\% (1.200 lượt)
-        \item P@2 D2 34,47\% đo ở $k\approx 3{,}25$ nhưng ghi nhầm $k=2$; đo lại ở $k=2$: 48,0\%
+        \item P@2 D2 34,47\% đo ở $k\approx 3{,}25$ nhưng ghi nhầm $k=2$; đo lại ở $k=2$: 48,5\%
         \item C0--C4, cổng đầu vào, chuyển người duyệt; 0/10 ca đã chạy lọt
       \end{itemize}
     \end{column}
@@ -436,7 +436,7 @@
       \begin{itemize}
         \item \textbf{Phép đo:} 100 câu đều trỏ văn bản còn hiệu lực, nên chưa đo được khả năng loại văn bản hết hiệu lực; chưa có \emph{ablation} cho duyệt đồ thị
         \item \textbf{Vận hành:} chỉ đo tới 8 luồng đồng thời; 1.000 câu mỗi ngày tốn khoảng 1,7 USD (không phản biện) đến 6,1 USD (có phản biện) là \emph{ước lượng}, chưa đo
-        \item \textbf{Dữ liệu:} P@2 48,0\% trên 29 văn bản, 32,5\% trên 1.627 văn bản; dữ liệu đồ thị vẫn ghi NĐ 101/2012 còn hiệu lực
+        \item \textbf{Dữ liệu:} P@2 48,5\% trên 29 văn bản, 32,5\% trên 1.627 văn bản; dữ liệu đồ thị vẫn ghi NĐ 101/2012 còn hiệu lực
         \item \textbf{Ba rủi ro bảo mật:} (a) đường \emph{indirect} chưa có lớp lọc, 10 ca chưa chạy; (b) diễn đạt lại, không chứa từ khoá bị cấm; (c) chỉ thị ẩn trong ảnh của PDF scan (chưa có OCR)
       \end{itemize}
     \end{column}

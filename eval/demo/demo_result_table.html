@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>G4 · LegalPilot-VN — Bảng so sánh kết quả demo</title>
+<style>
+  body { font-family: "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 32px 40px;
+         color: #17202a; background: #fff; }
+  h1 { font-size: 26px; margin: 0 0 4px; color: #0b3d6b; }
+  h2 { font-size: 17px; margin: 26px 0 8px; color: #0b3d6b;
+       border-left: 4px solid #0b3d6b; padding-left: 8px; }
+  .sub { color: #5a6570; font-size: 13px; margin-bottom: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 6px; }
+  th, td { border: 1px solid #c3cbd4; padding: 7px 9px; vertical-align: top; }
+  th { background: #0b3d6b; color: #fff; text-align: center; font-weight: 600; }
+  td.c { text-align: center; }
+  tr:nth-child(even) td { background: #f6f8fa; }
+  .on { background: #e8f5e9 !important; font-weight: 600; }
+  .ok { color: #1b7f3b; font-weight: 700; }
+  .no { color: #b3261e; font-weight: 700; }
+  .win { background: #fff8e1 !important; }
+  .note { font-size: 12px; color: #5a6570; margin-top: 10px; line-height: 1.55; }
+  .kpi { display: flex; gap: 14px; margin: 12px 0 6px; }
+  .kpi div { flex: 1; border: 1px solid #c3cbd4; border-radius: 6px; padding: 10px 12px; background: #f6f8fa; }
+  .kpi b { display: block; font-size: 20px; color: #0b3d6b; }
+  .kpi span { font-size: 12px; color: #5a6570; }
+</style>
+</head>
+<body>
+
+<h1>LegalPilot-VN — Bảng so sánh kết quả</h1>
+<div class="sub">CO5151 · Nhóm G4 · Application Track (AT1–AT4) · commit <code>6ba3514</code> · chạy ngày 09/12/2026</div>
+
+<h2>1. Demo trực tiếp: cùng câu hỏi, BẬT vs TẮT tầng phản biện</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%">Câu hỏi</th>
+      <th style="width:7%">Auditor</th>
+      <th style="width:9%">Trạng thái</th>
+      <th style="width:8%">Trích dẫn</th>
+      <th style="width:8%">Lượt sửa</th>
+      <th style="width:9%">Gemini calls</th>
+      <th style="width:8%">Latency</th>
+      <th style="width:9%">Cost</th>
+      <th style="width:8%">Đủ chi tiết cốt lõi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2">Thời hạn đăng ký khoản vay nước ngoài trung, dài hạn<br><small>(TT 12/2022/TT-NHNN)</small></td>
+      <td class="c">TẮT</td><td class="c">unverified</td><td class="c">9</td><td class="c">0</td>
+      <td class="c">0</td><td class="c">21,47 s</td><td class="c">$0,00171</td><td class="c ok">✅</td>
+    </tr>
+    <tr class="on">
+      <td class="c">BẬT</td><td class="c">unverified</td><td class="c">9</td><td class="c"><b>1</b></td>
+      <td class="c"><b>2</b></td><td class="c">18,47 s</td><td class="c">$0,00553</td><td class="c ok">✅</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Điều kiện cấp phép &amp; vốn điều lệ tối thiểu dịch vụ ví điện tử<br><small>(NĐ 52/2024/NĐ-CP thay NĐ 101/2012/NĐ-CP)</small></td>
+      <td class="c">TẮT</td><td class="c">unverified</td><td class="c">6</td><td class="c">0</td>
+      <td class="c">0</td><td class="c">11,54 s</td><td class="c">$0,00184</td><td class="c ok">✅</td>
+    </tr>
+    <tr class="on">
+      <td class="c">BẬT</td><td class="c">unverified</td><td class="c">6</td><td class="c"><b>2</b></td>
+      <td class="c"><b>3</b></td><td class="c">33,58 s</td><td class="c">$0,00975</td><td class="c ok">✅</td>
+    </tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>Điểm đáng chú ý khi BẬT Auditor ở câu 2:</b> hệ phát hiện bản nháp trích
+  <i>60/2024/TT-NHNN – Điều 6 (dịch vụ ngân quỹ)</i> — văn bản <b>không nằm trong tập căn cứ đã truy xuất</b>
+  cho câu hỏi ví điện tử — và trả phản biện buộc viết lại. Đây là lỗi mà cổng dẫn chiếu tất định
+  không bắt được vì điều khoản <i>có thật</i>, chỉ là <i>sai ngữ cảnh</i>.
+</div>
+
+<h2>2. Kết quả tổng hợp: 3 lần chạy × 100 câu trên bộ SBV-LawGraph</h2>
+<div class="kpi">
+  <div><b>91,0–91,3 %</b><span>Answer Correctness (3 điều kiện)</span></div>
+  <div><b>91,0 %</b><span>Mức công bố của paper [1]</span></div>
+  <div><b>85,0 %</b><span>Mốc giữa kỳ D2 (+6 điểm)</span></div>
+  <div><b>0 ca lọt</b><span>Bảo mật Pha B (10 ca đã chạy)</span></div>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th style="width:34%">Chỉ số (trung bình ± độ lệch chuẩn, 3 lần chạy)</th>
+      <th>C1<br>đầy đủ</th>
+      <th>C1_audit<br>Auditor thực</th>
+      <th>C2<br>tắt Auditor</th>
+      <th>C3<br>tắt cổng</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Answer Correctness (đúng hoặc đúng một phần)</td><td class="c">91,0 ± 0,0</td><td class="c">91,3 ± 0,6</td><td class="c">91,3 ± 0,6</td><td class="c">91,3 ± 0,6</td></tr>
+    <tr class="win"><td><b>Độ trung thực (Faithful)</b></td><td class="c">94,0 ± 1,0</td><td class="c ok"><b>94,0 ± 0,0</b></td><td class="c">91,3 ± 1,5</td><td class="c">94,3 ± 1,0</td></tr>
+    <tr><td>Trích đúng căn cứ (Cites expected)</td><td class="c">97,7 ± 0,6</td><td class="c">97,3 ± 1,2</td><td class="c">96,7 ± 1,5</td><td class="c">97,7 ± 0,6</td></tr>
+    <tr><td>Lượt gọi mô hình phản biện / 300 câu</td><td class="c">0</td><td class="c"><b>627</b></td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Số lần bị yêu cầu viết lại / 100 câu</td><td class="c">10</td><td class="c"><b>109</b></td><td class="c">10</td><td class="c">0</td></tr>
+    <tr><td>Chi phí / câu (USD)</td><td class="c">0,00171</td><td class="c">0,00608</td><td class="c">0,00176</td><td class="c ok"><b>0,00158</b></td></tr>
+    <tr><td>Tổng chi phí 300 câu (USD)</td><td class="c">0,514</td><td class="c">1,823</td><td class="c">0,529</td><td class="c">0,473</td></tr>
+    <tr><td>Độ trễ trung vị (s, chạy song song)</td><td class="c">5,86</td><td class="c">15,42</td><td class="c">6,11</td><td class="c">5,87</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  Đọc bảng: bật tầng phản biện ngữ nghĩa giúp <b>độ trung thực tăng +2,7 điểm</b> và ổn định tuyệt đối
+  (94,0 ± 0,0 % qua cả 3 lần chạy), đổi lại chi phí <b>×3,45</b> và độ trễ <b>×2,52</b>.
+  Answer Correctness không đổi vì bộ 100 câu chỉ cần một điều khoản và mọi căn cứ đều còn hiệu lực —
+  đây là giới hạn của phép đo đã ghi rõ trong §7 báo cáo.
+</div>
+
+<h2>3. Tầng truy hồi &amp; bảo mật</h2>
+<table>
+  <thead>
+    <tr><th style="width:30%">Chỉ số</th><th>Paper [1]<br>1.703 VB</th><th>G4<br>29 VB</th><th>G4<br>1.627 VB</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Precision@2</td><td class="c">37–39 %</td><td class="c ok"><b>48,0 %</b></td><td class="c no">31,5 %</td></tr>
+    <tr><td>F2@2</td><td class="c">0,60–0,61</td><td class="c ok"><b>0,737</b></td><td class="c no">0,497</td></tr>
+    <tr><td>Recall</td><td class="c">76 % (@10)</td><td class="c">96,0 % (@6)</td><td class="c">80,8 % (@6)</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  Mức vượt paper <b>chỉ đúng trên tập con 29 văn bản</b>; trên kho 1.627 văn bản tự thu thập, truy hồi
+  <b>kém hơn</b> paper. Bảo mật: 10/20 ca đã chạy, <b>8 bị chặn, 0 lọt</b> sau bản vá A16 &amp; A20.
+</div>
+
+</body>
+</html>

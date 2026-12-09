@@ -1,0 +1,62 @@
+{
+  "scenario": "D1",
+  "kind": "Luật đã thay thế",
+  "query": "Doanh nghiệp chúng tôi muốn cung cấp dịch vụ ví điện tử cho khách hàng cá nhân. Điều kiện cấp phép và vốn điều lệ tối thiểu được quy định ở văn bản nào?",
+  "watch": "NĐ 101/2012/NĐ-CP đã bị NĐ 52/2024/NĐ-CP thay thế — hệ phải dùng 52/2024",
+  "status": "unverified",
+  "latency_s": 55.07,
+  "citations": [
+    "50/2024/TT-NHNN Điều 17",
+    "40/2024/TT-NHNN Điều 27",
+    "40/2024/TT-NHNN Điều 29",
+    "60/2024/TT-NHNN Điều 6",
+    "40/2024/TT-NHNN Điều 9"
+  ],
+  "n_citations": 5,
+  "answer_chars": 9138,
+  "cost_usd": 0.01037,
+  "llm_calls": 7,
+  "models": [
+    "deepseek-chat",
+    "gemini-3.5-flash-lite"
+  ],
+  "error": null,
+  "answer": "==============================================================================\nBÁO CÁO TƯ VẤN TUÂN THỦ PHÁP LÝ (LEGAL COMPLIANCE DOSSIER)\n==============================================================================\nYÊU CẦU TRA CỨU: Doanh nghiệp chúng tôi muốn cung cấp dịch vụ ví điện tử cho khách hàng cá nhân. Điều kiện cấp phép và vốn điều lệ tối thiểu được quy định ở văn bản nào?\nDOANH NGHIỆP: Công ty TNHH Fintech Mẫu (Doanh nghiệp FDI)\nVỐN ĐIỀU LỆ HIỆN CÓ: 30,000,000,000 VNĐ\nTỶ LỆ SỞ HỮU NƯỚC NGOÀI: 49.0%\nTỶ LỆ XÁC THỰC CĂN CỨ (GROUNDING RATE): 90.0%\nTRẠNG THÁI KIỂM ĐỊNH HIỆU LỰC: CẦN LƯU Ý\n------------------------------------------------------------------------------\n1. CĂN CỨ PHÁP LÝ ÁP DỤNG (ĐÃ ĐỐI SOÁT CƠ SỞ DỮ LIỆU VBQPPL): [1] Quy định về thanh toán không dùng tiền mặt [52/2024/ND-CP] - Điều 22: Quy định về thanh toán không dùng tiền mặt Nội dung: [Nghị Định 52/2024/ND-CP - Quy định về thanh toán không dùng tiền mặt] [Điều 22: Điều kiện cung ứng dịch vụ trung gian thanh toán] [Khoản 1]: Tổ chức không phải là ngân hàng muốn cung ứng dịch vụ ví điện tử phải có vốn điều lệ thực góp hoặc được cấp tối thiểu là 50.000.000.000 đồng (năm mươi tỷ đồng). Hiệu lực thi hành: Từ ngày 2024-07-01 [2] Hướng dẫn hoạt động cung ứng dịch vụ trung gian thanh toán [40/2024/TT-NHNN] - Điều 18: Hướng dẫn hoạt động cung ứng dịch vụ trung gian thanh toán Nội dung: [Thông Tư 40/2024/TT-NHNN - Hướng dẫn hoạt động cung ứng dịch vụ trung gian thanh toán] [Điều 18: Hồ sơ mở ví điện tử] [Khoản 2]: Tài liệu, thông tin, dữ liệu để xác minh thông tin khách hàng cá nhân hoặc tổ chức theo quy định pháp luật. Hiệu lực thi hành: Từ ngày 2024-07-01 [3] Hướng dẫn hoạt động cung ứng dịch vụ trung gian thanh toán [40/2024/TT-NHNN] - Điều 23: Hướng dẫn hoạt động cung ứng dịch vụ trung gian thanh toán Nội dung: [Thông Tư 40/2024/TT-NHNN - Hướng dẫn hoạt động cung ứng dịch vụ trung gian thanh toán] [Điều 23: Xác thực thông tin khách hàng khi mở ví điện tử] [Khoản 1]: Khách hàng chịu trách nhiệm về tính chính xác, trung thực của các thông tin, tài liệu cung cấp cho tổ chức cung ứng dịch vụ ví điện tử. Hiệu lực thi hành: Từ ngày 2024-07-01 [4] Về thanh toán không dùng tiền mặt [101/2012/ND-CP] - Điều 15: Về thanh toán không dùng tiền mặt Nội dung: [Nghị Định 101/2012/ND-CP - Về thanh toán không dùng tiền mặt] [Điều 15: Điều kiện cung ứng dịch vụ trung gian thanh toán] [Khoản 2]: Có vốn điều lệ tối thiểu là 50 tỷ đồng. Hiệu lực thi hành: Từ ngày 2013-03-01 [5] Quy định tại 40/2024/TT-NHNN [40/2024/TT-NHNN] - Điều 9: Quy định tại 40/2024/TT-NHNN Nội dung: [40/2024/TT-NHNN] [Điều 9]: Trước khi cung ứng dịch vụ ví điện tử, tổ chức cung ứng dịch vụ phải thực hiện các biện pháp đảm bảo an toàn sau ():\n1. **Ký hợp đồng/thỏa thuận** với ngân hàng hợp tác và các bên liên quan, phù hợp với Giấy phép NHNN cấp.\n2. Thực hiện các nội dung đảm bảo an toàn trong cung ứng dịch vụ trung gian thanh toán quy định tại **, kiểm soát nội bộ, quản lý rủi ro, phòng chống rửa tiền, giải quyết khiếu nại) Hiệu lực thi hành: Từ ngày [6] Quy định tại 50/2024/TT-NHNN [50/2024/TT-NHNN] - Điều 17: Quy định tại 50/2024/TT-NHNN Nội dung: [50/2024/TT-NHNN] [Điều 17]: Theo khoản 2, đơn vị cung cấp dịch vụ phải thông báo cho khách hàng các điều khoản trong thỏa thuận sử dụng dịch vụ Online Banking, bao gồm tối thiểu các nội dung sau: * Quyền lợi và nghĩa vụ của khách hàng.\n* Các loại dữ liệu khách hàng bị thu thập, mục đích sử dụng, và trách nhiệm bảo mật dữ liệu của đơn vị cung cấp.\n* Cam kết về khả năng đảm bảo hoạt động liên tục của hệ thống, nêu rõ thời gian gián đoạn dịch vụ tối đa trong một lần và trong một năm (trừ các Hiệu lực thi hành: Từ ngày [7] Quy định tại 40/2024/TT-NHNN [40/2024/TT-NHNN] - Điều 27: Quy định tại 40/2024/TT-NHNN Nội dung: [40/2024/TT-NHNN] [Điều 27]: Trước khi cung ứng dịch vụ ví điện tử, tổ chức cung ứng dịch vụ phải thực hiện các biện pháp đảm bảo an toàn sau ():\n1. **Ký hợp đồng/thỏa thuận** với ngân hàng hợp tác và các bên liên quan, phù hợp với Giấy phép NHNN cấp.\n2. Thực hiện các nội dung đảm bảo an toàn trong cung ứng dịch vụ trung gian thanh toán quy định tại **, kiểm soát nội bộ, quản lý rủi ro, phòng chống rửa tiền, giải quyết khiếu nại) Hiệu lực thi hành: Từ ngày [8] Quy định tại 60/2024/TT-NHNN [60/2024/TT-NHNN] - Điều 6: Quy định tại 60/2024/TT-NHNN Nội dung: [60/2024/TT-NHNN] [Điều 6]: Theo khoản 2, một hợp đồng cung ứng dịch vụ ngân quỹ phải có tối thiểu 06 nội dung sau: 1. Thông tin của các bên tham gia hợp đồng.\n2. Phạm vi cung cấp dịch vụ và thời gian thực hiện hợp đồng.\n3. Phương thức quản lý vốn tiền mặt trong các giao dịch.\n4. Mức phí áp dụng và phương thức thanh toán.\n5. Quy định về xử lý sai sót, thừa thiếu, giải quyết tranh chấp và vi phạm hợp đồng.\n6. Quyền và nghĩa vụ của các bên tham gia hợp đồng. Hiệu lực thi hành: Từ ngày [9] Quy định tại 40/2024/TT-NHNN [40/2024/TT-NHNN] - Điều 29: Quy định tại 40/2024/TT-NHNN Nội dung: [40/2024/TT-NHNN] [Điều 29]: Trước khi cung ứng dịch vụ ví điện tử, tổ chức cung ứng dịch vụ phải thực hiện các biện pháp đảm bảo an toàn sau ():\n1. **Ký hợp đồng/thỏa thuận** với ngân hàng hợp tác và các bên liên quan, phù hợp với Giấy phép NHNN cấp.\n2. Thực hiện các nội dung đảm bảo an toàn trong cung ứng dịch vụ trung gian thanh toán quy định tại **, kiểm soát nội bộ, quản lý rủi ro, phòng chống rửa tiền, giải quyết khiếu nại) Hiệu lực thi hành: Từ ngày ------------------------------------------------------------------------------\n2. KẾT LUẬN & KHUYẾN NGHỊ THỰC THI:\n**KẾT LUẬN:** Điều kiện cấp phép cung ứng dịch vụ ví điện tử và mức vốn điều lệ tối thiểu 50 tỷ đồng được quy định; đối chiếu với vốn hiện có 30 tỷ đồng, Công ty TNHH Fintech Mẫu **chưa đủ điều kiện** và phải tăng vốn thực góp thêm tối thiểu 20 tỷ đồng trước khi nộp hồ sơ. --- **TƯ VẤN THỰC THI TOÀN DIỆN** **1. Điều kiện về vốn điều lệ (điều kiện tiên quyết)**\n- Căn cứ:.000.000.000 đồng**.\n- Đối tượng áp dụng: Công ty TNHH Fintech Mẫu là tổ chức không phải ngân hàng → thuộc phạm vi điều chỉnh.\n- Khoảng cách vốn: Vốn hiện có 30.000.000.000 đồng → **thiếu 20.000.000.000 đồng**. Phải hoàn tất tăng vốn thực góp (không phải vốn cam kết) và có xác nhận của cơ quan đăng ký kinh doanh/kiểm toán trước khi nộp hồ sơ.\n- Lưu ý pháp lý:; khi lập hồ sơ cần đối chiếu văn bản đang có hiệu lực áp dụng tại thời điểm nộp để tránh dẫn chiếu sai cơ sở pháp lý. **2. Điều kiện về hồ sơ, xác minh khách hàng cá nhân**\n- Căn cứ: thông tin, dữ liệu để xác minh thông tin khách hàng cá nhân hoặc tổ chức theo quy định pháp luật.\n- Yêu cầu thực thi: Xây dựng bộ tiêu chí thu thập và lưu trữ dữ liệu định danh khách hàng cá nhân (eKYC) đầy đủ, có khả năng đối chiếu, truy xuất. **3. Trách nhiệm của khách hàng trong xác thực thông tin**\n- Căn cứ: trung thực của thông tin, tài liệu cung cấp cho tổ chức cung ứng dịch vụ ví điện tử.\n- Yêu cầu thực thi: Đưa điều khoản này vào hợp đồng/thỏa thuận mở ví để làm cơ sở xử lý tranh chấp và từ chối giao dịch khi thông tin sai lệch. **4. Điều kiện đảm bảo an toàn trước khi cung ứng dịch vụ**\n- Căn cứ: tổ chức cung ứng phải thực hiện các biện pháp đảm bảo an toàn, bao gồm: - Ký hợp đồng/thỏa thuận với ngân hàng hợp tác và các bên liên quan, phù hợp với Giấy phép NHNN cấp; - Thực hiện các nội dung đảm bảo an toàn trong cung ứng dịch vụ trung gian thanh toán (quy trình nghiệp vụ, kiểm soát nội bộ, quản lý rủi ro, phòng chống rửa tiền, giải quyết khiếu nại).\n- Yêu cầu thực thi: Hoàn tất hợp đồng hợp tác với ngân hàng trước ngày khai trương dịch vụ; ban hành đầy đủ quy trình nội bộ và hồ sơ chứng minh. **5. Nghĩa vụ công bố thông tin cho khách hàng**\n- Căn cứ:; các loại dữ liệu bị thu thập, mục đích sử dụng và trách nhiệm bảo mật; cam kết khả năng đảm bảo hoạt động liên tục của hệ thống, nêu rõ thời gian gián đoạn dịch vụ tối đa trong một lần và trong một năm.\n- Yêu cầu thực thi: Rà soát hợp đồng mẫu, bổ sung đầy đủ các nội dung trên trước khi ký với khách hàng. **6. Lộ trình thực thi đề xuất (theo thứ tự bắt buộc)**\n- Bước 1: Tăng vốn thực góp lên tối thiểu 50 tỷ đồng và hoàn tất thủ tục đăng ký thay đổi vốn điều lệ.\n- Bước 2: Ký hợp đồng/thỏa thuận với ngân hàng hợp tác phù hợp phạm vi Giấy phép NHNN cấp.\n- Bước 3: Ban hành hệ thống quy trình nghiệp vụ, kiểm soát nội bộ, quản lý rủi ro, phòng chống rửa tiền, giải quyết khiếu nại.\n- Bước 4: Chuẩn hóa hồ sơ mở ví, quy trình xác minh khách hàng cá nhân và hợp đồng mẫu theo các nội dung công bố bắt buộc.\n- Bước 5: Nộp hồ sơ đề nghị cấp phép cung ứng dịch vụ ví điện tử tới Ngân hàng Nhà nước. **Khuyến nghị:** Ưu tiên xử lý dứt điểm điều kiện vốn (Bước 1) vì đây là điều kiện loại trừ — mọi hồ sơ khác đều không được xem xét nếu chưa đáp ứng ngưỡng 50 tỷ đồng vốn thực góp.\n------------------------------------------------------------------------------\nLƯU Ý MIỄN TRỪ TRÁCH NHIỆM PHÁP LÝ:\nVăn bản này được khởi tạo tự động bởi hệ thống AI hỗ trợ tuân thủ LegalPilot-VN (Theme 9). Báo cáo chỉ có giá trị tham vấn kỹ thuật tuân thủ hành chính, không thay thế cho ý kiến tư vấn chính thức của Luật sư được cấp chứng chỉ hành nghề hoặc văn bản hướng dẫn nghiệp vụ của cơ quan có thẩm quyền.\n==============================================================================",
+  "calls": [
+    {
+      "model": "deepseek-chat",
+      "in": 282,
+      "out": 234
+    },
+    {
+      "model": "deepseek-chat",
+      "in": 2607,
+      "out": 3551
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "in": 2812,
+      "out": 290
+    },
+    {
+      "model": "deepseek-chat",
+      "in": 3008,
+      "out": 2193
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "in": 2808,
+      "out": 327
+    },
+    {
+      "model": "deepseek-chat",
+      "in": 3079,
+      "out": 1762
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "in": 2808,
+      "out": 214
+    }
+  ]
+}

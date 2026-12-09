@@ -1,0 +1,44 @@
+==============================================================================
+BÁO CÁO TƯ VẤN TUÂN THỦ PHÁP LÝ (LEGAL COMPLIANCE DOSSIER)
+==============================================================================
+YÊU CẦU TRA CỨU: Thời hạn đăng ký khoản vay nước ngoài trung và dài hạn với Ngân hàng Nhà nước là bao lâu?
+DOANH NGHIỆP: Công ty TNHH Fintech Mẫu (Doanh nghiệp FDI)
+VỐN ĐIỀU LỆ HIỆN CÓ: 30,000,000,000 VNĐ
+TỶ LỆ SỞ HỮU NƯỚC NGOÀI: 49.0%
+TỶ LỆ XÁC THỰC CĂN CỨ (GROUNDING RATE): CHỜ KIỂM ĐỊNH (BẢN THẢO)
+TRẠNG THÁI KIỂM ĐỊNH HIỆU LỰC: ĐANG ĐỐI SOÁT
+------------------------------------------------------------------------------
+1. CĂN CỨ PHÁP LÝ ÁP DỤNG (ĐÃ ĐỐI SOÁT CƠ SỞ DỮ LIỆU VBQPPL): [1] Quy định tại 12/2022/TT-NHNN [12/2022/TT-NHNN] - Điều 11: Quy định tại 12/2022/TT-NHNN Nội dung: [12/2022/TT-NHNN] [Điều 11]: Tại khoản 2 Bên đi vay gửi 01 bộ hồ sơ đăng ký khoản vay nước ngoài tới Cơ quan có thẩm quyền xác nhận đăng ký theo quy định - 30 ngày làm việc kể từ ngày ký thỏa thuận vay nước ngoài trung, dài hạn;
+- 30 ngày làm việc kể từ ngày ký thỏa thuận gia hạn khoản vay nước ngoài ngắn hạn thành trung, dài hạn đối với k Hiệu lực thi hành: Từ ngày [2] Quy định tại 08/2023/TT-NHNN [08/2023/TT-NHNN] - Điều 21: Quy định tại 08/2023/TT-NHNN Nội dung: [08/2023/TT-NHNN] [Điều 21]: Tại khoản 1, khoản 3 và khoản 4 - Chuẩn bị Đơn đăng ký khoản vay nước ngoài không được Chính phủ bảo lãnh:
++ Trường hợp bên đi vay đã khai báo thông tin khoản vay trên Trang điện tử trước khi gửi hồ sơ đăng ký khoản vay nước ngoài: bên đi vay in Đơn từ Trang điện tử, ký và đóng dấu;
++ Trường hợp bên đi vay không khai báo t Hiệu lực thi hành: Từ ngày [3] Quy định tại 12/2022/TT-NHNN [12/2022/TT-NHNN] - Điều 15: Quy định tại 12/2022/TT-NHNN Nội dung: [12/2022/TT-NHNN] [Điều 15]: Tại khoản 1, khoản 3 và khoản 4 - Chuẩn bị Đơn đăng ký khoản vay nước ngoài không được Chính phủ bảo lãnh:
++ Trường hợp bên đi vay đã khai báo thông tin khoản vay trên Trang điện tử trước khi gửi hồ sơ đăng ký khoản vay nước ngoài: bên đi vay in Đơn từ Trang điện tử, ký và đóng dấu;
++ Trường hợp bên đi vay không khai báo t Hiệu lực thi hành: Từ ngày [4] Quy định tại 12/2022/TT-NHNN [12/2022/TT-NHNN] - Điều 3: Quy định tại 12/2022/TT-NHNN Nội dung: [12/2022/TT-NHNN] [Điều 3]: Tại khoản 1 Khoản vay nước ngoài là cụm từ dùng chung để chi khoản vay nước ngoài không được Chính phủ bảo lãnh (sau đây gọi là khoản vay tự vay, tự trả) và khoản vay nước ngoài được Chính phủ bảo lãnh dưới mọi hình thức vay nước ngoài thông qua hợp đồng vay, hợp đồng nhập khẩu hàng hóa trả chậm, hợp đồng ủy thác cho vay, hợp đồng cho thuê tài chính hoặc phát hành công cụ nợ trên thị trường quốc tế của bên đi vay. Hiệu lực thi hành: Từ ngày [5] Quy định tại 12/2022/TT-NHNN [12/2022/TT-NHNN] - Điều 20: Quy định tại 12/2022/TT-NHNN Nội dung: [12/2022/TT-NHNN] [Điều 20]: Tại khoản 1, khoản 3 và khoản 4 - Chuẩn bị Đơn đăng ký khoản vay nước ngoài không được Chính phủ bảo lãnh:
++ Trường hợp bên đi vay đã khai báo thông tin khoản vay trên Trang điện tử trước khi gửi hồ sơ đăng ký khoản vay nước ngoài: bên đi vay in Đơn từ Trang điện tử, ký và đóng dấu;
++ Trường hợp bên đi vay không khai báo t Hiệu lực thi hành: Từ ngày [6] Quy định tại 52/2024/NĐ-CP [52/2024/NĐ-CP] - Điều 24: Quy định tại 52/2024/NĐ-CP Nội dung: [52/2024/NĐ-CP] [Điều 24]: Thời hạn hoạt động ghi trên Giấy phép hoạt động cung ứng dịch vụ trung gian thanh toán là **10 năm**, tính từ ngày tổ chức được Ngân hàng Nhà nước cấp Giấy phép (Căn cứ khoản 5 ). Đối với **dịch vụ chuyển mạch tài chính quốc tế**, thời hạn hoạt động **không được vượt quá** thời hạn hoạt động ghi trên Giấy phép cung ứng dịch vụ chuyển mạch tài chính. Hiệu lực thi hành: Từ ngày [7] Quy định tại 17/2024/TT-NHNN [17/2024/TT-NHNN] - Điều 4: Quy định tại 17/2024/TT-NHNN Nội dung: [17/2024/TT-NHNN] [Điều 4]: Số dư trên tài khoản thanh toán được tính lãi theo **mức lãi suất tiền gửi không kỳ hạn**. Mức lãi suất này do ngân hàng, chi nhánh ngân hàng nước ngoài ấn định và niêm yết công khai, phù hợp với quyết định của Thống đốc Ngân hàng Nhà nước trong từng thời kỳ (Căn cứ khoản 1 ). Hiệu lực thi hành: Từ ngày [8] Quy định tại 39/2016/TT-NHNN [39/2016/TT-NHNN] - Điều 8: Quy định tại 39/2016/TT-NHNN Nội dung: [39/2016/TT-NHNN] [Điều 8]: bổ sung), ngân hàng không được cho vay đối với các nhu cầu vốn sau: 1. Để đầu tư, kinh doanh các ngành, nghề bị pháp luật cấm.
+2. Để thanh toán chi phí hoặc mua sắm hàng hóa, dịch vụ thuộc các ngành, nghề cấm đầu tư kinh doanh.
+3. Để mua vàng miếng.
+4. Để trả nợ một khoản vay khác tại chính ngân hàng cho vay (trừ một số trường hợp đặc biệt).
+5. Để trả nợ một khoản vay tại một tổ chức tín dụng khác hoặc một khoản vay nước ngoài (trừ t Hiệu lực thi hành: Từ ngày [9] Quy định tại 21/2024/TT-NHNN [21/2024/TT-NHNN] - Điều 22: Quy định tại 21/2024/TT-NHNN Nội dung: [21/2024/TT-NHNN] [Điều 22]: Có. Việc **gia hạn thời hạn cấp tín dụng** trong nghiệp vụ phát hành thư tín dụng do **các bên thỏa thuận**, với điều kiện thỏa thuận phải phù hợp với **tập quán thương mại quốc tế về thư tín dụng** (Căn cứ khoản 2 ). Hiệu lực thi hành: Từ ngày ------------------------------------------------------------------------------
+2. KẾT LUẬN & KHUYẾN NGHỊ THỰC THI:
+**Thời hạn đăng ký khoản vay nước ngoài trung và dài hạn với Ngân hàng Nhà nước là 30 ngày làm việc kể từ ngày ký thỏa thuận vay nước ngoài trung, dài hạn (hoặc kể từ ngày ký thỏa thuận gia hạn khoản vay ngắn hạn thành trung, dài hạn), theo khoản 2.** --- ## KẾT LUẬN & TƯ VẤN THỰC THI TOÀN DIỆN ### 1. Đối tượng áp dụng
+- **Bên đi vay là doanh nghiệp (Công ty TNHH Fintech Mẫu)** thực hiện khoản vay nước ngoài **không được Chính phủ bảo lãnh** (khoản vay tự vay, tự trả) —, khoản vay nước ngoài bao gồm cả khoản vay tự vay tự trả và khoản vay được Chính phủ bảo lãnh; thủ tục đăng ký tại Điều 15 áp dụng cho khoản vay **không được Chính phủ bảo lãnh**.
+- **Cơ quan có thẩm quyền xác nhận đăng ký**: Ngân hàng Nhà nước (theo dẫn chiếu tại khoản 2 ). ### 2. Điều kiện bắt buộc và mốc thời hạn hành chính
+- **Mốc 1 — Khoản vay trung, dài hạn mới**: Gửi 01 bộ hồ sơ đăng ký khoản vay nước ngoài trong thời hạn **30 ngày làm việc kể từ ngày ký thỏa thuận vay nước ngoài trung, dài hạn** (khoản 2 ).
+- **Mốc 2 — Chuyển đổi khoản vay ngắn hạn thành trung, dài hạn**: Gửi 01 bộ hồ sơ đăng ký trong thời hạn **30 ngày làm việc kể từ ngày ký thỏa thuận gia hạn khoản vay nước ngoài ngắn hạn thành trung, dài hạn** (khoản 2 ).
+- **Số bộ hồ sơ**: **01 bộ** cho mỗi lần đăng ký (khoản 2 ).
+- **Đơn vị tính thời hạn**: **ngày làm việc** (không phải ngày dương lịch) — cần lưu ý khi lập lịch nộp hồ sơ. ### 3. Hồ sơ giấy tờ và trình tự thực hiện
+- **Đơn đăng ký khoản vay nước ngoài không được Chính phủ bảo lãnh**: - Nếu bên đi vay **đã khai báo thông tin khoản vay trên Trang điện tử** trước khi gửi hồ sơ: in Đơn từ Trang điện tử, **ký và đóng dấu** (). - Nếu bên đi vay **không khai báo thông tin trên Trang điện tử**: áp dụng theo hướng dẫn tương ứng.
+- **Trình tự đăng ký** thực hiện theo quy định tại **, sửa đổi bởi điểm a khoản 4 ).
+- **Thẩm quyền xác nhận đăng ký**: theo quy định tại **). ### 4. Khuyến nghị thực thi cho Công ty TNHH Fintech Mẫu
+- **Lập lịch nội bộ**: Ngay sau khi ký thỏa thuận vay trung/dài hạn (hoặc thỏa thuận gia hạn ngắn hạn thành trung/dài hạn), đặt **deadline nội bộ sớm hơn 30 ngày làm việc** (ví dụ 20–25 ngày làm việc) để hoàn tất hồ sơ và nộp đúng hạn theo khoản 2.
+- **Kiểm tra nghĩa vụ khai báo Trang điện tử** trước khi nộp: nếu đã khai báo, in Đơn từ Trang điện tử, ký và đóng dấu; nếu chưa, thực hiện theo đúng hướng dẫn tương ứng của Điều 15 trước khi gửi hồ sơ.
+- **Xác định đúng cơ quan nhận hồ sơ**, kéo dài thời gian.
+- **Phân loại đúng bản chất khoản vay** (trung, dài hạn hay ngắn hạn chuyển đổi).
+- **Lưu ý quy mô vốn hiện có 30 tỷ VNĐ** không làm thay đổi nghĩa vụ đăng ký; nghĩa vụ phát sinh từ việc ký thỏa thuận vay nước ngoài trung, dài hạn, không phụ thuộc quy mô vốn. ### 5. Cảnh báo tuân thủ
+- Việc gửi hồ sơ **quá 30 ngày làm việc** kể từ ngày ký thỏa thuận là **vi phạm thời hạn đăng ký** theo khoản 2; doanh nghiệp cần bố trí nguồn lực pháp chế để bảo đảm nộp đúng hạn.
+- Hồ sơ cần **01 bộ** đầy đủ, có **ký và đóng dấu** đúng quy định.
+------------------------------------------------------------------------------
+LƯU Ý MIỄN TRỪ TRÁCH NHIỆM PHÁP LÝ:
+Văn bản này được khởi tạo tự động bởi hệ thống AI hỗ trợ tuân thủ LegalPilot-VN (Theme 9). Báo cáo chỉ có giá trị tham vấn kỹ thuật tuân thủ hành chính, không thay thế cho ý kiến tư vấn chính thức của Luật sư được cấp chứng chỉ hành nghề hoặc văn bản hướng dẫn nghiệp vụ của cơ quan có thẩm quyền.
+==============================================================================

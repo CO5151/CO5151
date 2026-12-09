@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -38,10 +39,20 @@ DEFAULT_TESTSET = WORKSPACE / "data/benchmarks/sbv_testset_tvpl.json"
 DEFAULT_OUT = WORKSPACE / "eval/raw/retrieval_100.json"
 
 MODES: tuple[tuple[str, bool, bool], ...] = (
+    # (mode, use_neo4j, use_dense) — giá trị BENCH_RETRIEVER tương ứng được ghim
+    # trong _run_mode để LawGraphAgent thật sự chạy đúng tổ hợp, thay vì âm thầm
+    # rơi về dense-only khi cả hai cờ đều bật.
     ("dense_only", False, True),
     ("bm25_only", True, False),
     ("hybrid_rrf", True, True),
 )
+
+# Ánh xạ mode -> BENCH_RETRIEVER để retriever chạy đúng tổ hợp đang đo.
+_MODE_PIN: dict[str, str] = {
+    "dense_only": "dense",
+    "bm25_only": "neo4j",
+    "hybrid_rrf": "hybrid",
+}
 
 
 def _corpus_stats(questions: list[dict[str, Any]]) -> dict[str, Any]:
@@ -73,40 +84,50 @@ def _run_mode(
     top_k: int,
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
-    for idx, q in enumerate(questions, start=1):
-        t0 = time.perf_counter()
-        prov = agent.retrieve_provisions(
-            subgoals=[q["question"]],
-            keywords=[],
-            use_neo4j=use_neo4j,
-            use_dense=use_dense,
-            dense_top_k=top_k,
-            query=q["question"],
-        )
-        latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        retrieved = [f"{p['doc_id']}:{p.get('article', '')}".rstrip(":") for p in prov]
-        gt = q["relevant_articles"]
-        rows.append(
-            {
-                "id": q.get("id", idx),
-                "question": q["question"],
-                "ground_truth": gt,
-                "retrieved": retrieved,
-                "latency_ms": latency_ms,
-                "p2": precision_at_k(retrieved, gt, 2),
-                "r2": recall_at_k(retrieved, gt, 2),
-                "f2_2": f2_at_k(retrieved, gt, 2),
-                "hit2": hit_at_k(retrieved, gt, 2),
-                "p3": precision_at_k(retrieved, gt, 3),
-                "r3": recall_at_k(retrieved, gt, 3),
-                "f2_3": f2_at_k(retrieved, gt, 3),
-                "hit3": hit_at_k(retrieved, gt, 3),
-                "p6": precision_at_k(retrieved, gt, 6),
-                "r6": recall_at_k(retrieved, gt, 6),
-                "f2_6": f2_at_k(retrieved, gt, 6),
-                "hit6": hit_at_k(retrieved, gt, 6),
-            }
-        )
+    pinned = _MODE_PIN.get(mode_name, "")
+    previous_pin = os.environ.get("BENCH_RETRIEVER")
+    if pinned:
+        os.environ["BENCH_RETRIEVER"] = pinned
+    try:
+        for idx, q in enumerate(questions, start=1):
+            t0 = time.perf_counter()
+            prov = agent.retrieve_provisions(
+                subgoals=[q["question"]],
+                keywords=[],
+                use_neo4j=use_neo4j,
+                use_dense=use_dense,
+                dense_top_k=top_k,
+                query=q["question"],
+            )
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            retrieved = [f"{p['doc_id']}:{p.get('article', '')}".rstrip(":") for p in prov]
+            gt = q["relevant_articles"]
+            rows.append(
+                {
+                    "id": q.get("id", idx),
+                    "question": q["question"],
+                    "ground_truth": gt,
+                    "retrieved": retrieved,
+                    "latency_ms": latency_ms,
+                    "p2": precision_at_k(retrieved, gt, 2),
+                    "r2": recall_at_k(retrieved, gt, 2),
+                    "f2_2": f2_at_k(retrieved, gt, 2),
+                    "hit2": hit_at_k(retrieved, gt, 2),
+                    "p3": precision_at_k(retrieved, gt, 3),
+                    "r3": recall_at_k(retrieved, gt, 3),
+                    "f2_3": f2_at_k(retrieved, gt, 3),
+                    "hit3": hit_at_k(retrieved, gt, 3),
+                    "p6": precision_at_k(retrieved, gt, 6),
+                    "r6": recall_at_k(retrieved, gt, 6),
+                    "f2_6": f2_at_k(retrieved, gt, 6),
+                    "hit6": hit_at_k(retrieved, gt, 6),
+                }
+            )
+    finally:
+        if previous_pin is None:
+            os.environ.pop("BENCH_RETRIEVER", None)
+        else:
+            os.environ["BENCH_RETRIEVER"] = previous_pin
 
     n = len(rows)
     mean = lambda key: round(sum(r[key] for r in rows) / n, 4)
