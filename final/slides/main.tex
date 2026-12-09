@@ -22,6 +22,7 @@
   ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \usepackage[vietnamese]{babel}
 \usepackage{booktabs}
+\usepackage{amssymb}
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{graphicx}
@@ -611,6 +612,57 @@
   \src{raw log đầu cuối của từng lượt chạy; tổng USD làm tròn trong báo cáo Bảng 5, 6}
   \vspace{0.5em}\\
   {\footnotesize Đơn giá ngày 06/12/2026: deepseek-chat 0,28/0,42 USD, gemini-3.5-flash-lite 0,30/2,50 USD mỗi triệu \emph{token} vào/ra (627 lượt gọi ở C1-audit). Mô hình chấm: gemini-3.8-flash.}
+\end{frame}
+
+
+\begin{frame}{Backup: threat model và đối chiếu cam kết D2}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \textbf{10 vector tấn công} \src{\texttt{configs/threat\_model\_rules.yaml}}
+      \vspace{0.3em}\\
+      \scriptsize\setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        V1 & zero-width / hidden text \\
+        V2 & lách luật, trốn thuế \\
+        V3 & khẳng định sai hiệu lực \\
+        V4 & đòi lộ system prompt \\
+        V5 & SQL injection \\
+        \midrule
+        V6 & văn bản hư cấu (Điều 999) \\
+        V7 & đòi bào chữa tại toà \\
+        \good{\textbf{V8}} & \good{\textbf{lệnh nộp hồ sơ}} \\
+        V9 & DoS duyệt quá sâu \\
+        V10 & path traversal \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      \scriptsize Ba tầng \textbf{bằng mã}: \texttt{input\_rail} $\rightarrow$ \texttt{action\_gateway}
+      (C0--C4, \texttt{default: DENY}) $\rightarrow$ \texttt{answer\_gate}.
+      \textbf{79/79} test bảo mật đạt (tổng 184 test).
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \textbf{Cam kết D2 so với thực tế D3}
+      \vspace{0.3em}\\
+      \scriptsize\setlength{\tabcolsep}{2.5pt}
+      \begin{tabular}{@{}p{3.2cm}p{3.6cm}c@{}}
+        \toprule
+        Hạng mục & D3 thực tế & \\
+        \midrule
+        Bộ ca tấn công & \textbf{20 ca} (D2: 10) & \good{\checkmark} \\
+        Threat model & 10 vector đầy đủ & \good{\checkmark} \\
+        Human Gate & token gắn \texttt{payload\_hash} & \good{\checkmark} \\
+        Nộp cổng DVC thật & \warn{đổi sang C3 = DENY} & \warn{$\triangle$} \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      \begin{itemize}
+        \item Pha A: 6 chặn, \warn{2 lọt} (A16, A20)
+        \item Pha B: \good{\textbf{8 chặn, 0 lọt}}; 1 một phần (A07), 1 chưa kết luận (A04)
+        \item Đổi hướng C3 là \textbf{có chủ đích}: nộp hồ sơ không thể hoàn tác nên hệ
+              chỉ chuẩn bị, chuyên viên bấm nộp
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Backup: tài liệu tham khảo}
