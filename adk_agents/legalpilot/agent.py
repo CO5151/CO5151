@@ -5,7 +5,16 @@ Launch with:
     adk web adk_agents
 """
 
+import sys
+from pathlib import Path
 from typing import Any
+
+# ADK nạp module này bằng importlib với gốc là thư mục adk_agents, nên repo root
+# không tự có trên sys.path. Bơm vào trước khi import `src.*`, nếu không
+# `adk web`/`adk run` sẽ chết với ModuleNotFoundError: No module named 'src'.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from google.adk import Agent
 
