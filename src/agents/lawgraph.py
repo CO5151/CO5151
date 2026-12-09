@@ -32,6 +32,13 @@ _CHUNK_EXPORT = Path(
     os.getenv("LEGALPILOT_CHUNK_EXPORT", "data/processed/qdrant_chunks_export.json")
 )
 _GRAPH_EXPORT = Path("data/processed/neo4j_graph_export.json")
+
+# Ngưỡng tương đồng tối thiểu để coi một điều khoản là "có căn cứ". Đo trên cả
+# 100 câu SBV: cosine top-1 thấp nhất 0,313 (p05 = 0,485); câu lạc đề (nấu phở,
+# giá vàng, thời tiết, ly hôn) chỉ 0,12-0,18. Ngưỡng 0,25 nằm giữa hai nhóm nên
+# không chặn nhầm câu hợp lệ, nhưng vẫn cho hệ dám nói "không đủ căn cứ" thay vì
+# bịa hồ sơ tư vấn từ văn bản không liên quan.
+_MIN_DENSE_SIM = float(os.getenv("LEGALPILOT_MIN_DENSE_SIM", "0.25"))
 _EMBEDDER_NAME = "bkai-foundation-models/vietnamese-bi-encoder"
 _RRF_K = 60
 
@@ -376,6 +383,9 @@ class LawGraphAgent(ADKAgent):
         import json
         from pathlib import Path
 
+        # Điểm tương đồng dense cao nhất của lần truy hồi gần nhất; dùng để quyết
+        # định có đủ căn cứ trả lời hay phải từ chối.
+        self._last_dense_max_sim: float | None = None
         from src.tools.lawgraph_tool import QUERY_LAWGRAPH_TOOL, TRACE_SELECTIVE_EDGE_TOOL
         from src.tools.statutory_retriever import STATUTORY_RETRIEVER_TOOL
         from src.tools.validity_checker import VALIDITY_CHECKER_TOOL
@@ -623,9 +633,12 @@ class LawGraphAgent(ADKAgent):
             return []
 
         status_map = _load_graph_status()
+        self._last_dense_max_sim = max((float(r.get("score") or 0.0) for r in rows), default=None)
         hits: list[dict[str, Any]] = []
         seen: set[str] = set()
         for row in rows:
+            if float(row.get("score") or 0.0) < _MIN_DENSE_SIM:
+                continue
             payload = row.get("payload") or {}
             doc_id = payload.get("doc_id", "UNKNOWN")
             article_number = str(payload.get("article_number", "")).strip()
@@ -795,12 +808,15 @@ class LawGraphAgent(ADKAgent):
 
         q_vec = np.asarray(model.encode(query, normalize_embeddings=True), dtype="float32")
         sims = matrix @ q_vec
+        self._last_dense_max_sim = float(np.max(sims)) if len(sims) else None
         order = np.argsort(-sims)
         status_map = _load_graph_status()
 
         hits: list[dict[str, Any]] = []
         seen: set[str] = set()
         for idx in order:
+            if float(sims[int(idx)]) < _MIN_DENSE_SIM:
+                continue
             payload = chunks[int(idx)].get("payload", {})
             doc_id = payload.get("doc_id", "UNKNOWN")
             article_number = str(payload.get("article_number", "")).strip()
@@ -958,6 +974,23 @@ class LawGraphAgent(ADKAgent):
                 if item_key not in seen_keys:
                     seen_keys.add(item_key)
                     results.append(item)
+
+        # Cổng từ chối (đặt ở cuối vì điểm dense chỉ có sau Pass 3): nếu dense đã
+        # chạy mà KHÔNG ứng viên nào đạt ngưỡng tương đồng thì câu hỏi nằm ngoài
+        # phạm vi kho văn bản. Trả rỗng để orchestrator nói "không đủ căn cứ",
+        # thay vì ghép bừa bằng BM25/catalog những điều khoản không liên quan.
+        if (
+            forced == ""
+            and use_vector
+            and self._last_dense_max_sim is not None
+            and self._last_dense_max_sim < _MIN_DENSE_SIM
+        ):
+            logger.info(
+                "LawGraphAgent: từ chối trả lời (dense max %.3f < ngưỡng %.2f) — ngoài phạm vi kho.",
+                self._last_dense_max_sim,
+                _MIN_DENSE_SIM,
+            )
+            return []
 
         logger.info(f"LawGraphAgent: Found {len(results)} candidate provisions.")
         return results
