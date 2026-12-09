@@ -356,17 +356,17 @@
 \begin{frame}{Tầng phản biện, truy hồi và chi phí}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
-      \textbf{Thang chặt: C1-audit so với C2}
+      \textbf{Strict scale: C1-audit vs C2}
       \vspace{0.3em}\\
       \scriptsize\setlength{\tabcolsep}{4pt}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
-        Chỉ số & C1-audit & C2 & $\Delta$ \\
+        Metric & C1-audit & C2 & $\Delta$ \\
         \midrule
         Faithfulness (\%) & \good{94,0 $\pm$ 0,0} & 91,3 $\pm$ 1,5 & +2,7 \\
-        Đạt chặt (\%) & 20,7 $\pm$ 1,5 & 22,7 $\pm$ 0,6 & $-$2,0 \\
-        Điểm TB (0--10) & 5,61 $\pm$ 0,10 & 5,62 $\pm$ 0,04 & $-$0,01 \\
-        Lượt phản biện / 300 câu & 627 & 0 & +627 \\
+        Strict pass (\%) & 20,7 $\pm$ 1,5 & 22,7 $\pm$ 0,6 & $-$2,0 \\
+        Mean score (0--10) & 5,61 $\pm$ 0,10 & 5,62 $\pm$ 0,04 & $-$0,01 \\
+        Auditor calls / 300 tasks & 627 & 0 & +627 \\
         Revisions per 100 tasks & 109,0 & 10,0 & +99,0 \\
         Cost per task (USD) & 0,00608 & 0,00176 & \warn{3,45$\times$} \\
         Median latency (s) & 15,42 & 6,11 & \warn{2,52$\times$} \\
@@ -376,17 +376,17 @@
       {\scriptsize Chạy tuần tự C1: trung vị 5,77 s, p95 15,13 s, trung bình 6,63 $\pm$ 3,11 s, 0,1712 USD/100 câu. Tối đa ở C1-audit: 73,4 s.}
     \end{column}
     \begin{column}{0.45\textwidth}
-      \textbf{Truy hồi ($k=6$, 100 câu)}
+      \textbf{Retrieval ($k=6$, 100 questions)}
       \vspace{0.3em}\\
       \scriptsize\setlength{\tabcolsep}{2.5pt}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
-        Chỉ số & [1] & 29 VB & 1.627 VB \\
+        Metric & Paper [1] & 29 docs & 1,627 docs \\
         \midrule
         P@2 (\%) & 37--39 & 48,5 & 36,5 \\
-        P@2, 94 câu hợp lệ & 37--39 & 48,5 & \good{\textbf{38,3}} \\
+        P@2, 94 valid-label q & 37--39 & 48,5 & \good{\textbf{38,3}} \\
         F2@2 & 0,60--0,61 & 0,745 & 0,577 \\
-        F2@2, 94 câu hợp lệ & 0,60--0,61 & 0,745 & \good{\textbf{0,605}} \\
+        F2@2, 94 valid-label q & 0,60--0,61 & 0,745 & \good{\textbf{0,605}} \\
         Hit@2 (\%) & --- & 90,0 & 72,0 \\
         Recall (\%) & 76 (@10) & 96,0 (@6) & 83,3 (@6) \\
         \bottomrule
@@ -394,7 +394,8 @@
       \src{báo cáo Bảng 7}
       \begin{itemize}
         \item 91 câu chỉ có 1 điều chuẩn, nên P@2 tối đa 54,5\%
-        \item 6/100 câu có nhãn trỏ văn bản đã bãi bỏ; trên 94 câu hợp lệ, P@2 và F2 đạt mức [1]
+        \item \textbf{So với paper [1]:} P@2 36,5 vs 37--39 (thấp nhẹ); trên 94 câu hợp lệ 38,3 và F2 0,605 \good{nằm trong khoảng}; Recall 83,3 \good{cao hơn} 76
+        \item 6/100 câu có nhãn trỏ văn bản đã bãi bỏ (nhãn cũ hơn metadata kho)
       \end{itemize}
     \end{column}
   \end{columns}
