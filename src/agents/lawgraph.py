@@ -154,6 +154,60 @@ def _tokenize_vi(text: str) -> list[str]:
     return words + bigrams
 
 
+def _extract_doc_hints(text: str) -> list[str]:
+    """Extracts explicit statute identifiers mentioned in a Vietnamese legal query.
+
+    Handles both full codes ('02/2025/TT-NHNN', '26/2025/NĐ-CP') and short forms
+    ('Nghị định 94', 'Thông tư 26') so exact-statute queries are boosted directly.
+    """
+    low = text.lower().replace("đ", "d")
+    hints: list[str] = []
+    for m in re.findall(r"\b\d+/\d{4}/[a-z0-9\-]+\b", low):
+        hints.append(m)
+    for kind, num in re.findall(r"\b(nghi\s+dinh|thong\s+tu|luat)\s+(?:so\s+)?(\d{1,3})\b", low):
+        if kind.startswith("nghi"):
+            hints.append(f"{num}/")
+        elif kind.startswith("thong"):
+            hints.append(f"{num}/")
+        else:
+            hints.append(f"{num}/")
+    return list(dict.fromkeys(hints))
+
+
+def _rerank_candidates(query: str, hits: list[dict[str, Any]], top_k: int) -> list[dict[str, Any]]:
+    """Lightweight hybrid re-ranker over vector candidates (<1 ms, zero extra model).
+
+    Combines bi-encoder cosine score with:
+      - explicit statute-ID boost when the user names a specific decree/circular,
+      - article title token/bigram overlap (breaks ties among sibling articles),
+      - content lexical overlap.
+    """
+    if not hits or not query.strip():
+        return hits[:top_k]
+    q_tokens = set(_tokenize_vi(query))
+    if not q_tokens:
+        return hits[:top_k]
+    doc_hints = _extract_doc_hints(query)
+
+    scored: list[tuple[float, dict[str, Any]]] = []
+    for h in hits:
+        vec_score = float(h.get("score") or 0.0)
+        doc_lo = str(h.get("doc_id") or "").lower().replace("đ", "d")
+        doc_boost = 0.35 if (doc_hints and any(hint in doc_lo for hint in doc_hints)) else 0.0
+
+        title_toks = set(_tokenize_vi(str(h.get("article_title") or h.get("title") or "")))
+        title_ov = len(q_tokens & title_toks) / len(q_tokens) if title_toks else 0.0
+
+        content_toks = set(_tokenize_vi(str(h.get("content") or "")[:1500]))
+        content_ov = len(q_tokens & content_toks) / len(q_tokens) if content_toks else 0.0
+
+        combined = vec_score + doc_boost + 0.25 * title_ov + 0.15 * content_ov
+        scored.append((combined, h))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [h for _, h in scored[:top_k]]
+
+
 def _load_lexical_index() -> tuple[
     list[dict[str, Any]], list[Counter[str]], list[int], float, dict[str, float]
 ]:
@@ -465,13 +519,21 @@ class LawGraphAgent(ADKAgent):
         if not terms:
             return []
 
+        doc_hints = _extract_doc_hints(" ".join([*subgoals, *keywords]))
         cypher = """
         MATCH (d:Document)-[:CONTAINS]->(a:Article)
-        WITH d, a, toLower(coalesce(a.title, '') + ' ' + coalesce(a.content, '')) AS hay
         WITH d, a,
-             reduce(s = 0, t IN $terms | s + size(split(hay, t)) - 1) AS score,
-             size(hay) AS doc_len
-        WHERE score > 0
+             toLower(coalesce(a.title, '')) AS atitle,
+             toLower(coalesce(a.content, '')) AS acontent,
+             replace(toLower(coalesce(d.doc_id, '')), 'đ', 'd') AS doc_lo
+        WITH d, a, atitle, acontent, doc_lo,
+             size([t IN $terms WHERE acontent CONTAINS t OR atitle CONTAINS t]) AS matched_terms,
+             size([t IN $terms WHERE atitle CONTAINS t]) AS title_hits,
+             CASE WHEN size($doc_hints) > 0 AND any(h IN $doc_hints WHERE doc_lo CONTAINS h) THEN 1 ELSE 0 END AS doc_boost,
+             toFloat(size(acontent) + 1) AS doc_len
+        WHERE matched_terms > 0 OR doc_boost > 0
+        WITH d, a, matched_terms, title_hits, doc_boost, doc_len,
+             (doc_boost * 6.0) + (title_hits * 2.5) + (toFloat(matched_terms) / log(doc_len + 20.0)) * 5.0 AS rank_score
         RETURN d.doc_id AS doc_id,
                a.article_id AS article_id,
                coalesce(d.title, '') AS title,
@@ -481,31 +543,30 @@ class LawGraphAgent(ADKAgent):
                'Điều ' + coalesce(a.article_number, '') AS article,
                coalesce(a.title, '') AS article_title,
                substring(coalesce(a.content, ""), 0, 1200) AS content,
-               score, doc_len
-        ORDER BY score DESC, d.doc_id ASC, a.article_number ASC
+               rank_score AS score, doc_len
+        ORDER BY rank_score DESC, d.doc_id ASC, a.article_number ASC
         LIMIT $limit
         """
 
         try:
-            # Lấy dư ứng viên rồi đa dạng hoá theo văn bản: nếu để LIMIT $limit
-            # trần, một văn bản nhiều điều khoản khớp sẽ chiếm hết slot và đẩy
-            # văn bản đúng ra ngoài (đúng hiện tượng "context dilution").
-            rows = client.execute_query(cypher, {"terms": terms, "limit": top_k * 10})
+            # Sắp xếp bằng điểm chuẩn hoá độ dài (distinct matched_terms / log(doc_len))
+            # + thưởng tiêu đề Điều + thưởng khớp số hiệu văn bản NGAY TRONG Cypher,
+            # tránh việc 60 văn bản dài nhất chiếm sạch LIMIT trước khi về Python.
+            rows = client.execute_query(
+                cypher, {"terms": terms, "doc_hints": doc_hints, "limit": top_k * 10}
+            )
         except Exception as e:
             logger.warning("LawGraphAgent: Neo4j retrieval failed: %s", e)
             return []
 
-        # Chuẩn hoá theo độ dài (dạng BM25): đếm thuật ngữ thô khiến văn bản dài
-        # luôn thắng oan. score' = score*(k1+1)/(score + k1*(1-b+b*len/avg)).
-        k1, b = 1.2, 0.75
         if rows:
-            avg_len = sum(int(r.get("doc_len") or 1) for r in rows) / len(rows)
-            for r in rows:
-                tf = float(r.get("score") or 0)
-                dl = float(r.get("doc_len") or 1)
-                denom = tf + k1 * (1 - b + b * dl / max(avg_len, 1.0))
-                r["score_bm25"] = (tf * (k1 + 1) / denom) if denom > 0 else 0.0
-            rows.sort(key=lambda r: (-r["score_bm25"], r.get("doc_id", ""), r.get("article", "")))
+            rows.sort(
+                key=lambda r: (
+                    -float(r.get("score") or 0.0),
+                    r.get("doc_id", ""),
+                    r.get("article", ""),
+                )
+            )
 
         hits: list[dict[str, Any]] = []
         seen: set[str] = set()
@@ -587,8 +648,9 @@ class LawGraphAgent(ADKAgent):
                     "score": round(float(row.get("score", 0.0)), 4),
                 }
             )
-            if len(hits) >= top_k:
+            if len(hits) >= top_k * 3:
                 break
+        hits = _rerank_candidates(query, hits, top_k=top_k)
         logger.info("LawGraphAgent: Qdrant returned %d article hits.", len(hits))
         return hits
 
@@ -746,9 +808,9 @@ class LawGraphAgent(ADKAgent):
             hits.append(
                 self._chunk_to_clause(payload, status_map.get(doc_id, {}), float(sims[int(idx)]))
             )
-            if len(hits) >= top_k:
+            if len(hits) >= top_k * 3:
                 break
-        return hits
+        return _rerank_candidates(query, hits, top_k=top_k)
 
     def retrieve_provisions(
         self,
@@ -793,7 +855,7 @@ class LawGraphAgent(ADKAgent):
         if use_vector:
             dense_text = query or " ".join(subgoals)
             ranked.append(self.qdrant_retrieve(dense_text, top_k=dense_top_k * 2))
-        if use_lexical and (forced in ("neo4j", "hybrid") or not any(ranked)):
+        if use_lexical and forced in ("", "neo4j", "hybrid"):
             ranked.append(self.neo4j_retrieve(retrieval_texts, keywords, top_k=dense_top_k))
         for item in _fuse_ranked([r for r in ranked if r], dense_top_k):
             seen_keys.add(_item_key(item))
