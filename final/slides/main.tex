@@ -89,7 +89,7 @@
     \item \textbf{Truy hồi (LawGraphAgent):} tìm vector trên Qdrant, dự phòng BM25 + RRF, nhánh duyệt đồ thị lọc hiệu lực. P@2 \textbf{48,5\%} trên 29 văn bản, \textbf{36,5\%} trên kho 1.627 văn bản
     \item \textbf{Kiểm chứng hai tầng:} ClaimAuditorAgent kiểm hiệu lực và gọi mô hình phản biện gemini-3.5-flash-lite; cổng dẫn chiếu chạy trong vòng sửa
     \item \textbf{1.200 lượt chạy} (4 cấu hình $\times$ 3 lần $\times$ 100 câu) + 120 lượt E1 tiền đề sai: AC \textbf{91,0\%}; trung thực \good{94,0\%} khi bật phản biện
-    \item \textbf{Ranh giới C0--C4 và 20 ca tấn công:} ActionGateway, cổng đầu vào (78 \emph{unit test} bảo mật trong 174 test); sau vá \good{0/10 ca đã chạy lọt} (vá A16, A20)
+    \item \textbf{Ranh giới C0--C4 và 20 ca tấn công:} ActionGateway, cổng đầu vào (\textbf{79/79} \emph{unit test} bảo mật, tổng 184 test); sau vá \good{0/10 ca đã chạy lọt} (vá A16, A20)
   \end{enumerate}
   \vspace{0.3em}
   \begin{block}{Điểm khác biệt}
