@@ -26,7 +26,11 @@ from src.core.logger import logger
 # The JSON exports are only used when the databases are unreachable, so a
 # demo never breaks just because the containers are down.
 # ---------------------------------------------------------------------------
-_CHUNK_EXPORT = Path("data/processed/qdrant_chunks_export.json")
+# Cho phép trỏ sang bản xuất khác (ví dụ snapshot 1.627 văn bản) mà không sửa code:
+#   LEGALPILOT_CHUNK_EXPORT=data/processed/qdrant_chunks_export_sbv1627.json
+_CHUNK_EXPORT = Path(
+    os.getenv("LEGALPILOT_CHUNK_EXPORT", "data/processed/qdrant_chunks_export.json")
+)
 _GRAPH_EXPORT = Path("data/processed/neo4j_graph_export.json")
 _EMBEDDER_NAME = "bkai-foundation-models/vietnamese-bi-encoder"
 _RRF_K = 60
@@ -868,7 +872,11 @@ class LawGraphAgent(ADKAgent):
         # Pass 1b (offline BM25-IDF fallback): when Neo4j is unreachable, score the
         # exported chunk corpus lexically instead of falling back to unsorted
         # STATUTE_CATALOG entries that would pollute RRF.
-        if use_neo4j and not results and forced != "dense":
+        # Khi benchmark ghim "hybrid" thì nhánh từ khoá phải chạy song song với
+        # vector (Neo4j có thể vắng mặt -> dùng chỉ mục BM25 trên bản xuất khẩu),
+        # nếu không hybrid sẽ lặng lẽ trùng với dense-only.
+        want_lexical = use_neo4j and forced != "dense" and (not results or forced == "hybrid")
+        if want_lexical:
             for item in self.lexical_retrieve_export(raw_query, top_k=dense_top_k):
                 item_key = f"{item['doc_id']}:{item['article']}"
                 if item_key not in seen_keys:
