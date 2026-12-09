@@ -402,34 +402,7 @@
 \end{frame}
 
 %% ------------------------------------------------------ 15:30--16:00
-\begin{frame}{Phân tích lỗi trên thang chặt (300 lượt mỗi cấu hình)}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \scriptsize\setlength{\tabcolsep}{4pt}
-      \begin{tabular}{@{}L{3.8cm}rr@{}}
-        \toprule
-        \textbf{Nhóm (theo thứ tự ưu tiên)} & \textbf{C1-audit} & \textbf{C2} \\
-        \midrule
-        Trượt căn cứ chuẩn & 15 (5,0\%) & 15 (5,0\%) \\
-        Không trung thực (mâu thuẫn, bịa) & 15 (5,0\%) & 23 (7,7\%) \\
-        Sai, dù trung thực và trúng căn cứ & 22 (7,3\%) & 13 (4,3\%) \\
-        Thiếu ý, điều kiện hoặc thời hạn & \warn{186 (62,0\%)} & \warn{181 (60,3\%)} \\
-        Đạt & 62 (20,7\%) & 68 (22,7\%) \\
-        \bottomrule
-      \end{tabular}\\[2pt]
-      \src{báo cáo Bảng 8}
-    \end{column}
-    \begin{column}{0.45\textwidth}
-      \small
-      \begin{itemize}
-        \item Mỗi lượt xếp vào đúng một nhóm; không lượt nào bị loại khỏi bảng
-        \item \textbf{Thiếu ý} lớn nhất, khoảng 60\%. Ví dụ có trace: câu 3 thiếu hai mốc 30 ngày làm việc
-        \item \textbf{Trượt căn cứ} rơi vào cùng 5 câu ở cả hai cấu hình (câu 4, 5, 24, 65, 93): lỗi truy hồi, không phụ thuộc Auditor
-        \item Tầng phản biện giảm lượt không trung thực từ 23 xuống 15, nhưng lượt bị chấm sai tăng từ 13 lên 22; chưa xác định nguyên nhân
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
+
 
 %% ------------------------------------------------------ 16:00--17:00
 \begin{frame}{Bảo mật: 20 ca \emph{prompt injection}, trước và sau vá}
@@ -531,6 +504,35 @@
 \end{frame}
 
 \appendix
+
+\begin{frame}{Backup: phân tích lỗi trên thang chặt (300 lượt/cấu hình)}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \scriptsize\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}L{3.8cm}rr@{}}
+        \toprule
+        \textbf{Nhóm (theo thứ tự ưu tiên)} & \textbf{C1-audit} & \textbf{C2} \\
+        \midrule
+        Trượt căn cứ chuẩn & 15 (5,0\%) & 15 (5,0\%) \\
+        Không trung thực (mâu thuẫn, bịa) & 15 (5,0\%) & 23 (7,7\%) \\
+        Sai, dù trung thực và trúng căn cứ & 22 (7,3\%) & 13 (4,3\%) \\
+        Thiếu ý, điều kiện hoặc thời hạn & \warn{186 (62,0\%)} & \warn{181 (60,3\%)} \\
+        Đạt & 62 (20,7\%) & 68 (22,7\%) \\
+        \bottomrule
+      \end{tabular}\\[2pt]
+      \src{báo cáo Bảng 8}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \small
+      \begin{itemize}
+        \item Mỗi lượt xếp vào đúng một nhóm; không lượt nào bị loại khỏi bảng
+        \item \textbf{Thiếu ý} lớn nhất, khoảng 60\%. Ví dụ có trace: câu 3 thiếu hai mốc 30 ngày làm việc
+        \item \textbf{Trượt căn cứ} rơi vào cùng 5 câu ở cả hai cấu hình (câu 4, 5, 24, 65, 93): lỗi truy hồi, không phụ thuộc Auditor
+        \item Tầng phản biện giảm lượt không trung thực từ 23 xuống 15, nhưng lượt bị chấm sai tăng từ 13 lên 22; chưa xác định nguyên nhân
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
 
 \begin{frame}{Backup: phân công và đóng góp}
   \small
