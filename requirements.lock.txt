@@ -115,7 +115,7 @@ sse-starlette==3.6.0
 starlette==1.9.0
 sympy==1.14.0
 tenacity==9.2.1
-threadpoolctl==3.7.0
+threadpoolctl==3.8.0
 tiktoken==0.14.0
 tokenizers==0.23.3
 torch==2.14.1
