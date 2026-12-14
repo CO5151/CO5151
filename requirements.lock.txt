@@ -56,7 +56,7 @@ langchain-openai==1.7.2
 langchain-protocol==0.0.22
 langsmith==0.14.11
 litellm==1.106.0
-lxml==6.1.3
+lxml==6.2.1
 markdown-it-py==4.2.0
 MarkupSafe==3.0.4
 mcp==2.3.0
