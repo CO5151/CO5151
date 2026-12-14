@@ -47,7 +47,7 @@ jiter==0.17.0
 jmespath==1.1.0
 joblib==1.6.0
 joserfc==1.7.7
-jsonpatch==1.35
+jsonpatch==1.46
 jsonpointer==3.3
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
